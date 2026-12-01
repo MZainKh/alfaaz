@@ -22,13 +22,14 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
   - A per-song timing offset and a refresh are at hand. Turned sideways, or on a tablet, the cover and
     controls sit beside the lyrics.
 - Car: lyrics on Android Auto's media card, beside the map or in its full *Now playing* view. The line being
-  sung is drawn large over the middle of the album art, with the next one small and faded below it, and
+  sung is drawn large over the middle of the album art, with the next one smaller and fainter below it, and
   repeated in the card's bright text with the song and artist underneath. The buttons control the real player.
-  See [Lyrics in the car](#lyrics-in-the-car).
+  See [Lyrics in the car](#lyrics-in-the-car) and [Safety limits in the car](#safety-limits-in-the-car).
 
 ## Lyrics in the car
 
-1. On the phone, open Alfaaz's **Settings** and turn on **Lyrics on media card** (off by default).
+1. On the phone, open Alfaaz's **Settings** and turn on **Lyrics on media card** (off by default). A
+   reminder that the car screen is for passengers appears each time you turn it on.
 2. Start a song in Spotify or YouTube Music.
 3. On the car screen, pick **Alfaaz** from the music apps.
 
@@ -41,6 +42,25 @@ dark fade behind them. Without synced lyrics the art stays clean and the card's 
 
 If the card shows the player instead of Alfaaz, reconnect the car and open Alfaaz before starting any music.
 This kept Alfaaz's card each time in the simulator; it did not help once the player had resumed by itself.
+
+## Safety limits in the car
+
+Google's quality guidelines for car media apps allow only a still album image (rule IU-1), no automatically
+scrolling text (ST-1) and no animation (SA-1). Spotify and Apple keep lyrics off the driver's screen. Alfaaz's
+card goes against IU-1 by design, so it is meant for passengers and for builds shared through Play's internal
+testing, which Google does not review. A public car release would be rejected and is not planned.
+
+Within that, the card follows Google's guidance for text in the car:
+
+- At most three lines at once: the line being sung takes up to two, the next line one. A line that needs
+  three is shown alone; a longer one ends in "…" (about 45 characters fit).
+- Text no smaller than 30 px on the card's 512 px picture. The line being sung measures about 18:1 contrast
+  and the next line about 7:1 in the full view; Google asks for at least 4.5:1.
+- The card changes at most once every 2 seconds, so fast songs skip lines instead of flickering.
+- Alfaaz draws no animation: each change is a new still picture, which Android Auto may fade in.
+
+Beside the map Android Auto dims the album art to about a quarter, which no app can change, so the middle
+lyrics measure only about 2.3:1 there. The bright title line below them is not dimmed.
 
 ## Permissions and privacy
 
@@ -203,8 +223,8 @@ The alternative is to install from Google Play, for example through
   line shows twice.
 - Apps that log listening history may record lyric lines as song names.
 - Album art is whatever the player provides; Spotify's is sometimes low resolution.
-- Google's car quality guidelines forbid automatically scrolling text, and this card is not a real music
-  player. Expect a public car release to be rejected.
+- The card goes against Google's car quality guidelines (see [Safety limits in the car](#safety-limits-in-the-car)),
+  and it is not a real music player. Expect a public car release to be rejected.
 - Ads and podcast episodes are skipped.
 - Lyrics are community-contributed and may be missing or mistimed.
 

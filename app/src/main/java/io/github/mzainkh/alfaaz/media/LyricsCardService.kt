@@ -29,7 +29,10 @@ private const val TAG = "Alfaaz"
 private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
 private const val ROOT = "root"
 private const val LYRICS_ITEM = "lyrics"
-private const val MIN_UPDATE_MS = 500L
+private const val IDLE_ITEM = "idle"
+
+/** Switch to [CardTitle.SONG] if Android Auto turns every lyric line into a notification. */
+private val TITLE = CardTitle.LINE
 
 /**
  * A silent media session that mirrors the player, so that Android Auto's media card shows the lyrics
@@ -37,7 +40,7 @@ private const val MIN_UPDATE_MS = 500L
  */
 class LyricsCardService : MediaBrowserService() {
     /** What the card shows apart from the playback state. */
-    private data class Card(val text: CardText, val art: Artwork?, val durationMs: Long)
+    private data class Card(val mediaId: String, val text: CardText, val art: Artwork?, val durationMs: Long)
 
     companion object {
         /** Android Auto lists Alfaaz as a music app only while this service is enabled. */
@@ -67,7 +70,7 @@ class LyricsCardService : MediaBrowserService() {
         scope.launch {
             combine(graph.controller.state, player.playback, player.artwork, ::card)
                 .distinctUntilChanged()
-                .throttleLatest(MIN_UPDATE_MS)
+                .throttleLatest(CARD_HOLD_MS)
                 .map(::metadata)
                 // Drawing the artwork stays off the main thread.
                 .flowOn(Dispatchers.Default)
@@ -98,7 +101,9 @@ class LyricsCardService : MediaBrowserService() {
     }
 
     private fun card(state: LyricsUiState, playback: TrackPlaybackState?, art: Artwork?) = Card(
-        cardText(state, labels),
+        // One id per song, so the car sees new lines as the same item, not a new one each time.
+        state.trackKey ?: IDLE_ITEM,
+        cardText(state, labels, TITLE),
         // The art may still belong to the previous song.
         art?.takeIf { it.trackKey == state.trackKey },
         playback?.durationMs ?: 0,
@@ -107,6 +112,7 @@ class LyricsCardService : MediaBrowserService() {
     private fun metadata(card: Card): MediaMetadata {
         val text = card.text
         val metadata = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, card.mediaId)
             .putString(MediaMetadata.METADATA_KEY_TITLE, text.title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, text.subtitle)
             .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, text.title)
