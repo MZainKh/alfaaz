@@ -12,8 +12,9 @@ private const val MAX_RETRY_AFTER_SEC = 60L
 private val VALID_DURATION_SEC = 1L..3600L
 
 data class TrackQuery(val title: String, val artist: String, val album: String?, val durationSec: Long?) {
-    val cacheKey: String =
-        "${QueryNormalizer.artist(artist)}|${QueryNormalizer.title(title)}|${durationSec ?: 0}".lowercase()
+    val cacheKey: String = QueryNormalizer.artist(artist).let { name ->
+        "$name|${QueryNormalizer.title(title, name)}|${durationSec ?: 0}".lowercase()
+    }
 }
 
 class LrclibClient(
@@ -23,8 +24,8 @@ class LrclibClient(
 ) {
     /** The best match, or null when LRCLIB has none. Throws [IOException] if it cannot be asked. */
     suspend fun find(query: TrackQuery): LrclibTrack? {
-        val title = QueryNormalizer.title(query.title)
         val artist = QueryNormalizer.artist(query.artist)
+        val title = QueryNormalizer.title(query.title, artist)
         val duration = query.durationSec?.takeIf { it in VALID_DURATION_SEC }
         body { api.get(title, artist, query.album, duration) }?.let { return it }
         search(title, artist, duration)?.let { return it }
@@ -42,12 +43,15 @@ class LrclibClient(
     /** Same title and about the same length; synced lyrics win, then the closest duration. */
     private fun best(results: List<LrclibTrack>, title: String, duration: Long?): LrclibTrack? {
         val wanted = title.lowercase()
+        // A live recording may be listed without saying where it was, but another venue is another song.
+        val unnamedVenue = QueryNormalizer.withoutVenue(wanted)
         fun distance(track: LrclibTrack) =
             if (duration == null || track.duration == null) 0.0 else abs(track.duration - duration)
         return results
             .filter {
                 val name = QueryNormalizer.title(it.trackName).lowercase()
-                name.isNotEmpty() && (name in wanted || wanted in name) && distance(it) <= DURATION_TOLERANCE_SEC
+                name.isNotEmpty() && (name in wanted || wanted in name || name == unnamedVenue) &&
+                    distance(it) <= DURATION_TOLERANCE_SEC
             }
             .minWithOrNull(compareBy<LrclibTrack> { it.syncedLyrics.isNullOrBlank() }.thenBy(::distance))
     }
