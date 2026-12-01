@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,7 +109,7 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Mo
         } else {
             PermissionCard()
         }
-        SwitchRow(R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard)
+        SwitchRow(R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)
         if (BuildConfig.DEBUG) {
             SwitchRow(R.string.setting_demo, R.string.setting_demo_hint, settings.demoMode)
         }
@@ -121,17 +123,37 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Mo
     }
 }
 
+/** A setting switch. With a [warning], turning it on first asks the user to confirm. */
 @Composable
-private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, flag: Settings.Flag) {
+private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, flag: Settings.Flag, warning: Warning? = null) {
     val checked by flag.state.collectAsStateWithLifecycle()
+    var asking by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
         }
-        Switch(checked = checked, onCheckedChange = flag::set)
+        Switch(checked = checked, onCheckedChange = { on -> if (on && warning != null) asking = true else flag.set(on) })
+    }
+    if (asking && warning != null) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(warning.title)) },
+            text = { Text(stringResource(warning.body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    flag.set(true)
+                }) { Text(stringResource(warning.confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 }
+
+private class Warning(@StringRes val title: Int, @StringRes val body: Int, @StringRes val confirm: Int)
+
+private val cardWarning = Warning(R.string.card_warning_title, R.string.card_warning_body, R.string.card_warning_confirm)
 
 @Composable
 private fun Help(@StringRes title: Int, @StringRes body: Int) {

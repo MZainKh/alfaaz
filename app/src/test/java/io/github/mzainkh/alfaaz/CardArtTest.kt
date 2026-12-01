@@ -7,6 +7,9 @@ import android.graphics.Paint
 import android.text.Layout
 import androidx.core.graphics.createBitmap
 import io.github.mzainkh.alfaaz.media.LyricsLayout
+import io.github.mzainkh.alfaaz.media.MAX_CARD_LINES
+import io.github.mzainkh.alfaaz.media.MIN_CARD_TEXT_PX
+import io.github.mzainkh.alfaaz.media.NEXT_SCALE
 import io.github.mzainkh.alfaaz.media.cardBackdrop
 import io.github.mzainkh.alfaaz.media.drawCardArt
 import io.github.mzainkh.alfaaz.media.layoutLyrics
@@ -31,10 +34,11 @@ private const val SLACK = 1
 
 /**
  * Lowest contrasts allowed, set a little under what the card reaches today: 18.2 for the line being
- * sung, 3.6 for the faded next one and 2.45 for the current line once the car has dimmed it.
+ * sung, 7.0 for the fainter next one and 2.45 for the current line once the car has dimmed it. Google
+ * asks for at least 4.5 in the car.
  */
 private const val CURRENT_FLOOR = 15.0
-private const val NEXT_FLOOR = 3.2
+private const val NEXT_FLOOR = 6.0
 
 /** Beside the map the car dims the picture: this share shows through a grey, as measured on the head unit simulator. */
 private const val CAR_SHARE = 0.25
@@ -49,7 +53,9 @@ private val samples = listOf(
         "long",
         "The lanterns on the harbour keep turning through the night",
         "And nobody is counting how often they turn",
+        fits = false,
     ),
+    Words("three lines", "Lanterns keep turning through the night", "Nobody counts them"),
     Words(
         "very long",
         "Every lantern on the long grey harbour wall keeps turning slowly through the night while the " +
@@ -142,6 +148,31 @@ class CardArtTest {
                 assertEquals("${words.name} is cut short", 0, cut)
             }
         }
+    }
+
+    @Test
+    fun noMoreThanThreeLinesAtOnce() {
+        for (words in samples) {
+            val lines = layoutLyrics(words.line, words.next).texts.sumOf { it.layout.lineCount }
+            assertTrue("${words.name} takes $lines lines", lines <= MAX_CARD_LINES)
+        }
+    }
+
+    @Test
+    fun theTextNeverGetsTooSmallToRead() {
+        for (words in samples) {
+            val (current, next) = layoutLyrics(words.line, words.next).texts.map { it.layout.paint.textSize } + 0f
+            assertTrue("${words.name}: $current px", current >= MIN_CARD_TEXT_PX)
+            if (next > 0f) assertTrue("${words.name}: next $next px", next >= MIN_CARD_TEXT_PX * NEXT_SCALE)
+        }
+    }
+
+    @Test
+    fun aLineThatNeedsThreeLinesIsShownAlone() {
+        val words = samples.first { it.name == "three lines" }
+        val texts = layoutLyrics(words.line, words.next).texts
+        assertEquals(1, texts.size)
+        assertEquals(3, texts.single().layout.lineCount)
     }
 
     @Test

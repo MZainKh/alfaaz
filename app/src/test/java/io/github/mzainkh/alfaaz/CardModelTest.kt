@@ -2,13 +2,21 @@ package io.github.mzainkh.alfaaz
 
 import io.github.mzainkh.alfaaz.lyrics.LyricLine
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
+import io.github.mzainkh.alfaaz.media.CARD_HOLD_MS
 import io.github.mzainkh.alfaaz.media.CardLabels
+import io.github.mzainkh.alfaaz.media.CardTitle
 import io.github.mzainkh.alfaaz.media.CardText
 import io.github.mzainkh.alfaaz.media.Transport
 import io.github.mzainkh.alfaaz.media.cardActions
 import io.github.mzainkh.alfaaz.media.cardText
 import io.github.mzainkh.alfaaz.state.LyricsStatus
 import io.github.mzainkh.alfaaz.state.LyricsUiState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -29,6 +37,26 @@ class CardModelTest {
     @Test
     fun marksTheWaitBeforeTheFirstLine() {
         assertEquals(singing("♪", "L0"), text(synced, -1))
+    }
+
+    @Test
+    fun songModeKeepsTheTitleStillAndTheLyricsOnTheArt() {
+        val state = LyricsUiState("k", "Song", "Artist", status = synced, activeIndex = 1)
+        assertEquals(CardText("Song", "Artist", "L1", "L2"), cardText(state, labels, CardTitle.SONG))
+    }
+
+    @Test
+    fun theCardHoldsEachChangeForTwoSeconds() = runTest {
+        val changes = flow {
+            var at = 0L
+            for (time in listOf(0L, 300L, 900L, 2_500L)) {
+                delay(time - at)
+                at = time
+                emit(time)
+            }
+        }
+        val shown = changes.throttleLatest(CARD_HOLD_MS).map { currentTime to it }.toList()
+        assertEquals(listOf(0L to 0L, 2_000L to 900L, 4_000L to 2_500L), shown)
     }
 
     @Test

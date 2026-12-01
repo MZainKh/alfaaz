@@ -42,9 +42,17 @@ internal const val DEMO_STEP_MS = 2_000L
 private const val RESTART_AFTER_MS = 3_000L
 private const val ART_PX = 384
 
-internal class DemoSong(val title: String, texts: List<String>, val colors: Pair<Long, Long>) {
-    val lines = texts.mapIndexed { i, text -> LyricLine((i + 1) * DEMO_STEP_MS, text) }
-    val durationMs = (texts.size + 2) * DEMO_STEP_MS
+/** A fast song's lines change quicker than the car card may follow. */
+private const val FAST_STEP_MS = 800L
+
+internal class DemoSong(
+    val title: String,
+    texts: List<String>,
+    val colors: Pair<Long, Long>,
+    stepMs: Long = DEMO_STEP_MS,
+) {
+    val lines = texts.mapIndexed { i, text -> LyricLine((i + 1) * stepMs, text) }
+    val durationMs = (texts.size + 2) * stepMs
 }
 
 internal val demoSongs = listOf(
@@ -72,6 +80,12 @@ internal val demoSongs = listOf(
             "چوتھی سطر", "پانچویں سطر", "آخری سطر",
         ),
         0xFF11998E to 0xFF38EF7D,
+    ),
+    DemoSong(
+        "Demo Fast",
+        List(24) { "Quick line ${it + 1}" },
+        0xFFE52D27 to 0xFFB31217,
+        FAST_STEP_MS,
     ),
 )
 

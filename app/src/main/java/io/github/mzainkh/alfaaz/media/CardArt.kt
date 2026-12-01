@@ -27,14 +27,22 @@ private const val TEXT_WIDTH_PX = SIDE_PX / 2
 private const val OVERHANG_PX = 8
 private const val TEXT_HEIGHT_PX = SIDE_PX / 2 - 2 * OVERHANG_PX
 
-private const val MAX_TEXT_PX = 42
-private const val MIN_TEXT_PX = 22
+private const val MAX_TEXT_PX = 44
 
-/** The line being sung is large, heavy and solid; the next one is small and faded. */
+/** Smallest size for the line being sung, so a glance is enough to read it. */
+internal const val MIN_CARD_TEXT_PX = 30
+
+/** Google's car text limit: no more than three lines on screen at once. */
+internal const val MAX_CARD_LINES = 3
+
+/** The current line may take two lines and still leave room for the next one. */
+private const val LINES_WITH_NEXT = 2
+
+/** The line being sung is large, heavy and solid; the next one is smaller and fainter, yet readable. */
 private const val CURRENT_WEIGHT = 900
 private const val NEXT_WEIGHT = 600
-private const val NEXT_SCALE = 0.62f
-private const val NEXT_ALPHA = 105
+internal const val NEXT_SCALE = 0.75f
+private const val NEXT_ALPHA = 155
 private const val GAP_SCALE = 0.6f
 private const val SHADOW_PX = 8f
 
@@ -86,27 +94,46 @@ private fun Canvas.drawFilling(image: Bitmap) {
     )
 }
 
-/** The largest text at which both lines fit, centred on the card's picture. */
+/**
+ * The lyrics centred on the card's picture, in no more than [MAX_CARD_LINES] lines. The line being sung
+ * keeps the next one below it when it fits in two lines at a readable size; otherwise it is shown alone,
+ * and a line too long even for three ends in "…".
+ */
 internal fun layoutLyrics(line: String, next: String): LyricsLayout {
-    var size = MAX_TEXT_PX
-    var texts: List<StaticLayout>
-    var height: Int
-    while (true) {
-        texts = listOfNotNull(
-            centred(line, size.toFloat(), CURRENT_WEIGHT, alpha = 255, maxLines = 5),
-            next.takeIf { it.isNotEmpty() }?.let { centred(it, size * NEXT_SCALE, NEXT_WEIGHT, NEXT_ALPHA, maxLines = 3) },
-        )
-        height = texts.sumOf { it.height } + (texts.size - 1) * (size * GAP_SCALE).toInt()
-        if (height <= TEXT_HEIGHT_PX || size <= MIN_TEXT_PX) break
-        size -= 2
-    }
-
+    val texts = next.takeIf { it.isNotEmpty() }?.let { withNext(line, it) } ?: alone(line)
+    val size = texts.first().paint.textSize
+    val height = (texts.sumOf { it.height } + (texts.size - 1) * size * GAP_SCALE).toInt()
     var y = (SIDE_PX - height) / 2f
     val placed = texts.map { text ->
         PlacedText(text, (SIDE_PX - TEXT_WIDTH_PX) / 2f, y).also { y += text.height + size * GAP_SCALE }
     }
     return LyricsLayout(placed, height)
 }
+
+/** Sizes from the largest down to the smallest readable one. */
+private val sizes = (MAX_TEXT_PX downTo MIN_CARD_TEXT_PX step 2).map { it.toFloat() }
+
+private fun current(line: String, size: Float, maxLines: Int) =
+    centred(line, size, CURRENT_WEIGHT, alpha = 255, maxLines = maxLines)
+
+private fun StaticLayout.isWhole() = (0 until lineCount).none { getEllipsisCount(it) > 0 }
+
+private fun List<StaticLayout>.fits(size: Float) = sumOf { it.height } + (this.size - 1) * size * GAP_SCALE <= TEXT_HEIGHT_PX
+
+/**
+ * Both lines, at the largest size where the current one takes at most two lines; null if none does. The
+ * next line gets one line, cut with "…" if longer: it is a preview, not something to read.
+ */
+private fun withNext(line: String, next: String): List<StaticLayout>? = sizes.firstNotNullOfOrNull { size ->
+    val sung = current(line, size, LINES_WITH_NEXT)
+    listOf(sung, centred(next, size * NEXT_SCALE, NEXT_WEIGHT, NEXT_ALPHA, maxLines = 1))
+        .takeIf { sung.isWhole() && it.fits(size) }
+}
+
+/** The current line alone, at the largest size where it is whole, or cut at the smallest size. */
+private fun alone(line: String): List<StaticLayout> =
+    listOf(sizes.firstNotNullOfOrNull { size -> current(line, size, MAX_CARD_LINES).takeIf { it.isWhole() && listOf(it).fits(size) } }
+        ?: current(line, MIN_CARD_TEXT_PX.toFloat(), MAX_CARD_LINES))
 
 /** A dark band across the art behind a block of text [textHeight] tall, with no visible edge. */
 private fun Canvas.drawFade(textHeight: Int) {

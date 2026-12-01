@@ -22,11 +22,23 @@ data class CardLabels(
     val unsynced: String,
 )
 
+/** The card changes at most this often, so a fast song never makes it flicker under a glance. */
+internal const val CARD_HOLD_MS = 2_000L
+
+/** What the card's bright title shows while synced lyrics play. */
+enum class CardTitle {
+    /** The line being sung, also drawn over the art. */
+    LINE,
+
+    /** The song, with the artist below; the lyrics are only drawn over the art. */
+    SONG,
+}
+
 /**
- * The line being sung, bright at the bottom and again over the art with the one after it. Without synced
- * lyrics the art stays clean, and the texts give the song and why.
+ * The line being sung over the art with the one after it, and (with [CardTitle.LINE]) again in the
+ * bright title. Without synced lyrics the art stays clean, and the texts give the song and why.
  */
-fun cardText(state: LyricsUiState, labels: CardLabels): CardText {
+fun cardText(state: LyricsUiState, labels: CardLabels, title: CardTitle = CardTitle.LINE): CardText {
     fun song(why: String) = CardText(state.title, why)
     return when (val status = state.status) {
         LyricsStatus.Idle -> CardText(labels.appName, labels.nothingPlaying)
@@ -35,9 +47,10 @@ fun cardText(state: LyricsUiState, labels: CardLabels): CardText {
         is LyricsStatus.Ready -> when (val lyrics = status.lyrics) {
             is Lyrics.Synced -> {
                 val line = lyrics.lines.getOrNull(state.activeIndex)?.text ?: BREAK_MARK
+                val song = listOf(state.title, state.artist).filter { it.isNotBlank() }.joinToString(" · ")
                 CardText(
-                    title = line,
-                    subtitle = listOf(state.title, state.artist).filter { it.isNotBlank() }.joinToString(" · "),
+                    title = if (title == CardTitle.LINE) line else state.title,
+                    subtitle = if (title == CardTitle.LINE) song else state.artist,
                     line = line,
                     next = lyrics.lines.getOrNull(state.activeIndex + 1)?.text.orEmpty(),
                 )

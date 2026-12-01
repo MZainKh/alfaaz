@@ -35,6 +35,10 @@
 
     <string name="setting_card">Lyrics on media card</string>
     <string name="setting_card_hint">Shows the current line beside Maps. In the car, pick Alfaaz from the music apps.</string>
+    <string name="card_warning_title">For passengers</string>
+    <string name="card_warning_body">Lyrics on the car screen are for passengers or a parked car. While driving, keep your eyes on the road; the card shows at most three lines and changes no more than every 2 seconds, but reading it still takes your attention.</string>
+    <string name="card_warning_confirm">Turn on</string>
+    <string name="action_cancel">Cancel</string>
     <string name="setting_demo">Demo mode</string>
     <string name="setting_demo_hint">Debug builds: a pretend player with placeholder songs and album art.</string>
 
