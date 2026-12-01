@@ -11,13 +11,35 @@ class QueryNormalizerTest {
         listOf(
             "Song (Official Video)", "Song (Official Music Video)", "Song (Lyric Video)", "Song (Audio)",
             "Song [4K]", "Song - Remastered 2011", "Song - 2011 Remaster", "Song (Remastered)",
+            "Song - Radio Edit", "Song - radio version", "Song - Radio Edit (Official Video)",
         ).forEach { assertEquals(it, "Song", QueryNormalizer.title(it)) }
     }
 
     @Test
     fun keepsMeaningfulText() {
-        listOf("Song (Live)", "Video Games", "Song (Part 2)", "One - Two").forEach {
+        listOf("Song (Live)", "Video Games", "Song (Part 2)", "One - Two", "Song - Radio Silence").forEach {
             assertEquals(it, QueryNormalizer.title(it))
+        }
+    }
+
+    @Test
+    fun dropsTheArtistRepeatedInFrontOfATitle() {
+        listOf("Someone - Song", "SOMEONE – Song", "Someone - Song (Official Video)").forEach {
+            assertEquals(it, "Song", QueryNormalizer.title(it, "Someone"))
+        }
+        listOf("Someone Else - Song", "Song - Someone", "Someone", "Someone-Song").forEach {
+            assertEquals(it, QueryNormalizer.title(it, "Someone"))
+        }
+        // Names are text, not patterns.
+        assertEquals("Song", QueryNormalizer.title("Some (One)? - Song", "Some (One)?"))
+    }
+
+    @Test
+    fun dropsOnlyTheVenueOfALiveTitle() {
+        assertEquals("Song (Live)", QueryNormalizer.withoutVenue("Song (Live at the Hall)"))
+        assertEquals("Song [live]", QueryNormalizer.withoutVenue("Song [live from Somewhere]"))
+        listOf("Song (Live)", "Live at the Hall", "Song (Lively at Dawn)").forEach {
+            assertEquals(it, QueryNormalizer.withoutVenue(it))
         }
     }
 
@@ -29,6 +51,9 @@ class QueryNormalizerTest {
     @Test
     fun cleansArtistsAndFeaturedCredits() {
         assertEquals("Someone", QueryNormalizer.artist("Someone - Topic"))
+        assertEquals("Someone", QueryNormalizer.artist("SomeoneVEVO"))
+        assertEquals("VEVO", QueryNormalizer.artist("VEVO"))
+        assertEquals("Stevevo", QueryNormalizer.artist("Stevevo"))
         assertEquals("Song", QueryNormalizer.withoutFeaturing("Song (feat. Guest)"))
         assertEquals("Song", QueryNormalizer.withoutFeaturing("Song ft. Guest"))
         assertEquals("Defeat", QueryNormalizer.withoutFeaturing("Defeat"))
@@ -38,6 +63,7 @@ class QueryNormalizerTest {
     fun cacheKeyIgnoresNoiseAndCaseButNotDuration() {
         val a = TrackQuery("Song (Official Video)", "Someone - Topic", null, 200)
         assertEquals(a.cacheKey, TrackQuery("song", "SOMEONE", "Album", 200).cacheKey)
+        assertEquals(a.cacheKey, TrackQuery("Someone - Song", "SomeoneVEVO", null, 200).cacheKey)
         assert(a.cacheKey != a.copy(durationSec = 260).cacheKey)
     }
 }

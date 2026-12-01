@@ -160,11 +160,11 @@
         ]
     },
     {
-        "request": "/api/get?artist_name=Ed Sheeran&duration=263&track_name=Ed Sheeran - Perfect",
+        "request": "/api/get?artist_name=Ed Sheeran&duration=263&track_name=Perfect",
         "status": 200,
         "tracks": [
             {
-                "trackName": "Ed Sheeran - Perfect",
+                "trackName": "Perfect",
                 "artistName": "Ed Sheeran",
                 "duration": 263.0,
                 "synced": true,
@@ -238,12 +238,30 @@
         ]
     },
     {
-        "request": "/api/get?artist_name=NirvanaVEVO&duration=301&track_name=Smells Like Teen Spirit",
-        "status": 404
+        "request": "/api/get?artist_name=Nirvana&duration=301&track_name=Smells Like Teen Spirit",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Smells Like Teen Spirit",
+                "artistName": "Nirvana",
+                "duration": 302.0,
+                "synced": true,
+                "plain": true
+            }
+        ]
     },
     {
-        "request": "/api/get?artist_name=OneRepublic&duration=257&track_name=Counting Stars - Radio Edit",
-        "status": 404
+        "request": "/api/get?artist_name=OneRepublic&duration=257&track_name=Counting Stars",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Counting Stars",
+                "artistName": "OneRepublic",
+                "duration": 257.0,
+                "synced": true,
+                "plain": true
+            }
+        ]
     },
     {
         "request": "/api/get?artist_name=Pritam, Arijit Singh&duration=268&track_name=Kesariya (From \"Brahmastra\")",
@@ -319,30 +337,6 @@
     },
     {
         "request": "/api/search?artist_name=Adele&track_name=Someone Like You (Live at the Royal Albert Hall)",
-        "status": 200
-    },
-    {
-        "request": "/api/search?artist_name=NirvanaVEVO&track_name=Smells Like Teen Spirit",
-        "status": 200,
-        "tracks": [
-            {
-                "trackName": "Smells Like Teen Spirit",
-                "artistName": "NirvanaVEVO",
-                "duration": 278.0,
-                "synced": true,
-                "plain": true
-            },
-            {
-                "trackName": "Smells Like Teen Spirit",
-                "artistName": "NirvanaVEVO",
-                "duration": 278.0,
-                "synced": true,
-                "plain": true
-            }
-        ]
-    },
-    {
-        "request": "/api/search?artist_name=OneRepublic&track_name=Counting Stars - Radio Edit",
         "status": 200
     },
     {
@@ -629,30 +623,6 @@
                 "plain": true
             }
         ]
-    },
-    {
-        "request": "/api/search?q=NirvanaVEVO Smells Like Teen Spirit",
-        "status": 200,
-        "tracks": [
-            {
-                "trackName": "Smells Like Teen Spirit",
-                "artistName": "NirvanaVEVO",
-                "duration": 278.0,
-                "synced": true,
-                "plain": true
-            },
-            {
-                "trackName": "Smells Like Teen Spirit",
-                "artistName": "NirvanaVEVO",
-                "duration": 278.0,
-                "synced": true,
-                "plain": true
-            }
-        ]
-    },
-    {
-        "request": "/api/search?q=OneRepublic Counting Stars - Radio Edit",
-        "status": 200
     },
     {
         "request": "/api/search?q=The Allotment Hour Episode 214: A long interview about gardening",

@@ -80,6 +80,20 @@ class LrclibClientTest {
     }
 
     @Test
+    fun takesALiveRecordingListedWithoutItsVenueButNotOneFromElsewhere() = runTest {
+        val elsewhere = track(name = "Song (Live at the Barn)", synced = "[00:01.00]elsewhere")
+        val unnamed = track(name = "Song (Live)", synced = "[00:01.00]unnamed")
+        reply("{}", 404)
+        reply("[$elsewhere, $unnamed]")
+        assertEquals("[00:01.00]unnamed", client.find(query.copy(title = "Song (Live at the Hall)"))?.syncedLyrics)
+
+        reply("{}", 404)
+        reply("[$elsewhere]")
+        reply("[$elsewhere]")
+        assertNull(client.find(query.copy(title = "Song (Live at the Hall)")))
+    }
+
+    @Test
     fun retriesWithoutFeaturedArtists() = runTest {
         reply("{}", 404)
         reply("[]")
