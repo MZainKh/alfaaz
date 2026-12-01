@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -94,7 +95,9 @@ private const val HIDE_AFTER_MS = 4_000L
 private val DefaultAccent = Color(0xFFFFD54F)
 private val BaseColor = Color(0xFF10343C)
 private val Dim = Color.White.copy(alpha = 0.7f)
-private val PanelScrim = Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f), Color.Black.copy(alpha = 0.9f)))
+
+/** How far down the controls their background takes to reach full strength: about where the progress bar is. */
+private val SCRIM_FADE = 40.dp
 
 /** Tall enough for a big cover above the controls. */
 private val TALL = 600.dp
@@ -105,6 +108,20 @@ private val ACTIONS_HEIGHT = 56.dp
 
 /** Room below unsynced lyrics, so their end scrolls clear of the controls laid over them. */
 private val PANEL_HEIGHT = 240.dp
+
+/**
+ * Hides the lyrics behind the controls: they fade out across the empty top edge, and from the progress
+ * bar down nothing of them shows through, even while they are sharp for reading around.
+ */
+fun Modifier.panelBackground(): Modifier = drawWithCache {
+    val brush = Brush.verticalGradient(
+        0f to Color.Transparent,
+        0.5f to Color.Black.copy(alpha = 0.75f),
+        1f to Color.Black.copy(alpha = 0.98f),
+        endY = SCRIM_FADE.toPx(),
+    )
+    onDrawBehind { drawRect(brush) }
+}
 
 /** Remembers that a touch only brought the controls back, so it must not also seek. */
 class TapGate {
@@ -194,7 +211,7 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
                                     exit = fadeOut(),
                                 ) {
                                     // The empty input handler keeps taps between the buttons off the lyrics behind.
-                                    PlayerPanel(ui, Modifier.background(PanelScrim).padding(top = 32.dp).pointerInput(Unit) {})
+                                    PlayerPanel(ui, Modifier.panelBackground().padding(top = 32.dp).pointerInput(Unit) {})
                                 }
                             }
                         }
