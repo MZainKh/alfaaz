@@ -4,12 +4,14 @@ import android.os.Build
 import android.os.SystemClock
 import android.text.TextDirectionHeuristics
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -40,6 +42,8 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -84,6 +88,7 @@ fun SyncedLyricsList(
 ) {
     val listState = rememberLazyListState()
     var holding by remember { mutableStateOf(false) }
+    var touching by remember { mutableStateOf(false) }
     val intro = remember(lines) { introGap(lines) }
     // The intro dots take a row of their own above the first line.
     val shift = if (intro != null) 1 else 0
@@ -101,7 +106,8 @@ fun SyncedLyricsList(
         }
     }
     LaunchedEffect(listState, lines) {
-        snapshotFlow { activeIndex() to holding }.collectLatest { (index, held) ->
+        // The lyrics also stay put under a finger, so a tap lands on the line it aimed at.
+        snapshotFlow { activeIndex() to (holding || touching) }.collectLatest { (index, held) ->
             // Before the first line is due, the intro dots or that line wait in its place.
             val row = (index + shift).coerceAtLeast(0)
             if (!held && row < lines.size + shift) listState.anchor(row)
@@ -109,7 +115,7 @@ fun SyncedLyricsList(
     }
 
     LazyColumn(
-        modifier,
+        modifier.onTouching { touching = it },
         state = listState,
         contentPadding = PaddingValues(top = height * ANCHOR, bottom = height * (1 - ANCHOR)),
     ) {
@@ -224,11 +230,39 @@ fun PlainLyricsList(lines: List<String>, modifier: Modifier = Modifier, bottomPa
 
 private fun String.isRightToLeft() = TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(this, 0, length)
 
+/** Reports whether a finger is down, without taking the touch from the list or its lines. */
+private fun Modifier.onTouching(report: (Boolean) -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        report(true)
+        try {
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+            } while (event.changes.any { it.pressed })
+        } finally {
+            report(false)
+        }
+    }
+}
+
+/**
+ * Brings row [index] to the anchor. The list is not marked as scrolling meanwhile: a list that is
+ * scrolling takes the next touch as a drag, so a tap on a line would not seek.
+ */
 private suspend fun LazyListState.anchor(index: Int) {
-    if (layoutInfo.visibleItemsInfo.none { it.index == index }) animateScrollToItem(index)
+    if (layoutInfo.visibleItemsInfo.none { it.index == index }) {
+        // Too far to glide: jump to just short of it first.
+        val short = layoutInfo.viewportSize.height / 8
+        scrollToItem(index, if (index > firstVisibleItemIndex) -short else short)
+    }
     val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index } ?: return
-    animateScrollBy(
+    var covered = 0f
+    animate(
+        0f,
         anchorDelta(item.offset, item.size, layoutInfo.viewportStartOffset, layoutInfo.viewportEndOffset, ANCHOR),
-        spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow),
-    )
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow),
+    ) { value, _ ->
+        dispatchRawDelta(value - covered)
+        covered = value
+    }
 }
