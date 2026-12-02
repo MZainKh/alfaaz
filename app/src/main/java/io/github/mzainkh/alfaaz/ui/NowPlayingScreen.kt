@@ -3,13 +3,11 @@ package io.github.mzainkh.alfaaz.ui
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.StringRes
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -57,7 +55,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -91,10 +88,6 @@ import kotlinx.coroutines.delay
 
 private const val OFFSET_STEP_MS = 500L
 private const val HIDE_AFTER_MS = 4_000L
-
-/** How much the backdrop's shade hides the art at the top and at the foot of the screen. */
-internal const val BACKDROP_TOP = 0.7f
-internal const val BACKDROP_BOTTOM = 0.85f
 
 /** How far down the controls their background takes to reach full strength: about where the progress bar is. */
 private val SCRIM_FADE = 40.dp
@@ -188,8 +181,9 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
         ) {
             val layout = nowPlayingLayout(maxWidth.value, maxHeight.value)
             val tall = maxHeight >= TALL
-            Backdrop(art)
-            Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Backdrop(art, playing = playback?.isPlaying == true)
+            // Its own layer, so each step of the moving backdrop below doesn't redraw the lyrics and controls.
+            Box(Modifier.fillMaxSize().graphicsLayer().safeDrawingPadding()) {
                 Column(Modifier.fillMaxSize()) {
                     if (!hasAccess) Box(Modifier.padding(top = ACTIONS_HEIGHT)) { PermissionCard() }
                     when {
@@ -247,30 +241,6 @@ fun PlayerPanel(ui: NowPlayingUi, modifier: Modifier = Modifier) {
         PlaybackBar(ui.playback, ui.commands)
         Controls(ui.playback, ui.commands)
         OffsetRow(ui.state, ui.controller)
-    }
-}
-
-/** The album art blurred and darkened, so light text stays readable on any cover. */
-@Composable
-fun Backdrop(art: Artwork?) {
-    val shade = MaterialTheme.colorScheme.surfaceContainerLowest
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
-        Crossfade(art, animationSpec = tween(600), label = "backdrop") { current ->
-            if (current != null) {
-                Image(
-                    remember(current) { current.backdrop.asImageBitmap() },
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    filterQuality = FilterQuality.High,
-                )
-            }
-        }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to shade.copy(alpha = BACKDROP_TOP), 1f to shade.copy(alpha = BACKDROP_BOTTOM)),
-            ),
-        )
     }
 }
 
