@@ -20,6 +20,8 @@ data class CardLabels(
     val notFound: String,
     val instrumental: String,
     val unsynced: String,
+    /** Between the song and the artist. */
+    val separator: String,
 )
 
 /** The card changes at most this often, so a fast song never makes it flicker under a glance. */
@@ -47,7 +49,7 @@ fun cardText(state: LyricsUiState, labels: CardLabels, title: CardTitle = CardTi
         is LyricsStatus.Ready -> when (val lyrics = status.lyrics) {
             is Lyrics.Synced -> {
                 val line = lyrics.lines.getOrNull(state.activeIndex)?.text ?: BREAK_MARK
-                val song = listOf(state.title, state.artist).filter { it.isNotBlank() }.joinToString(" · ")
+                val song = listOf(state.title, state.artist).filter { it.isNotBlank() }.joinToString(labels.separator)
                 CardText(
                     title = if (title == CardTitle.LINE) line else state.title,
                     subtitle = if (title == CardTitle.LINE) song else state.artist,

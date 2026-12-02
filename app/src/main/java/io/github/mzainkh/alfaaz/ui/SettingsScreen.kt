@@ -1,9 +1,12 @@
 package io.github.mzainkh.alfaaz.ui
 
 import android.content.Context
+import android.app.LocaleManager
 import android.content.Intent
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
@@ -109,6 +115,7 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Mo
         } else {
             PermissionCard()
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageRow()
         SwitchRow(R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)
         SwitchRow(R.string.setting_nastaliq, R.string.setting_nastaliq_hint, settings.urduNastaliq)
         if (BuildConfig.DEBUG) {
@@ -116,7 +123,7 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Mo
         }
         SelectionContainer {
             Column {
-                Help(R.string.help_dhu_title, R.string.help_dhu_body)
+                Help(R.string.help_dhu_title, R.string.help_dhu_body, R.string.help_dhu_command)
                 Help(R.string.help_car_title, R.string.help_car_body)
                 Help(R.string.help_safety_title, R.string.help_safety_body)
             }
@@ -156,10 +163,40 @@ private class Warning(@StringRes val title: Int, @StringRes val body: Int, @Stri
 
 private val cardWarning = Warning(R.string.card_warning_title, R.string.card_warning_body, R.string.card_warning_confirm)
 
+/** Opens Android's own language page for this app; the app restarts in the chosen language. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun Help(@StringRes title: Int, @StringRes body: Int) {
+private fun LanguageRow() {
+    val context = LocalContext.current
+    val chosen = context.getSystemService(LocaleManager::class.java).applicationLocales
+    val current = if (chosen.isEmpty) stringResource(R.string.language_system) else chosen[0].let { it.getDisplayName(it) }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable {
+                val uri = "package:${context.packageName}".toUri()
+                context.startActivity(Intent(SystemSettings.ACTION_APP_LOCALE_SETTINGS, uri))
+            }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(stringResource(R.string.setting_language), style = MaterialTheme.typography.titleSmall)
+        Text(current, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** A help section. A [command] is shown as code, left to right in every language. */
+@Composable
+private fun Help(@StringRes title: Int, @StringRes body: Int, @StringRes command: Int? = null) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
+        if (command != null) {
+            Text(
+                stringResource(command),
+                Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, textDirection = TextDirection.Ltr),
+                textAlign = TextAlign.Left,
+            )
+        }
     }
 }

@@ -21,7 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CardModelTest {
-    private val labels = CardLabels("App", "Nothing", "Loading", "Failed", "None", "Instr", "Plain")
+    private val labels = CardLabels("App", "Nothing", "Loading", "Failed", "None", "Instr", "Plain", " · ")
     private val synced = LyricsStatus.Ready(Lyrics.Synced(List(3) { LyricLine(it * 1000L, "L$it") }))
     private fun text(status: LyricsStatus, index: Int = -1) =
         cardText(LyricsUiState("k", "Song", "Artist", status = status, activeIndex = index), labels)

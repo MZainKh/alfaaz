@@ -81,6 +81,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -356,7 +357,7 @@ private fun TrackText(ui: NowPlayingUi) {
         textAlign = align,
     )
     Text(
-        listOfNotNull(ui.state.artist.ifBlank { null }, playback?.album).joinToString(" · "),
+        listOfNotNull(ui.state.artist.ifBlank { null }, playback?.album).joinToString(stringResource(R.string.separator)),
         Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyLarge,
@@ -374,10 +375,12 @@ private fun TrackText(ui: NowPlayingUi) {
             Image(it, contentDescription = null, modifier = Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)))
             Spacer(Modifier.width(6.dp))
         }
+        // Reads in the interface's direction, so a Latin player name doesn't flip an Urdu or Arabic line.
+        val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr
         Text(
-            listOf(app.name, stringResource(ui.state.status.label())).joinToString(" · "),
+            listOf(app.name, stringResource(ui.state.status.label())).joinToString(stringResource(R.string.separator)),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(textDirection = direction),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -501,7 +504,7 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
             Text(formatTime(elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.weight(1f))
             if (duration > 0) {
-                Text("-" + formatTime(duration - elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                Text(formatRemaining(duration - elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -588,7 +591,7 @@ fun OffsetRow(state: LyricsUiState, controller: LyricsController, modifier: Modi
         OffsetButton(stringResource(R.string.offset_earlier), ButtonGroupDefaults.connectedLeadingButtonShapes()) {
             controller.nudgeOffset(-OFFSET_STEP_MS)
         }
-        OffsetButton(stringResource(R.string.offset_value, state.offsetMs / 1000f), ButtonGroupDefaults.connectedMiddleButtonShapes()) {
+        OffsetButton(stringResource(R.string.offset_value, formatOffset(state.offsetMs)), ButtonGroupDefaults.connectedMiddleButtonShapes()) {
             controller.resetOffset()
         }
         OffsetButton(stringResource(R.string.offset_later), ButtonGroupDefaults.connectedTrailingButtonShapes()) {
