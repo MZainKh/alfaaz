@@ -228,6 +228,10 @@ The alternative is to install from Google Play, for example through
 - Ads and podcast episodes are skipped.
 - Lyrics are community-contributed and may be missing or mistimed.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change.
+
 ## License
 
 [Apache-2.0](LICENSE)
