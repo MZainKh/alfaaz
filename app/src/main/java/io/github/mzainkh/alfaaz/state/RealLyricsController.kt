@@ -77,6 +77,12 @@ class RealLyricsController(
 
     override fun resetOffset() = changeOffset { 0 }
 
+    /** Drops the songs kept in memory, after the saved ones were deleted. */
+    fun forget() {
+        synchronized(memory) { memory.clear() }
+        edit.value = null
+    }
+
     /**
      * Songs already shown come back from memory, so a screen that returns after [state] stopped
      * shows its lyrics at once instead of a loading state. Only a network fetch waits [SETTLE_MS].

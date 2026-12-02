@@ -4,6 +4,7 @@ import io.github.mzainkh.alfaaz.lyrics.LrclibClient
 import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
+import io.github.mzainkh.alfaaz.lyrics.MAX_CACHED_SONGS
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -13,7 +14,8 @@ import java.io.IOException
 class LyricsRepositoryTest {
     private val api = FakeApi()
     private var time = 0L
-    private val repository = LyricsRepository(LrclibClient(api), FakeDao()) { time }
+    private val dao = FakeDao()
+    private val repository = LyricsRepository(LrclibClient(api), dao) { time }
     private val query = TrackQuery("Song", "Someone", null, 200)
 
     @Test
@@ -59,5 +61,37 @@ class LyricsRepositoryTest {
     fun reportsFailureWhenNothingIsCached() = runTest {
         api.offline = true
         repository.lyrics(query)
+    }
+
+    @Test
+    fun offsetOutlivesTheCachedLyrics() = runTest {
+        repository.lyrics(query)
+        repository.setOffset(query.cacheKey, -300)
+        repeat(MAX_CACHED_SONGS) {
+            time++
+            repository.lyrics(TrackQuery("Other $it", "Someone", null, 200))
+        }
+        assertEquals(MAX_CACHED_SONGS, dao.rows.size)
+        assert(query.cacheKey !in dao.rows)
+        assertEquals(-300, repository.lyrics(query).offsetMs)
+    }
+
+    @Test
+    fun resettingTheOffsetForgetsIt() = runTest {
+        repository.lyrics(query)
+        repository.setOffset(query.cacheKey, 400)
+        repository.setOffset(query.cacheKey, 0)
+        assert(dao.offsets.isEmpty())
+        assertEquals(0, repository.lyrics(query).offsetMs)
+    }
+
+    @Test
+    fun clearForgetsLyricsAndOffsets() = runTest {
+        repository.lyrics(query)
+        repository.setOffset(query.cacheKey, 400)
+        repository.clear()
+        assert(dao.rows.isEmpty() && dao.offsets.isEmpty())
+        repository.lyrics(query)
+        assertEquals(2, api.requests)
     }
 }

@@ -7,6 +7,7 @@ import androidx.room.Room
 import io.github.mzainkh.alfaaz.lyrics.LrclibClient
 import io.github.mzainkh.alfaaz.lyrics.LyricsDatabase
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
+import io.github.mzainkh.alfaaz.lyrics.MIGRATION_1_2
 import io.github.mzainkh.alfaaz.lyrics.httpClient
 import io.github.mzainkh.alfaaz.lyrics.lrclibApi
 import io.github.mzainkh.alfaaz.media.Artwork
@@ -39,8 +40,9 @@ class AppGraph(context: Context) {
     val settings = Settings(context)
 
     private val database = Room.databaseBuilder(context, LyricsDatabase::class.java, "lyrics.db")
-        // Only a cache lives here.
-        .fallbackToDestructiveMigration(dropAllTables = true)
+        // Cached lyrics and the user's timing corrections. Upgrades migrate; only a downgrade starts afresh.
+        .addMigrations(MIGRATION_1_2)
+        .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
         .build()
     private val repository = LyricsRepository(LrclibClient(lrclibApi(USER_AGENT, http = http)), database.lyrics())
 
@@ -53,8 +55,10 @@ class AppGraph(context: Context) {
             ArtworkRepository(NowPlayingRepository.art, scope, processor::process).artwork
     }
 
+    private val realLyrics = RealLyricsController(player.playback, repository, scope, SystemClock::elapsedRealtime)
+
     private val live = withDemo(
-        Live(RealLyricsController(player.playback, repository, scope, SystemClock::elapsedRealtime), player),
+        Live(realLyrics, player),
         settings.demoMode.state,
         scope,
         processor::process,
@@ -62,6 +66,14 @@ class AppGraph(context: Context) {
 
     val controller: LyricsController = live.lyrics
     val nowPlaying: NowPlaying = live.player
+
+    /** Deletes every saved song: cached lyrics and timing corrections. */
+    fun clearSavedLyrics() {
+        scope.launch {
+            repository.clear()
+            realLyrics.forget()
+        }
+    }
 
     init {
         scope.launch { settings.lyricsCard.state.collect { LyricsCardService.setEnabled(context, it) } }

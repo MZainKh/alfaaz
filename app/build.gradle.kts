@@ -94,6 +94,9 @@ android {
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
+// Room writes each database version's schema here; the migration test reads them.
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
 dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)

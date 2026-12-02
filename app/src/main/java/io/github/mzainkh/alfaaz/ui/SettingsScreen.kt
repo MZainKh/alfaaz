@@ -92,7 +92,7 @@ fun PermissionCard() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit) {
+fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit, onClearSaved: () -> Unit = {}) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -104,11 +104,11 @@ fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit) {
                 },
             )
         },
-    ) { insets -> SettingsContent(settings, hasAccess, Modifier.padding(insets)) }
+    ) { insets -> SettingsContent(settings, hasAccess, onClearSaved, Modifier.padding(insets)) }
 }
 
 @Composable
-private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Modifier) {
+private fun SettingsContent(settings: Settings, hasAccess: Boolean, onClearSaved: () -> Unit, modifier: Modifier) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         if (hasAccess) {
             Text(stringResource(R.string.access_granted), Modifier.padding(16.dp))
@@ -118,6 +118,7 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Mo
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageRow()
         SwitchRow(R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)
         SwitchRow(R.string.setting_nastaliq, R.string.setting_nastaliq_hint, settings.urduNastaliq)
+        ClearSavedRow(onClearSaved)
         if (BuildConfig.DEBUG) {
             SwitchRow(R.string.setting_demo, R.string.setting_demo_hint, settings.demoMode)
         }
@@ -153,6 +154,40 @@ private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, flag: Setting
                     asking = false
                     flag.set(true)
                 }) { Text(stringResource(warning.confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+/** Deletes the saved songs after a confirmation, then says so. */
+@Composable
+private fun ClearSavedRow(onClear: () -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    var cleared by rememberSaveable { mutableStateOf(false) }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable { asking = true }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(stringResource(R.string.setting_clear), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(if (cleared) R.string.setting_clear_done else R.string.setting_clear_hint),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.setting_clear)) },
+            text = { Text(stringResource(R.string.setting_clear_hint)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    cleared = true
+                    onClear()
+                }) { Text(stringResource(R.string.action_clear)) }
             },
             dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
