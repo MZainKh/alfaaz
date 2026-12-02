@@ -43,6 +43,10 @@
     <string name="action_cancel">Cancel</string>
     <string name="setting_nastaliq">Nastaliq for Urdu lyrics</string>
     <string name="setting_nastaliq_hint">Shows Urdu songs in Nastaliq, the flowing style of Urdu calligraphy. Arabic and Persian songs keep the standard script.</string>
+    <string name="setting_clear">Clear saved lyrics</string>
+    <string name="setting_clear_hint">Deletes the lyrics saved on this phone and your timing adjustments for every song. Songs load again from LRCLIB when played.</string>
+    <string name="setting_clear_done">Saved lyrics cleared.</string>
+    <string name="action_clear">Clear</string>
     <string name="setting_language">Language</string>
     <string name="language_system">System default</string>
     <string name="setting_demo">Demo mode</string>

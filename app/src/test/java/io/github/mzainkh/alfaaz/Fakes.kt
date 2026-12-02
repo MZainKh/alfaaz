@@ -3,6 +3,7 @@ package io.github.mzainkh.alfaaz
 import io.github.mzainkh.alfaaz.lyrics.LrclibApi
 import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.LyricsDao
+import io.github.mzainkh.alfaaz.lyrics.OffsetEntity
 import io.github.mzainkh.alfaaz.lyrics.LyricsEntity
 import kotlinx.coroutines.delay
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -37,7 +38,23 @@ class FakeDao : LyricsDao {
         rows[entity.trackKey] = entity
     }
 
-    override suspend fun setOffset(trackKey: String, offsetMs: Long) {
-        rows[trackKey]?.let { rows[trackKey] = it.copy(offsetMs = offsetMs) }
+    val offsets = mutableMapOf<String, Long>()
+
+    override suspend fun offset(trackKey: String) = offsets[trackKey]
+
+    override suspend fun upsertOffset(entity: OffsetEntity) {
+        offsets[entity.trackKey] = entity.offsetMs
     }
+
+    override suspend fun deleteOffset(trackKey: String) {
+        offsets.remove(trackKey)
+    }
+
+    override suspend fun trim(keep: Int) {
+        rows.values.sortedByDescending { it.fetchedAt }.drop(keep).forEach { rows.remove(it.trackKey) }
+    }
+
+    override suspend fun deleteLyrics() = rows.clear()
+
+    override suspend fun deleteOffsets() = offsets.clear()
 }

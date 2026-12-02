@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lyrics database records which songs were played; it never leaves the phone. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="lyrics.db" />
+        <exclude domain="database" path="lyrics.db-shm" />
+        <exclude domain="database" path="lyrics.db-wal" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="lyrics.db" />
+        <exclude domain="database" path="lyrics.db-shm" />
+        <exclude domain="database" path="lyrics.db-wal" />
+    </device-transfer>
+</data-extraction-rules>

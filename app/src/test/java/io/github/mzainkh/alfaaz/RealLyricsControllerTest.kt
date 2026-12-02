@@ -80,7 +80,7 @@ class RealLyricsControllerTest {
         runCurrent()
         assertEquals(1_000, controller.state.value.offsetMs)
         assertEquals(-1, controller.state.value.activeIndex)
-        assertEquals(1_000, dao.rows.values.single().offsetMs)
+        assertEquals(1_000L, dao.offsets.values.single())
         controller.resetOffset()
         runCurrent()
         assertEquals(0, controller.state.value.offsetMs)
