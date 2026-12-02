@@ -1,0 +1,198 @@
+package io.github.mzainkh.alfaaz
+
+import android.animation.ValueAnimator
+import android.app.Application
+import android.content.ComponentName
+import android.os.Looper
+import android.os.SystemClock
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import io.github.mzainkh.alfaaz.lyrics.LyricLine
+import io.github.mzainkh.alfaaz.lyrics.Lyrics
+import io.github.mzainkh.alfaaz.media.PlayerCommands
+import io.github.mzainkh.alfaaz.media.TrackPlaybackState
+import io.github.mzainkh.alfaaz.media.Transport
+import io.github.mzainkh.alfaaz.state.LyricsController
+import io.github.mzainkh.alfaaz.state.LyricsStatus
+import io.github.mzainkh.alfaaz.state.LyricsUiState
+import io.github.mzainkh.alfaaz.ui.ArtTheme
+import io.github.mzainkh.alfaaz.ui.LyricsPane
+import io.github.mzainkh.alfaaz.ui.NowPlayingUi
+import io.github.mzainkh.alfaaz.ui.PlayerPanel
+import io.github.mzainkh.alfaaz.ui.TapGate
+import io.github.mzainkh.alfaaz.ui.waveAmplitude
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowChoreographer
+import java.time.Duration
+import java.util.concurrent.TimeUnit
+
+private const val FRAME_MS = 16L
+private const val SETTLE_MS = 1_000L
+
+/** The controls and the lyrics pane, in every state the lyrics can be in. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class, qualifiers = "w400dp-h800dp")
+class NowPlayingStatesTest {
+    private val statuses = mapOf(
+        "idle" to LyricsStatus.Idle,
+        "loading" to LyricsStatus.Loading,
+        "failed" to LyricsStatus.Failed,
+        "synced" to LyricsStatus.Ready(Lyrics.Synced(List(8) { LyricLine(it * 2_000L, "Line $it") })),
+        "plain" to LyricsStatus.Ready(Lyrics.Plain(List(8) { "Line $it" })),
+        "instrumental" to LyricsStatus.Ready(Lyrics.Instrumental),
+        "not found" to LyricsStatus.Ready(Lyrics.NotFound),
+    )
+    private var status by mutableStateOf<LyricsStatus>(LyricsStatus.Idle)
+    private var playing by mutableStateOf(true)
+    private lateinit var activity: ActivityController<ComponentActivity>
+
+    private val commands = object : PlayerCommands {
+        override fun play() {}
+        override fun pause() {}
+        override fun skipToNext() {}
+        override fun skipToPrevious() {}
+        override fun seekTo(positionMs: Long) {}
+    }
+    private val controller = object : LyricsController {
+        override val state = MutableStateFlow(LyricsUiState())
+    }
+
+    private fun playback() = TrackPlaybackState(
+        packageName = "player",
+        title = "Song",
+        artist = "Artist",
+        album = null,
+        durationMs = 200_000,
+        isPlaying = playing,
+        positionMs = 30_000,
+        updateElapsedMs = SystemClock.elapsedRealtime(),
+        speed = 1f,
+        transport = Transport(canPlay = true, canPause = true, canNext = true, canPrevious = true, canSeek = true),
+    )
+
+    @Before
+    fun show() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(FRAME_MS))
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        activity.get().setContent {
+            val state = LyricsUiState(trackKey = "song", title = "Song", artist = "Artist", status = status, activeIndex = 2)
+            val ui = NowPlayingUi(state, { 2 }, playback(), null, controller, commands, TapGate())
+            ArtTheme(Color(0xFF008080)) {
+                Column(Modifier.fillMaxSize()) {
+                    LyricsPane(ui, Modifier.weight(1f).fillMaxWidth())
+                    PlayerPanel(ui)
+                }
+            }
+        }
+        pass()
+    }
+
+    @After
+    fun close() {
+        animatorScale(1f)
+        activity.pause().stop().destroy()
+        pass()
+    }
+
+    @Test
+    fun everyStateShowsTheControlsAndItsOwnContent() {
+        for ((name, next) in statuses) {
+            status = next
+            pass()
+            val shown = labels()
+            assertTrue("$name: $shown", listOf("Previous", "Pause", "Next").all { it in shown })
+            // Only synced lyrics have timing to adjust.
+            assertEquals(name, name == "synced", "Earlier" in shown && "Later" in shown)
+            when (name) {
+                "synced", "plain" -> assertTrue("$name: $shown", "Line 3" in shown)
+                // The moving indicator, described for TalkBack, rather than words on screen.
+                "loading" -> assertTrue("$name: $shown", "Loading lyrics…" in shown && "Loading lyrics…" !in texts())
+                "failed" -> assertTrue("$name: $shown", "Couldn't reach LRCLIB" in shown)
+                "instrumental" -> assertTrue("$name: $shown", "Instrumental" in shown)
+                "not found" -> assertTrue("$name: $shown", "No lyrics found" in shown)
+            }
+        }
+    }
+
+    @Test
+    fun thePlayButtonFollowsThePlayer() {
+        playing = false
+        pass()
+        val shown = labels()
+        assertTrue(shown.toString(), "Play" in shown)
+        assertFalse(shown.toString(), "Pause" in shown)
+    }
+
+    @Test
+    fun loadingIsPlainTextWithAnimationsOff() {
+        animatorScale(0f)
+        // The setting is read again when the screen comes back.
+        activity.pause().resume()
+        status = LyricsStatus.Loading
+        pass()
+        assertTrue("Loading lyrics…" in texts())
+    }
+
+    @Test
+    fun theWaveStandsOnlyWhilePlayingWithAnimationsOn() {
+        assertEquals(1f, waveAmplitude(playing = true, animationsOn = true))
+        assertEquals(0f, waveAmplitude(playing = false, animationsOn = true))
+        assertEquals(0f, waveAmplitude(playing = true, animationsOn = false))
+        assertEquals(0f, waveAmplitude(playing = false, animationsOn = false))
+    }
+
+    private fun root() =
+        ((activity.get().findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0) as RootForTest).semanticsOwner.unmergedRootSemanticsNode
+
+    /** Every text and description on screen. */
+    private fun labels(): Set<String> = collect(root()) { node ->
+        node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+            node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+    }
+
+    /** Text drawn as text, not a description of an image. */
+    private fun texts(): Set<String> = collect(root()) { node ->
+        node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+    }
+
+    private fun collect(node: SemanticsNode, read: (SemanticsNode) -> List<String>): Set<String> =
+        (read(node) + node.children.flatMap { collect(it, read) }).toSet()
+
+    /** The phone's animation speed; 0 is "Remove animations". Android keeps the setter hidden. */
+    private fun animatorScale(scale: Float) {
+        ValueAnimator::class.java.getMethod("setDurationScale", Float::class.javaPrimitiveType).invoke(null, scale)
+    }
+
+    private fun pass() {
+        repeat((SETTLE_MS / FRAME_MS).toInt()) { shadowOf(Looper.getMainLooper()).idleFor(FRAME_MS, TimeUnit.MILLISECONDS) }
+    }
+}

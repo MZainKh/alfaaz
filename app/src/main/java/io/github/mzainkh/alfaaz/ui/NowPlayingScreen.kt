@@ -3,6 +3,24 @@ package io.github.mzainkh.alfaaz.ui
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.StringRes
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ButtonGroupScope
+import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButtonShapes
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -34,7 +52,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -50,12 +67,9 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -88,6 +102,14 @@ import kotlinx.coroutines.delay
 
 private const val OFFSET_STEP_MS = 500L
 private const val HIDE_AFTER_MS = 4_000L
+
+private val SKIP_WIDTH = 68.dp
+private val SKIP_HEIGHT = 60.dp
+private val PLAY_WIDTH = 104.dp
+private val PLAY_HEIGHT = 72.dp
+private val OFFSET_HEIGHT = 40.dp
+private val BAR_HEIGHT = 24.dp
+private val LOADING_SIZE = 64.dp
 
 /** How far down the controls their background takes to reach full strength: about where the progress bar is. */
 private val SCRIM_FADE = 40.dp
@@ -398,17 +420,34 @@ fun LyricsPane(ui: NowPlayingUi, modifier: Modifier = Modifier, bottomPadding: D
         }
         is Lyrics.Plain -> PlainLyricsList(lyrics.lines, modifier, bottomPadding)
         else -> Box(modifier.padding(24.dp), contentAlignment = Alignment.Center) {
-            Text(
-                stringResource(ui.state.status.label()),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
+            if (ui.state.status == LyricsStatus.Loading && rememberAnimationsOn()) {
+                Loading(stringResource(R.string.status_loading))
+            } else {
+                Text(
+                    stringResource(ui.state.status.label()),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }
 
-/** A thin bar that moves every frame while only the time labels recompose, once a second. */
+/** Material's shape-morphing loading indicator; still experimental, so it is used here alone. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun Loading(label: String) {
+    LoadingIndicator(Modifier.size(LOADING_SIZE).semantics { contentDescription = label })
+}
+
+/** How tall the played part's wave stands: a gentle wave while playing, flat when paused or with animations off. */
+internal fun waveAmplitude(playing: Boolean, animationsOn: Boolean): Float = if (playing && animationsOn) 1f else 0f
+
+/**
+ * A bar whose played part waves while music plays. It moves every frame while only the time labels
+ * recompose, once a second. A tap anywhere along it seeks there.
+ */
 @Composable
 fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifier: Modifier = Modifier) {
     val track = playback ?: return
@@ -432,19 +471,17 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
     } else {
         Modifier
     }
+    val amplitude = waveAmplitude(track.isPlaying, rememberAnimationsOn())
     Column(modifier.padding(horizontal = 24.dp)) {
-        Box(
-            Modifier.fillMaxWidth().height(24.dp).then(seek).drawBehind {
-                val fraction = if (duration > 0) track.positionAt(now).toFloat() / duration else 0f
-                val y = size.height / 2
-                val start = if (rtl) size.width else 0f
-                val end = if (rtl) size.width * (1 - fraction) else size.width * fraction
-                val stroke = 4.dp.toPx()
-                drawLine(rail, Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Round)
-                drawLine(accent, Offset(start, y), Offset(end, y), stroke, StrokeCap.Round)
-                drawCircle(accent, radius = 6.dp.toPx(), center = Offset(end, y))
-            },
-        )
+        Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).then(seek), contentAlignment = Alignment.Center) {
+            LinearWavyProgressIndicator(
+                progress = { if (duration > 0) (track.positionAt(now).toFloat() / duration).coerceIn(0f, 1f) else 0f },
+                modifier = Modifier.fillMaxWidth(),
+                color = accent,
+                trackColor = rail,
+                amplitude = { amplitude },
+            )
+        }
         Row(Modifier.fillMaxWidth()) {
             val elapsed = second * 1000
             Text(formatTime(elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
@@ -456,52 +493,105 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
     }
 }
 
-/** Previous, play or pause, next. Kept left to right in every language, like other players. */
+/**
+ * Previous, play or pause, next, as one group: the pressed button widens and its neighbours make room.
+ * The play button is round while paused and squarer while playing. Kept left to right in every language,
+ * like other players.
+ */
 @Composable
 fun Controls(playback: TrackPlaybackState?, commands: PlayerCommands, modifier: Modifier = Modifier) {
     val transport = playback?.transport ?: Transport()
     val playing = playback?.isPlaying == true
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier.fillMaxWidth().padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+        ButtonGroup(
+            overflowIndicator = {},
+            modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = commands::skipToPrevious, enabled = transport.canPrevious, modifier = Modifier.size(56.dp)) {
-                Icon(painterResource(R.drawable.ic_skip_previous), stringResource(R.string.action_previous), Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurface)
-            }
-            FilledIconButton(
-                onClick = { if (playing) commands.pause() else commands.play() },
-                enabled = if (playing) transport.canPause else transport.canPlay,
-                modifier = Modifier.size(72.dp),
-            ) {
-                Icon(
-                    painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
-                    stringResource(if (playing) R.string.action_pause else R.string.action_play),
-                    Modifier.size(36.dp),
-                )
-            }
-            IconButton(onClick = commands::skipToNext, enabled = transport.canNext, modifier = Modifier.size(56.dp)) {
-                Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.action_next), Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurface)
-            }
+            val group = this
+            customItem(
+                buttonGroupContent = {
+                    SkipButton(group, R.drawable.ic_skip_previous, R.string.action_previous, transport.canPrevious, commands::skipToPrevious)
+                },
+                menuContent = {},
+            )
+            customItem(buttonGroupContent = { PlayButton(group, playing, transport, commands) }, menuContent = {})
+            customItem(
+                buttonGroupContent = {
+                    SkipButton(group, R.drawable.ic_skip_next, R.string.action_next, transport.canNext, commands::skipToNext)
+                },
+                menuContent = {},
+            )
         }
     }
 }
 
-/** Earlier, the current offset (tap to reset) and later. Only synced lyrics have timing to adjust. */
+@Composable
+private fun SkipButton(group: ButtonGroupScope, @DrawableRes icon: Int, @StringRes label: Int, enabled: Boolean, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    FilledTonalIconButton(
+        onClick = onClick,
+        shapes = IconButtonDefaults.shapes(),
+        modifier = with(group) { Modifier.animateWidth(source).size(width = SKIP_WIDTH, height = SKIP_HEIGHT) },
+        enabled = enabled,
+        interactionSource = source,
+    ) {
+        Icon(painterResource(icon), stringResource(label), Modifier.size(28.dp))
+    }
+}
+
+@Composable
+private fun PlayButton(group: ButtonGroupScope, playing: Boolean, transport: Transport, commands: PlayerCommands) {
+    val source = remember { MutableInteractionSource() }
+    FilledIconButton(
+        onClick = { if (playing) commands.pause() else commands.play() },
+        shapes = IconButtonShapes(
+            shape = if (playing) IconButtonDefaults.largeSquareShape else IconButtonDefaults.largeRoundShape,
+            pressedShape = IconButtonDefaults.largePressedShape,
+        ),
+        modifier = with(group) { Modifier.animateWidth(source).size(width = PLAY_WIDTH, height = PLAY_HEIGHT) },
+        enabled = if (playing) transport.canPause else transport.canPlay,
+        interactionSource = source,
+    ) {
+        Icon(
+            painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
+            stringResource(if (playing) R.string.action_pause else R.string.action_play),
+            Modifier.size(36.dp),
+        )
+    }
+}
+
+/** Earlier, the current offset (tap to reset) and later, joined as one group. Only synced lyrics have timing to adjust. */
 @Composable
 fun OffsetRow(state: LyricsUiState, controller: LyricsController, modifier: Modifier = Modifier) {
     if ((state.status as? LyricsStatus.Ready)?.lyrics !is Lyrics.Synced) return
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { controller.nudgeOffset(-OFFSET_STEP_MS) }) {
-            Text(stringResource(R.string.offset_earlier), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OffsetButton(stringResource(R.string.offset_earlier), ButtonGroupDefaults.connectedLeadingButtonShapes()) {
+            controller.nudgeOffset(-OFFSET_STEP_MS)
         }
-        TextButton(onClick = controller::resetOffset) {
-            Text(stringResource(R.string.offset_value, state.offsetMs / 1000f), color = MaterialTheme.colorScheme.onSurface)
+        OffsetButton(stringResource(R.string.offset_value, state.offsetMs / 1000f), ButtonGroupDefaults.connectedMiddleButtonShapes()) {
+            controller.resetOffset()
         }
-        TextButton(onClick = { controller.nudgeOffset(OFFSET_STEP_MS) }) {
-            Text(stringResource(R.string.offset_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OffsetButton(stringResource(R.string.offset_later), ButtonGroupDefaults.connectedTrailingButtonShapes()) {
+            controller.nudgeOffset(OFFSET_STEP_MS)
         }
+    }
+}
+
+@Composable
+private fun OffsetButton(text: String, shapes: ToggleButtonShapes, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        shapes = ButtonShapes(shape = shapes.shape, pressedShape = shapes.pressedShape),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        modifier = Modifier.heightIn(min = OFFSET_HEIGHT),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 
