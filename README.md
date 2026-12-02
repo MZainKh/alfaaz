@@ -18,6 +18,9 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
     (a minute per cycle); it stands still when paused, in the background, or with "Remove animations" on.
   - Material 3 Expressive controls: the play button turns from round to square while playing, the
     progress bar waves gently while music plays, and a shape-morphing indicator shows while lyrics load.
+  - Optional Nastaliq for Urdu songs (Settings): the flowing style of Urdu calligraphy, in the bundled
+    [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq) font (SIL Open Font License 1.1). Each song
+    is checked for Urdu's own letters, so Arabic and Persian songs, and English lines, keep their usual font.
   - Settings slides in from the side. On Android 14 or newer a back swipe previews the way back: Settings
     shrinks and follows the finger with Now Playing beneath; letting go returns, and a cancelled swipe
     springs back.

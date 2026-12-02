@@ -89,6 +89,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.mzainkh.alfaaz.AppGraph
 import io.github.mzainkh.alfaaz.R
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
+import io.github.mzainkh.alfaaz.lyrics.isUrdu
 import io.github.mzainkh.alfaaz.media.Artwork
 import io.github.mzainkh.alfaaz.media.PlayerCommands
 import io.github.mzainkh.alfaaz.media.TrackPlaybackState
@@ -156,6 +157,8 @@ class NowPlayingUi(
     val controller: LyricsController,
     val commands: PlayerCommands,
     val gate: TapGate,
+    /** Urdu songs in Nastaliq, as the setting asks. */
+    val nastaliq: Boolean = false,
 )
 
 @Composable
@@ -163,11 +166,12 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
     val lyrics = graph.controller.state.collectAsStateWithLifecycle()
     val playback by graph.nowPlaying.playback.collectAsStateWithLifecycle()
     val artwork by graph.nowPlaying.artwork.collectAsStateWithLifecycle()
+    val nastaliq by graph.settings.urduNastaliq.state.collectAsStateWithLifecycle()
     val state = lyrics.value
     // The art may still belong to the previous song.
     val art = artwork?.takeIf { it.trackKey == state.trackKey }
     val gate = remember { TapGate() }
-    val ui = NowPlayingUi(state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate)
+    val ui = NowPlayingUi(state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate, nastaliq)
 
     // Controls come up on a touch and fade a few seconds later, unless they are needed in view.
     val context = LocalContext.current
@@ -402,7 +406,17 @@ private fun ArtImage(art: Artwork?, modifier: Modifier) {
 /** Synced lyrics, plain lyrics or a status message. */
 @Composable
 fun LyricsPane(ui: NowPlayingUi, modifier: Modifier = Modifier, bottomPadding: Dp = 24.dp) {
-    when (val lyrics = (ui.state.status as? LyricsStatus.Ready)?.lyrics) {
+    val lyrics = (ui.state.status as? LyricsStatus.Ready)?.lyrics
+    // Decided once per song, so every line of it uses the same style.
+    val urdu = remember(lyrics) {
+        when (lyrics) {
+            is Lyrics.Synced -> isUrdu(lyrics.lines.map { it.text })
+            is Lyrics.Plain -> isUrdu(lyrics.lines)
+            else -> false
+        }
+    }
+    val nastaliq = ui.nastaliq && urdu
+    when (lyrics) {
         is Lyrics.Synced -> {
             val playback = ui.playback
             val onSeek = if (playback?.transport?.canSeek == true) {
@@ -415,10 +429,10 @@ fun LyricsPane(ui: NowPlayingUi, modifier: Modifier = Modifier, bottomPadding: D
                 null
             }
             BoxWithConstraints(modifier) {
-                SyncedLyricsList(lyrics.lines, ui.activeIndex, onSeek, playback, ui.state.offsetMs, maxHeight, Modifier.fillMaxSize())
+                SyncedLyricsList(lyrics.lines, ui.activeIndex, onSeek, playback, ui.state.offsetMs, maxHeight, Modifier.fillMaxSize(), nastaliq)
             }
         }
-        is Lyrics.Plain -> PlainLyricsList(lyrics.lines, modifier, bottomPadding)
+        is Lyrics.Plain -> PlainLyricsList(lyrics.lines, modifier, bottomPadding, nastaliq)
         else -> Box(modifier.padding(24.dp), contentAlignment = Alignment.Center) {
             if (ui.state.status == LyricsStatus.Loading && rememberAnimationsOn()) {
                 Loading(stringResource(R.string.status_loading))

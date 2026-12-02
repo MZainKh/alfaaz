@@ -110,6 +110,7 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Mo
             PermissionCard()
         }
         SwitchRow(R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)
+        SwitchRow(R.string.setting_nastaliq, R.string.setting_nastaliq_hint, settings.urduNastaliq)
         if (BuildConfig.DEBUG) {
             SwitchRow(R.string.setting_demo, R.string.setting_demo_hint, settings.demoMode)
         }
