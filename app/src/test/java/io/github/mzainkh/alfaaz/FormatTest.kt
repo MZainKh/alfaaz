@@ -4,13 +4,17 @@ import io.github.mzainkh.alfaaz.ui.NowPlayingLayout.SINGLE
 import io.github.mzainkh.alfaaz.ui.NowPlayingLayout.TWO_PANE
 import io.github.mzainkh.alfaaz.ui.anchorDelta
 import io.github.mzainkh.alfaaz.ui.controlsPinned
+import io.github.mzainkh.alfaaz.ui.formatOffset
+import io.github.mzainkh.alfaaz.ui.formatRemaining
 import io.github.mzainkh.alfaaz.ui.formatTime
+import io.github.mzainkh.alfaaz.ui.leftToRight
 import io.github.mzainkh.alfaaz.ui.nowPlayingLayout
 import io.github.mzainkh.alfaaz.ui.previewScale
 import io.github.mzainkh.alfaaz.ui.previewShift
 import io.github.mzainkh.alfaaz.ui.slideSign
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class FormatTest {
     @Test
@@ -74,5 +78,32 @@ class FormatTest {
         // Right to left: the other way round.
         assertEquals(-1, slideSign(toSettings = true, rtl = true))
         assertEquals(1, slideSign(toSettings = false, rtl = true))
+    }
+
+    @Test
+    fun remainingTimeKeepsItsMinusInFront() {
+        val minus = Char(0x2212)
+        assertEquals(leftToRight("${minus}3:20"), formatRemaining(200_000))
+        // Wrapped so a right-to-left line can't move the minus to the end.
+        assertEquals(Char(0x202A), formatRemaining(0).first())
+        assertEquals(Char(0x202C), formatRemaining(0).last())
+    }
+
+    @Test
+    fun offsetUsesLatinDigitsInEveryLanguage() {
+        val minus = Char(0x2212)
+        val before = Locale.getDefault()
+        try {
+            for (tag in listOf("en", "ur", "ar", "ar-EG", "fa")) {
+                Locale.setDefault(Locale.forLanguageTag(tag))
+                assertEquals(leftToRight("+0.0"), formatOffset(0))
+                assertEquals(leftToRight("+0.5"), formatOffset(500))
+                assertEquals(leftToRight("${minus}1.5"), formatOffset(-1_500))
+                assertEquals(leftToRight("+12.3"), formatOffset(12_340))
+                assertEquals(leftToRight("${minus}0.1"), formatOffset(-60))
+            }
+        } finally {
+            Locale.setDefault(before)
+        }
     }
 }

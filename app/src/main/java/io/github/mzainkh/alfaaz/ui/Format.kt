@@ -15,6 +15,24 @@ fun formatTime(ms: Long): String {
     }
 }
 
+private val LTR_START = Char(0x202A) // left-to-right embedding
+private val LTR_END = Char(0x202C) // pop directional formatting
+private val MINUS = Char(0x2212)
+
+/** Keeps [text] reading left to right inside a right-to-left sentence, so "-3:20" never shows as "3:20-". */
+fun leftToRight(text: String): String = "$LTR_START$text$LTR_END"
+
+/** Time left in a song, with a minus sign in front in every language. */
+fun formatRemaining(ms: Long): String = leftToRight(MINUS + formatTime(ms))
+
+/** The lyrics offset in seconds with its sign, in Latin digits whatever the language. */
+fun formatOffset(ms: Long): String {
+    val tenths = Math.round(ms / 100.0)
+    val sign = if (tenths < 0) MINUS else '+'
+    val abs = kotlin.math.abs(tenths)
+    return leftToRight("$sign${abs / 10}.${abs % 10}")
+}
+
 /**
  * How far to scroll so an item's middle sits [fraction] of the way down the viewport. Offsets are in
  * the list's own coordinates, where the viewport spans [viewportStart] to [viewportEnd].

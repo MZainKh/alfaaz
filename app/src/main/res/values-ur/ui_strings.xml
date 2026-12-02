@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Urdu. Android Auto's developer settings are English only, so their labels stay in English. -->
+<resources>
+    <string name="card_item">بول</string>
+
+    <string name="status_nothing_playing">کچھ نہیں چل رہا</string>
+    <string name="status_loading">بول لوڈ ہو رہے ہیں…</string>
+    <string name="status_failed">LRCLIB سے رابطہ نہیں ہو سکا</string>
+    <string name="status_not_found">بول نہیں ملے</string>
+    <string name="status_instrumental">صرف موسیقی</string>
+    <string name="status_unsynced">غیر ہم وقت بول، فون پر دیکھیں</string>
+    <string name="status_synced">ہم وقت بول</string>
+    <string name="status_plain">غیر ہم وقت بول</string>
+
+    <string name="action_refresh">دوبارہ لوڈ کریں</string>
+    <string name="action_play">چلائیں</string>
+    <string name="action_pause">روکیں</string>
+    <string name="action_next">اگلا</string>
+    <string name="action_previous">پچھلا</string>
+    <string name="action_settings">ترتیبات</string>
+    <string name="action_more">مزید</string>
+    <string name="action_back">واپس</string>
+    <string name="settings_title">ترتیبات</string>
+    <string name="album_art">البم کی تصویر</string>
+    <string name="offset_earlier">پہلے</string>
+    <string name="offset_later">بعد میں</string>
+    <string name="offset_value">%1$s سیکنڈ</string>
+    <string name="separator">" · "</string>
+
+    <string name="access_title">نوٹیفکیشن تک رسائی درکار ہے</string>
+    <string name="access_body">اینڈرائیڈ کسی ایپ کو دوسری ایپس میں چلنے والی چیز تبھی دکھاتا ہے جب اسے نوٹیفکیشن تک رسائی ہو۔ الفاظ آپ کے نوٹیفکیشن کبھی نہیں پڑھتی۔</string>
+    <string name="access_open">ترتیبات کھولیں</string>
+    <string name="access_restricted">بند ہے یا دھندلا ہے؟ ایپ کی معلومات کھولیں، ⋮ دبائیں، \"Allow restricted settings\" منتخب کریں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="access_app_info">ایپ کی معلومات کھولیں</string>
+    <string name="access_granted">نوٹیفکیشن تک رسائی مل گئی ہے۔</string>
+
+    <string name="setting_card">میڈیا کارڈ پر بول</string>
+    <string name="setting_card_hint">Maps کے ساتھ موجودہ سطر دکھاتا ہے۔ گاڑی میں موسیقی کی ایپس میں سے الفاظ چنیں۔</string>
+    <string name="card_warning_title">مسافروں کے لیے</string>
+    <string name="card_warning_body">گاڑی کی اسکرین پر بول مسافروں کے لیے یا کھڑی گاڑی میں دیکھنے کے لیے ہیں۔ گاڑی چلاتے وقت نظریں سڑک پر رکھیں؛ کارڈ زیادہ سے زیادہ تین سطریں دکھاتا ہے اور 2 سیکنڈ سے پہلے نہیں بدلتا، لیکن اسے پڑھنے میں پھر بھی توجہ لگتی ہے۔</string>
+    <string name="card_warning_confirm">آن کریں</string>
+    <string name="action_cancel">منسوخ کریں</string>
+    <string name="setting_nastaliq">اردو بولوں کے لیے نستعلیق</string>
+    <string name="setting_nastaliq_hint">اردو گانوں کو نستعلیق میں دکھاتا ہے، جو اردو خطاطی کا رواں انداز ہے۔ عربی اور فارسی گانے معیاری رسم الخط میں رہتے ہیں۔</string>
+    <string name="setting_language">زبان</string>
+    <string name="language_system">سسٹم کی زبان</string>
+    <string name="setting_demo">ڈیمو موڈ</string>
+    <string name="setting_demo_hint">ڈیبگ بلڈ: فرضی گانوں اور البم کی تصویروں والا نقلی پلیئر۔</string>
+
+    <string name="help_dhu_title">کمپیوٹر پر آزمائیں (Desktop Head Unit)</string>
+    <string name="help_dhu_body">1. اینڈرائیڈ آٹو کی ترتیبات میں \"Version and permission info\" کو 10 بار دبائیں۔\n2. ⋮ مینو میں \"Start head unit server\" چنیں۔\n3. USB ڈیبگنگ آن کر کے فون جوڑیں۔ سام سنگ پر اگر Auto Blocker اسے روکے تو اسے بند کر دیں۔\n4. کمپیوٹر پر یہ چلائیں:</string>
+    <string name="help_car_title">اصل گاڑی میں استعمال کریں</string>
+    <string name="help_car_body">اگر یہ بلڈ آپ نے خود انسٹال کی ہے تو اینڈرائیڈ آٹو کی ڈیولپر ترتیبات میں \"Unknown sources\" آن کریں۔ پھر یہاں \"میڈیا کارڈ پر بول\" آن کریں اور گاڑی کی موسیقی کی ایپس میں سے الفاظ چنیں۔</string>
+    <string name="help_safety_title">حفاظت</string>
+    <string name="help_safety_body">گاڑی چلاتے ہوئے بول نہ پڑھیں۔ گاڑی کی اسکرین مسافروں یا کھڑی گاڑی کے لیے ہے۔</string>
+</resources>

@@ -3,6 +3,7 @@ package io.github.mzainkh.alfaaz.media
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.media.MediaDescription
 import android.media.MediaMetadata
 import android.media.browse.MediaBrowser
@@ -19,6 +20,7 @@ import io.github.mzainkh.alfaaz.throttleLatest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -54,7 +56,8 @@ class LyricsCardService : MediaBrowserService() {
     }
 
     private val graph by lazy { (application as AlfaazApp).graph }
-    private val labels by lazy { cardLabels() }
+    /** Read again when the language changes, so the card follows the app's language. */
+    private lateinit var labels: MutableStateFlow<CardLabels>
     private val scope = MainScope()
     private lateinit var session: MediaSession
 
@@ -63,12 +66,13 @@ class LyricsCardService : MediaBrowserService() {
         session = MediaSession(this, TAG)
         session.setCallback(Forwarder())
         sessionToken = session.sessionToken
+        labels = MutableStateFlow(cardLabels())
         val player = graph.nowPlaying
         // Android Auto reads the session as soon as it connects, so fill it before that.
-        session.setMetadata(metadata(card(graph.controller.state.value, player.playback.value, player.artwork.value)))
+        session.setMetadata(metadata(card(graph.controller.state.value, player.playback.value, player.artwork.value, labels.value)))
         showPlayback(player.playback.value)
         scope.launch {
-            combine(graph.controller.state, player.playback, player.artwork, ::card)
+            combine(graph.controller.state, player.playback, player.artwork, labels, ::card)
                 .distinctUntilChanged()
                 .throttleLatest(CARD_HOLD_MS)
                 .map(::metadata)
@@ -94,13 +98,19 @@ class LyricsCardService : MediaBrowserService() {
         result.sendResult(items)
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        labels.value = cardLabels()
+        notifyChildrenChanged(ROOT)
+    }
+
     override fun onDestroy() {
         scope.cancel()
         session.release()
         super.onDestroy()
     }
 
-    private fun card(state: LyricsUiState, playback: TrackPlaybackState?, art: Artwork?) = Card(
+    private fun card(state: LyricsUiState, playback: TrackPlaybackState?, art: Artwork?, labels: CardLabels) = Card(
         // One id per song, so the car sees new lines as the same item, not a new one each time.
         state.trackKey ?: IDLE_ITEM,
         cardText(state, labels, TITLE),
@@ -148,6 +158,7 @@ class LyricsCardService : MediaBrowserService() {
         notFound = getString(R.string.status_not_found),
         instrumental = getString(R.string.status_instrumental),
         unsynced = getString(R.string.status_unsynced),
+        separator = getString(R.string.separator),
     )
 
     /** The card's buttons and voice requests all go to the player being mirrored. */

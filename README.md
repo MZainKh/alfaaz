@@ -21,6 +21,10 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
   - Optional Nastaliq for Urdu songs (Settings): the flowing style of Urdu calligraphy, in the bundled
     [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq) font (SIL Open Font License 1.1). Each song
     is checked for Urdu's own letters, so Arabic and Persian songs, and English lines, keep their usual font.
+  - Interface in English, Urdu and Arabic, laid out right to left for Urdu and Arabic; the car card's
+    texts follow too. Android 13 or newer can pick the app's language separately (Settings → Language);
+    older versions follow the phone's language. The Arabic translation is a draft awaiting review by a
+    native speaker.
   - Settings slides in from the side. On Android 14 or newer a back swipe previews the way back: Settings
     shrinks and follows the finger with Now Playing beneath; letting go returns, and a cancelled swipe
     springs back.
