@@ -55,4 +55,13 @@ class ArtColorsTest {
         check(4.5, "title over white art") { contrast(it.onSurface, top(it)) }
         check(3.0, "details over white art") { contrast(it.onSurfaceVariant, top(it)) }
     }
+
+    /** The backdrop moves but keeps the art's brightness, so the lightest place it can reach is the same. */
+    @Test
+    fun lyricsReadOverTheBrightestArt() {
+        val top = { scheme: androidx.compose.material3.ColorScheme ->
+            scheme.surfaceContainerLowest.copy(alpha = BACKDROP_TOP).compositeOver(Color.White)
+        }
+        check(4.5, "lyrics over white art") { contrast(Color.White, top(it)) }
+    }
 }

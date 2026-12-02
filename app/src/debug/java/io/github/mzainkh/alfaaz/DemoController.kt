@@ -165,7 +165,14 @@ private fun gradient(song: DemoSong, index: Int): Bitmap = synchronized(gradient
     gradients.getOrPut(index) {
         val (from, to) = song.colors
         val shader = LinearGradient(0f, 0f, ART_PX.toFloat(), ART_PX.toFloat(), from.toInt(), to.toInt(), Shader.TileMode.CLAMP)
-        createBitmap(ART_PX, ART_PX).applyCanvas { drawPaint(Paint().apply { this.shader = shader }) }
+        createBitmap(ART_PX, ART_PX).applyCanvas {
+            drawPaint(Paint().apply { this.shader = shader })
+            // Soft shapes, as real covers have, so the moving backdrop has something to show.
+            val light = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x80FFFFFF.toInt() }
+            val dark = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99000000.toInt() }
+            drawCircle(ART_PX * 0.3f, ART_PX * 0.3f, ART_PX * 0.18f, light)
+            drawCircle(ART_PX * 0.72f, ART_PX * 0.68f, ART_PX * 0.24f, dark)
+        }
     }
 }
 
