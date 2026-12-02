@@ -27,31 +27,35 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - id: gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      # Gradle's own cache only restores an exact match of the build files, so every version bump started
+      # cold. This cache falls back to the newest one from main, and also keeps Robolectric's Android
+      # runtime, which lives in ~/.m2.
+      - name: Restore caches
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          cache-provider: basic
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}-
+            gradle-${{ runner.os }}-
 
-      - name: Unit tests and evals
-        run: ./gradlew testDebugUnitTest --rerun
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+
+      # One Gradle run configures once and runs the tests, lint and both builds side by side.
+      # --continue still reports every failure, not just the first.
+      - name: Tests, evals, lint, debug and release (R8) builds
+        run: ./gradlew --continue testDebugUnitTest --rerun lintDebug assembleDebug assembleRelease
 
       - name: Eval summary
         if: ${{ !cancelled() }}
         run: |
           report=app/build/reports/lyrics-eval/replay.md
           if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
-
-      - name: Lint
-        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
-        run: ./gradlew lintDebug
-
-      - name: Debug build
-        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
-        run: ./gradlew assembleDebug
-
-      - name: Release build (R8)
-        if: ${{ !cancelled() && steps.gradle.outcome == 'success' }}
-        run: ./gradlew assembleRelease
 
       - name: Keep the reports
         if: failure()
@@ -60,3 +64,19 @@ jobs:
           name: reports
           path: app/build/reports/
           retention-days: 7
+
+      # Only main writes the cache, so pull requests can't change what other runs start from. The daemon
+      # stops first so it isn't writing to the cache while it's copied.
+      - name: Stop Gradle
+        if: ${{ success() && github.event_name == 'push' }}
+        run: ./gradlew --stop
+
+      - name: Save caches
+        if: ${{ success() && github.event_name == 'push' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
