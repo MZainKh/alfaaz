@@ -7,7 +7,8 @@ app does and how to build and run it.
 
 - **Collaborators** have write access: push your branches to this repository directly, no fork needed.
 - **Everyone else:** fork the repository and open a pull request from your fork.
-- `main` is protected. Nobody pushes to it directly; every change goes through a pull request.
+- `main` is protected. Nobody pushes to it directly; every change goes through a pull request that passes
+  `checks` and is approved by the maintainer.
 
 ## How a change gets in
 
@@ -23,7 +24,8 @@ app does and how to build and run it.
 5. **Open a pull request** into `main`. Link the issue (`Closes #12`), say what changed and how you
    tested it, and add screenshots for anything visible.
 6. **The `checks` run must pass.** It runs the unit tests, lint, and the debug and release builds.
-7. **The maintainer reviews and merges.** Please don't merge your own pull request, even if GitHub lets you.
+7. **The maintainer reviews and merges.** A pull request needs the maintainer's approval before it can
+   merge, and pushing new commits after an approval asks for a fresh one.
 
 Versions (`versionCode`, `versionName`) and release tags are set by the maintainer when merging, so leave
 them unchanged in your pull request.
