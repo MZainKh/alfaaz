@@ -1,7 +1,8 @@
 # Contributing to Alfaaz
 
 Thanks for helping. This guide covers how changes reach `main`. The [README](README.md) covers what the
-app does and how to build and run it.
+app does and how to build and run it. Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md);
+report security problems as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 
 ## Access
 

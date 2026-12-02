@@ -1,0 +1,40 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Alfaaz version
+      description: From the release you installed, for example 0.9.0.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Samsung S22+, Android 16
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Phone, Android Auto card, Both]
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: Music app and song
+      description: Title and artist help to reproduce lyrics problems. Don't paste the lyrics themselves.
+  - type: markdown
+    attributes:
+      value: Please don't paste lyrics, keys or anything private. For a security problem, see SECURITY.md instead.
