@@ -121,7 +121,7 @@ private fun rememberInFront(): Boolean {
 
 /** The phone's "Remove animations" setting, read again whenever the screen comes back. */
 @Composable
-private fun rememberAnimationsOn(): Boolean {
+internal fun rememberAnimationsOn(): Boolean {
     var on by remember { mutableStateOf(ValueAnimator.areAnimatorsEnabled()) }
     LifecycleResumeEffect(Unit) {
         on = ValueAnimator.areAnimatorsEnabled()

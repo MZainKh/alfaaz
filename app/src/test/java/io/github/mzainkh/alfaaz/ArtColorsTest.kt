@@ -44,6 +44,10 @@ class ArtColorsTest {
     @Test
     fun playButtonIconStandsOut() = check(4.5, "play icon") { contrast(it.onPrimary, it.primary) }
 
+    /** Previous, next and the timing buttons are tonal. */
+    @Test
+    fun tonalButtonsAreEasyToRead() = check(4.5, "tonal button") { contrast(it.onSecondaryContainer, it.secondaryContainer) }
+
     @Test
     fun progressBarStandsOut() = check(3.0, "progress") { contrast(it.primary, it.surfaceContainerLowest) }
 

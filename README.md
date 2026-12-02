@@ -16,6 +16,8 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
 - Phone: large lyrics over the blurred album art, in the manner of a music player.
   - The screen takes its colours from the album art. While music plays, the blurred art drifts slowly
     (a minute per cycle); it stands still when paused, in the background, or with "Remove animations" on.
+  - Material 3 Expressive controls: the play button turns from round to square while playing, the
+    progress bar waves gently while music plays, and a shape-morphing indicator shows while lyrics load.
   - The current line is sharp near the top; the others dim with distance, and blur on Android 12 or newer.
     Each line starts from its own reading side. Dots fill during long pauses in the singing.
   - Tap a line to jump there (when the player allows seeking).
