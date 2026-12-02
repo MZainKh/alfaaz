@@ -4,10 +4,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Lets the app show the name and icon of the player it follows. -->
+    <!-- Lets the app show the name and icon of the player it follows, and check its permissions before fetching its art. -->
     <queries>
         <intent>
             <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MEDIA_BUTTON" />
         </intent>
     </queries>
 
