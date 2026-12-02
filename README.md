@@ -7,6 +7,42 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
 
 **Safety:** do not read lyrics while driving. The lyrics on the car screen are for passengers or a parked car.
 
+## Install
+
+Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules for car apps don't allow (see
+[Safety limits in the car](#safety-limits-in-the-car)). Signed APKs are published on
+[GitHub Releases](https://github.com/MZainKh/alfaaz/releases) instead. Android 8 or newer.
+
+1. Download `alfaaz-<version>.apk` from the [latest release](https://github.com/MZainKh/alfaaz/releases/latest)
+   and open it on the phone, allowing your browser or file manager to install apps when asked. For updates,
+   add `https://github.com/MZainKh/alfaaz` to [Obtainium](https://github.com/ImranR98/Obtainium)
+   ([add in one tap](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MZainKh/alfaaz)).
+2. Optionally check the APK. Its signing certificate's SHA-256 is
+
+   ```text
+   BA:F4:4D:68:CE:FE:3A:40:18:23:3B:9C:40:6B:50:1A:BF:45:47:79:B3:B8:8F:2A:D7:DB:1D:C2:2C:30:6D:DC
+   ```
+
+   which `apksigner verify --print-certs alfaaz-<version>.apk` or the
+   [AppVerifier](https://github.com/soupslurpr/AppVerifier) app shows. To confirm this repository's release
+   workflow built it from the tagged source:
+
+   ```bash
+   gh attestation verify alfaaz-<version>.apk -R MZainKh/alfaaz
+   ```
+
+3. Open Alfaaz and give it notification access with **Open settings**. Android 13 or newer blocks that switch
+   for apps installed from a file: open the app's *App info*, tap ⋮, choose **Allow restricted settings**,
+   and try again.
+4. For the car: in Android Auto's settings, tap **Version and permission info** 10 times, then in the ⋮ menu
+   open **Developer settings** and turn on **Unknown sources**. Android Auto lists apps not installed from
+   Google Play only with this on, and may turn it off again after its own updates. Then follow
+   [Lyrics in the car](#lyrics-in-the-car).
+
+Alfaaz's package and signing key are registered with Google's
+[developer verification](https://developer.android.com/developer-verification), so it installs like any other
+app where Google checks this (from 2026 in some countries, everywhere from 2027).
+
 ## What it does
 
 - Detects the current track and follows play, pause and seek without polling.
@@ -61,8 +97,8 @@ This kept Alfaaz's card each time in the simulator; it did not help once the pla
 
 Google's quality guidelines for car media apps allow only a still album image (rule IU-1), no automatically
 scrolling text (ST-1) and no animation (SA-1). Spotify and Apple keep lyrics off the driver's screen. Alfaaz's
-card goes against IU-1 by design, so it is meant for passengers and for builds shared through Play's internal
-testing, which Google does not review. A public car release would be rejected and is not planned.
+card goes against IU-1 by design, so it is meant for passengers, and Alfaaz is published outside Google Play,
+whose review would reject it. The card stays off until you turn it on, with a reminder each time.
 
 Within that, the card follows Google's guidance for text in the car:
 
@@ -146,7 +182,10 @@ The tests run on JDK 17. To refresh the saved replies:
 `record` fetches only requests that have no saved reply, `record-all` fetches every reply again, and `live`
 only reports, to `app/build/reports/lyrics-eval/`.
 
-## Run on a phone
+## Run your own build on a phone
+
+Debug builds install as a separate app, *Alfaaz dev* (`io.github.mzainkh.alfaaz.debug`), beside the published
+one; turn the car card on in only one of them.
 
 1. Turn on USB debugging and connect the phone. On Samsung, turn off Auto Blocker if it blocks this.
 2. Install:
@@ -163,7 +202,7 @@ only reports, to `app/build/reports/lyrics-eval/`.
    `disallow_listener` to revoke it):
 
    ```bash
-   adb shell cmd notification allow_listener io.github.mzainkh.alfaaz/io.github.mzainkh.alfaaz.media.MediaSessionListenerService
+   adb shell cmd notification allow_listener io.github.mzainkh.alfaaz.debug/io.github.mzainkh.alfaaz.media.MediaSessionListenerService
    ```
 
 4. Play a song.
@@ -196,32 +235,36 @@ connects to the card.
 
 ## Use in a real car
 
-For a build you installed yourself, turn on **Unknown sources** in Android Auto's developer settings. This
-has not been tried in a real car yet.
+Install a release as in [Install](#install), including **Unknown sources**. This has not been tried in a real
+car yet.
 
-The alternative is to install from Google Play, for example through
-[Internal App Sharing](https://developer.android.com/training/cars/testing).
+## Sign a release build yourself
 
-1. Create an upload keystore outside the repository:
+Published releases are signed by the [release workflow](.github/workflows/release.yml). To sign a build with
+your own key:
+
+1. Create a keystore outside the repository:
 
    ```bash
-   keytool -genkeypair -v -keystore "$HOME/alfaaz-upload.jks" -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   keytool -genkeypair -v -keystore "$HOME/alfaaz-own.jks" -alias alfaaz -keyalg RSA -keysize 4096 -validity 10000
    ```
 
 2. Create `keystore.properties` in the project root (it is gitignored):
 
    ```properties
-   storeFile=/absolute/path/to/alfaaz-upload.jks
+   storeFile=/absolute/path/to/alfaaz-own.jks
    storePassword=
-   keyAlias=upload
+   keyAlias=alfaaz
    keyPassword=
    ```
 
-3. Build `app/build/outputs/bundle/release/app-release.aab` and upload it to Play:
+3. Build `app/build/outputs/apk/release/app-release.apk`:
 
    ```bash
-   ./gradlew bundleRelease
+   ./gradlew assembleRelease
    ```
+
+A build signed with another key can't update the published app; uninstall that first.
 
 ## Limitations
 

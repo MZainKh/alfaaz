@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds are a separate app; this name tells them apart from the published one. -->
+<resources>
+    <string name="app_name">Alfaaz dev</string>
+</resources>

@@ -7,8 +7,16 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Optional, gitignored. Without it the release build stays unsigned.
-val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }
+// The release key: from the ALFAAZ_KEYSTORE* environment variables in the release workflow, otherwise
+// from a gitignored keystore.properties. Without either the release build stays unsigned.
+val keystore = providers.environmentVariable("ALFAAZ_KEYSTORE").orNull?.let { path ->
+    Properties().apply {
+        setProperty("storeFile", path)
+        setProperty("storePassword", providers.environmentVariable("ALFAAZ_KEYSTORE_PASSWORD").get())
+        setProperty("keyAlias", providers.environmentVariable("ALFAAZ_KEY_ALIAS").get())
+        setProperty("keyPassword", providers.environmentVariable("ALFAAZ_KEY_PASSWORD").get())
+    }
+} ?: rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 // Opt-in modes of the lyrics eval that talk to lrclib.net: record, record-all or live.
@@ -34,8 +42,8 @@ android {
         applicationId = "io.github.mzainkh.alfaaz"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8.0"
+        versionCode = 9
+        versionName = "0.9.0"
     }
 
     signingConfigs {
@@ -56,6 +64,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("release")
         }
+        // A package of its own, so a development build sits beside the published app on one phone.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
     }
 
     compileOptions {
@@ -65,6 +78,12 @@ android {
 
     // Lists English, Urdu and Arabic for Android 13+'s per-app language setting; see res/resources.properties.
     androidResources { generateLocaleConfig = true }
+
+    // The dependency list Google encrypts for Play; outside Play it is unreadable weight.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 
     buildFeatures {
         compose = true
