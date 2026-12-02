@@ -10,6 +10,25 @@ app does and how to build and run it.
 - `main` is protected. Nobody pushes to it directly; every change goes through a pull request that passes
   `checks` and is approved by the maintainer.
 
+## Your first contribution
+
+1. **Fork** the repository on GitHub, then clone your fork and add this one as `upstream`:
+   ```bash
+   git clone https://github.com/<you>/alfaaz.git && cd alfaaz
+   git remote add upstream https://github.com/MZainKh/alfaaz.git
+   ```
+2. **Set up** as in [Setting up](#setting-up): JDK 17, the Android SDK, then
+   `./gradlew testDebugUnitTest assembleDebug`. The first run downloads Android runtime files of several
+   hundred megabytes.
+3. **Find something to do.** Issues labelled
+   [good first issue](https://github.com/MZainKh/alfaaz/labels/good%20first%20issue) or
+   [help wanted](https://github.com/MZainKh/alfaaz/labels/help%20wanted) are the place to start. For anything
+   larger, open an issue first so we can agree on the approach before you spend time on it.
+4. **Keep your fork current** before you branch: `git fetch upstream && git switch -c fix/my-change upstream/main`.
+5. **Open the pull request** from your fork's branch into `MZainKh/alfaaz` `main`. GitHub holds the
+   `checks` run of a first-time contributor until the maintainer approves it, so it may show as waiting for a
+   while.
+
 ## How a change gets in
 
 1. **Pick or open an issue.** Say in the issue that you are working on it, so work isn't duplicated.

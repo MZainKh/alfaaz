@@ -11,33 +11,70 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
 
 Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules for car apps don't allow (see
 [Safety limits in the car](#safety-limits-in-the-car)). Signed APKs are published on
-[GitHub Releases](https://github.com/MZainKh/alfaaz/releases) instead. Android 8 or newer.
+[GitHub Releases](https://github.com/MZainKh/alfaaz/releases) instead. It needs Android 8 or newer.
 
-1. Download `alfaaz-<version>.apk` from the [latest release](https://github.com/MZainKh/alfaaz/releases/latest)
-   and open it on the phone, allowing your browser or file manager to install apps when asked. For updates,
-   add `https://github.com/MZainKh/alfaaz` to [Obtainium](https://github.com/ImranR98/Obtainium)
-   ([add in one tap](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MZainKh/alfaaz)).
-2. Optionally check the APK. Its signing certificate's SHA-256 is
+### Step by step
 
-   ```text
-   BA:F4:4D:68:CE:FE:3A:40:18:23:3B:9C:40:6B:50:1A:BF:45:47:79:B3:B8:8F:2A:D7:DB:1D:C2:2C:30:6D:DC
-   ```
-
-   which `apksigner verify --print-certs alfaaz-<version>.apk` or the
-   [AppVerifier](https://github.com/soupslurpr/AppVerifier) app shows. To confirm this repository's release
-   workflow built it from the tagged source:
-
-   ```bash
-   gh attestation verify alfaaz-<version>.apk -R MZainKh/alfaaz
-   ```
-
-3. Open Alfaaz and give it notification access with **Open settings**. Android 13 or newer blocks that switch
-   for apps installed from a file: open the app's *App info*, tap ⋮, choose **Allow restricted settings**,
-   and try again.
-4. For the car: in Android Auto's settings, tap **Version and permission info** 10 times, then in the ⋮ menu
-   open **Developer settings** and turn on **Unknown sources**. Android Auto lists apps not installed from
-   Google Play only with this on, and may turn it off again after its own updates. Then follow
+1. **Download the APK.** On the phone, open the
+   [latest release](https://github.com/MZainKh/alfaaz/releases/latest), scroll to **Assets** and tap
+   `alfaaz-<version>.apk`. Not *Source code*, and not the `.sha256` file. If the browser warns that this type of file
+   can be harmful, choose **Download anyway**: every APK gets that warning.
+2. **Open the file.** Tap the finished download in the notification, or find it in the *Files* or *Downloads* app.
+3. **Allow your browser to install apps, once.** If Android says your phone isn't allowed to install unknown
+   apps from this source, tap **Settings**, turn on **Allow from this source**, press back and tap **Install**.
+   - Samsung: *Auto Blocker* can block this. Turn it off in Settings → Security and privacy → Auto Blocker,
+     and turn it back on afterwards.
+   - If Play Protect shows a warning about an app it hasn't seen before, choose **More details → Install
+     anyway**.
+4. **Open Alfaaz** and tap **Open settings**. Switch **Alfaaz** on in the notification access list and confirm.
+   Android only shows other apps' media sessions to apps with this access; Alfaaz never reads your
+   notifications.
+5. **If the switch is greyed out or says *Restricted setting*** (Android 13 or newer, for apps installed from a
+   file): go to Settings → Apps → Alfaaz, tap ⋮ at the top right, choose **Allow restricted settings**, and
+   repeat step 4. The ⋮ entry appears only after you have tried the switch once.
+6. **Play a song** in Spotify, YouTube Music or any other player, then open Alfaaz. The lyrics follow the song.
+7. **For the car (optional):** in Android Auto's settings, tap **Version and permission info** 10 times, then in
+   the ⋮ menu open **Developer settings** and turn on **Unknown sources**. Android Auto lists apps not installed
+   from Google Play only with this on, and may turn it off again after its own updates. Then follow
    [Lyrics in the car](#lyrics-in-the-car).
+
+If Android says **App not installed**, an app with the same name but a different signature is already there:
+uninstall it and try again. **There was a problem parsing the package** means the download is incomplete, so
+download it again.
+
+### Updates
+
+Android installs a new release over the old one and keeps your settings; repeat steps 1 to 3. To be told about
+new releases, use [Obtainium](https://github.com/ImranR98/Obtainium) instead: install Obtainium, tap
+[add Alfaaz](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MZainKh/alfaaz)
+(or paste `https://github.com/MZainKh/alfaaz` into **Add app**), then tap **Install**. Pre-releases (tags ending
+`-rc.1`) are skipped unless you ask for them.
+
+### From a computer
+
+With USB debugging on and the phone connected, after downloading the APK:
+
+```bash
+adb install alfaaz-<version>.apk
+```
+
+### Check the download (optional)
+
+The APK's signing certificate has this SHA-256:
+
+```text
+BA:F4:4D:68:CE:FE:3A:40:18:23:3B:9C:40:6B:50:1A:BF:45:47:79:B3:B8:8F:2A:D7:DB:1D:C2:2C:30:6D:DC
+```
+
+On the phone, the [AppVerifier](https://github.com/soupslurpr/AppVerifier) app shows it before you install. On
+a computer, compare the checksum file and read the certificate, then confirm that this repository's release
+workflow built the APK from the tagged source:
+
+```bash
+sha256sum -c alfaaz-<version>.apk.sha256
+apksigner verify --print-certs alfaaz-<version>.apk
+gh attestation verify alfaaz-<version>.apk -R MZainKh/alfaaz
+```
 
 Registration with Google's [developer verification](https://developer.android.com/developer-verification) is
 in progress. Google checks it on certified phones in Brazil, Indonesia, Singapore and Thailand since
