@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.net.Uri
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.palette.graphics.Palette
@@ -13,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okio.BufferedSource
 import okio.buffer
 import okio.source
 import java.io.IOException
@@ -22,6 +22,10 @@ private const val PHONE_PX = 512
 private const val BACKDROP_PX = 32
 private const val BLUR_RADIUS = 2
 private const val MAX_BYTES = 8L * 1024 * 1024
+
+/** Pictures with more pixels than this are not decoded. */
+private const val MAX_SOURCE_PIXELS = 100_000_000L
+private const val MAX_DECODED_PIXELS = 4_000_000L
 
 /**
  * One track's album art, prepared once. Compared by identity, so screens that see the same object
@@ -38,11 +42,14 @@ class Artwork(
 )
 
 /** Turns the player's art into an [Artwork]. Runs off the main thread. */
-class ArtworkProcessor(private val context: Context, private val http: OkHttpClient) {
+class ArtworkProcessor(private val context: Context, http: OkHttpClient) {
+    private val access = ArtAccess(context)
+    private val artHttp = artworkClient(http)
+
     suspend fun process(request: ArtRequest<ArtSource<Bitmap>>): Artwork? = withContext(Dispatchers.Default) {
         val source = when (val from = request.source) {
             is ArtSource.Image -> from.image.software()
-            is ArtSource.Link -> withContext(Dispatchers.IO) { download(from.uri) }?.let(::decode)
+            is ArtSource.Link -> download(request.player, from.uri)?.let(::decode)
         } ?: return@withContext null
         val image = scaled(source, PHONE_PX, Bitmap.Config.ARGB_8888).apply { prepareToDraw() }
         Artwork(
@@ -53,31 +60,51 @@ class ArtworkProcessor(private val context: Context, private val http: OkHttpCli
         )
     }
 
-    private fun download(uri: String): ByteArray? = try {
-        if (uri.startsWith("https:", ignoreCase = true)) {
-            http.newCall(Request.Builder().url(uri).build()).execute().use { response ->
-                response.body?.takeIf { response.isSuccessful }?.source()?.capped()
-            }
-        } else {
-            context.contentResolver.openInputStream(uri.toUri())?.use { it.source().buffer().capped() }
+    private suspend fun download(player: String, link: String): ByteArray? {
+        val uri = try {
+            link.toUri()
+        } catch (e: RuntimeException) {
+            return null
         }
-    } catch (e: IOException) {
-        null
-    } catch (e: SecurityException) {
-        // Another app's content link that this app was not granted.
-        null
-    } catch (e: IllegalArgumentException) {
-        null
+        return when (uri.scheme?.lowercase()) {
+            "https" -> {
+                if (!access.mayDownload(player)) return null
+                val call = try {
+                    artHttp.newCall(Request.Builder().url(link).build())
+                } catch (e: IllegalArgumentException) {
+                    return null
+                }
+                call.readCapped(MAX_BYTES)
+            }
+            else -> withContext(Dispatchers.IO) { open(player, uri) }
+        }
     }
 
-    private fun BufferedSource.capped(): ByteArray? = if (request(MAX_BYTES + 1)) null else readByteArray()
+    private fun open(player: String, uri: Uri): ByteArray? {
+        if (!access.mayOpen(player, uri)) return null
+        return try {
+            context.contentResolver.openInputStream(uri)?.use { it.source().buffer().capped(MAX_BYTES) }
+        } catch (e: IOException) {
+            null
+        } catch (e: SecurityException) {
+            // Another app's content link that this app was not granted.
+            null
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+    }
 
     private fun decode(bytes: ByteArray): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, PHONE_PX) }
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        val sample = decodeSampleSize(bounds.outWidth, bounds.outHeight, PHONE_PX, MAX_SOURCE_PIXELS, MAX_DECODED_PIXELS)
+            ?: return null
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        return try {
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        } catch (e: OutOfMemoryError) {
+            null
+        }
     }
 
     /** Hardware bitmaps cannot be drawn into a software canvas or read by Palette. */

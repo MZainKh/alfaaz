@@ -4,10 +4,25 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** Largest power-of-two decode step that keeps the shorter side at least [target] pixels. */
+/**
+ * Largest power-of-two decode step that keeps the longer side at least [target] pixels. The result is
+ * fitted to [target] on its longer side anyway, and the shorter side would let a very long, thin
+ * image decode at full size.
+ */
 fun sampleSize(width: Int, height: Int, target: Int): Int {
     var sample = 1
-    while (minOf(width, height) / (sample * 2) >= target) sample *= 2
+    while (max(width, height) / (sample * 2) >= target) sample *= 2
+    return sample
+}
+
+/**
+ * Decode step for a picture of this size, or null when it is too big to be worth decoding: the
+ * picture is not trusted, and even a sampled decode reads every row of it.
+ */
+fun decodeSampleSize(width: Int, height: Int, target: Int, maxSourcePixels: Long, maxDecodedPixels: Long): Int? {
+    if (width <= 0 || height <= 0 || width.toLong() * height > maxSourcePixels) return null
+    var sample = sampleSize(width, height, target)
+    while ((width / sample).toLong() * (height / sample) > maxDecodedPixels) sample *= 2
     return sample
 }
 

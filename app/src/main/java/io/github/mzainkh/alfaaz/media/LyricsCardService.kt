@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 private const val TAG = "Alfaaz"
-private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
 private const val ROOT = "root"
 private const val LYRICS_ITEM = "lyrics"
 private const val IDLE_ITEM = "idle"
@@ -60,6 +59,8 @@ class LyricsCardService : MediaBrowserService() {
     private lateinit var labels: MutableStateFlow<CardLabels>
     private val scope = MainScope()
     private lateinit var session: MediaSession
+    private val validator by lazy { CallerValidator(packageManager) }
+    private var mirroring = false
 
     override fun onCreate() {
         super.onCreate()
@@ -67,8 +68,25 @@ class LyricsCardService : MediaBrowserService() {
         session.setCallback(Forwarder())
         sessionToken = session.sessionToken
         labels = MutableStateFlow(cardLabels())
+        // Nothing is mirrored until Android Auto connects: see onGetRoot.
+    }
+
+    /** Anyone else is refused, so the session only becomes active, and starts work, for the car. */
+    override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot? {
+        if (!validator.isAllowed(clientPackageName, clientUid)) {
+            Log.w(TAG, "card: refused a caller")
+            return null
+        }
+        Log.i(TAG, "card: Android Auto connected")
+        if (!mirroring) startMirroring()
+        session.isActive = true
+        return BrowserRoot(ROOT, null)
+    }
+
+    private fun startMirroring() {
+        mirroring = true
         val player = graph.nowPlaying
-        // Android Auto reads the session as soon as it connects, so fill it before that.
+        // Android Auto reads the session as soon as this returns, so fill it first.
         session.setMetadata(metadata(card(graph.controller.state.value, player.playback.value, player.artwork.value, labels.value)))
         showPlayback(player.playback.value)
         scope.launch {
@@ -81,14 +99,6 @@ class LyricsCardService : MediaBrowserService() {
                 .collect { session.setMetadata(it) }
         }
         scope.launch { player.playback.collect { showPlayback(it) } }
-    }
-
-    /** Anyone else is refused, so the session only becomes active for the car. */
-    override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot? {
-        if (clientPackageName != ANDROID_AUTO) return null
-        Log.i(TAG, "card: Android Auto connected")
-        session.isActive = true
-        return BrowserRoot(ROOT, null)
     }
 
     override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaBrowser.MediaItem>>) {

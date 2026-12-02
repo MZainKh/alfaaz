@@ -3,6 +3,7 @@ package io.github.mzainkh.alfaaz
 import io.github.mzainkh.alfaaz.lyrics.QueryNormalizer
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QueryNormalizerTest {
@@ -65,5 +66,26 @@ class QueryNormalizerTest {
         assertEquals(a.cacheKey, TrackQuery("song", "SOMEONE", "Album", 200).cacheKey)
         assertEquals(a.cacheKey, TrackQuery("Someone - Song", "SomeoneVEVO", null, 200).cacheKey)
         assert(a.cacheKey != a.copy(durationSec = 260).cacheKey)
+    }
+
+    @Test
+    fun cutsHugeInputsBeforeCleaningThem() {
+        val long = "a".repeat(100_000)
+        assertEquals(QueryNormalizer.MAX_LENGTH, QueryNormalizer.title(long).length)
+        assertEquals(QueryNormalizer.MAX_LENGTH, QueryNormalizer.artist(long).length)
+        assertEquals(QueryNormalizer.MAX_LENGTH, QueryNormalizer.withoutFeaturing(long).length)
+        assertEquals(QueryNormalizer.MAX_LENGTH, QueryNormalizer.withoutVenue(long).length)
+        assertEquals(QueryNormalizer.MAX_LENGTH, QueryNormalizer.title(long, long).length)
+        // Only the first 300 characters are scanned.
+        val started = System.nanoTime()
+        QueryNormalizer.title("(" + "official ".repeat(20_000))
+        assertTrue((System.nanoTime() - started) / 1_000_000 < 1_000)
+    }
+
+    @Test
+    fun theArtistPrefixStillWorksWhenTheArtistChanges() {
+        assertEquals("Song", QueryNormalizer.title("One - Song", "One"))
+        assertEquals("Song", QueryNormalizer.title("Two - Song", "Two"))
+        assertEquals("Song", QueryNormalizer.title("One - Song", "One"))
     }
 }

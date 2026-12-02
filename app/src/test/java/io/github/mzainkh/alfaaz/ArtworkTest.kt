@@ -10,6 +10,7 @@ import io.github.mzainkh.alfaaz.media.boxBlur
 import io.github.mzainkh.alfaaz.media.chooseArt
 import io.github.mzainkh.alfaaz.media.fitWithin
 import io.github.mzainkh.alfaaz.media.luminance
+import io.github.mzainkh.alfaaz.media.decodeSampleSize
 import io.github.mzainkh.alfaaz.media.sampleSize
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -56,6 +57,25 @@ class ImageMathTest {
         assertEquals(1, sampleSize(600, 600, 512))
         assertEquals(2, sampleSize(1_024, 1_024, 512))
         assertEquals(4, sampleSize(3_000, 2_100, 512))
+    }
+
+    @Test
+    fun samplesOnTheLongerSideSoThinImagesStaySmall() {
+        // Sampled on the shorter side these would decode at full size.
+        assertEquals(128, sampleSize(512, 100_000, 512))
+        assertEquals(128, sampleSize(100_000, 512, 512))
+        assertEquals(1, sampleSize(512, 600, 512))
+    }
+
+    @Test
+    fun refusesPicturesTooBigToDecode() {
+        val limits = longArrayOf(100_000_000L, 4_000_000L)
+        fun size(w: Int, h: Int) = decodeSampleSize(w, h, 512, limits[0], limits[1])
+        assertEquals(128, size(512, 100_000))
+        assertNull(size(100_000, 100_000))
+        assertNull(size(0, 10))
+        // A cap below what sampling alone gives forces a coarser step.
+        assertEquals(8, decodeSampleSize(2_000, 2_000, 512, limits[0], 100_000))
     }
 
     @Test
