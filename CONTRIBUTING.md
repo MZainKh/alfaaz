@@ -30,11 +30,25 @@ app does and how to build and run it.
 Versions (`versionCode`, `versionName`) and release tags are set by the maintainer when merging, so leave
 them unchanged in your pull request.
 
+## Releases (maintainer)
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts` in the last pull request of the release.
+2. After it merges, tag that commit on `main` and push the tag:
+   ```bash
+   git tag -a v1.2.3 -m "v1.2.3" && git push origin v1.2.3
+   ```
+   Only repository admins can push `v*` tags. A `v1.2.3-rc.1` tag makes a pre-release instead.
+3. Approve the waiting **release** deployment in the Actions tab. The [release workflow](.github/workflows/release.yml)
+   runs the tests, signs the APK with the key in the `release` environment, checks the certificate against
+   the `RELEASE_CERT_SHA256` variable, attests the build and publishes the release with the APK and its
+   SHA-256.
+
 ## Setting up
 
 Follow [Requirements](README.md#requirements) and [Build](README.md#build) in the README. To try your build:
 
-- **Phone:** [Run on a phone](README.md#run-on-a-phone). Debug builds have a demo mode in Settings with
+- **Phone:** [Run your own build on a phone](README.md#run-your-own-build-on-a-phone). It installs as
+  *Alfaaz dev* (`io.github.mzainkh.alfaaz.debug`), beside the published app. Debug builds have a demo mode in Settings with
   placeholder songs, so you don't need a music app.
 - **Car:** [Test in the car simulator](README.md#test-in-the-car-simulator-desktop-head-unit). Android Auto
   caches app icons, so reconnect the simulator after reinstalling before you judge an icon change.
