@@ -18,6 +18,9 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
     (a minute per cycle); it stands still when paused, in the background, or with "Remove animations" on.
   - Material 3 Expressive controls: the play button turns from round to square while playing, the
     progress bar waves gently while music plays, and a shape-morphing indicator shows while lyrics load.
+  - Settings slides in from the side. On Android 14 or newer a back swipe previews the way back: Settings
+    shrinks and follows the finger with Now Playing beneath; letting go returns, and a cancelled swipe
+    springs back.
   - The current line is sharp near the top; the others dim with distance, and blur on Android 12 or newer.
     Each line starts from its own reading side. Dots fill during long pauses in the singing.
   - Tap a line to jump there (when the player allows seeking).
