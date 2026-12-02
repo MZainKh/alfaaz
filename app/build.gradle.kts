@@ -34,8 +34,8 @@ android {
         applicationId = "io.github.mzainkh.alfaaz"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     signingConfigs {
@@ -79,6 +79,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.androidx.palette)
+    implementation(libs.material.kolor)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
     implementation(libs.retrofit)
