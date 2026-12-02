@@ -77,7 +77,8 @@ internal val demoSongs = listOf(
         "آزمائش",
         listOf(
             "یہ ایک آزمائشی سطر ہے", "آزمائش کی دوسری سطر", "اسکرین پر لمبی سطر دیکھنے کے لیے ایک اور جملہ",
-            "چوتھی سطر", "پانچویں سطر", "آخری سطر",
+            // Tall and hanging letters for the Nastaliq setting, and an English line that keeps its own font.
+            "کیسے گزرے گی یہ ٹھنڈی رات", "Chorus", "پانچویں سطر", "آخری سطر",
         ),
         0xFF11998E to 0xFF38EF7D,
     ),

@@ -85,6 +85,7 @@ fun SyncedLyricsList(
     offsetMs: Long,
     height: Dp,
     modifier: Modifier = Modifier,
+    nastaliq: Boolean = false,
 ) {
     val listState = rememberLazyListState()
     var holding by remember { mutableStateOf(false) }
@@ -122,14 +123,14 @@ fun SyncedLyricsList(
         if (intro != null) {
             item {
                 val distance by rememberDistance(0, activeIndex, shift)
-                LyricRow(distance, holding, null) { InterludeDots(intro, distance == 0, rtl, playback, offsetMs) }
+                LyricRow(distance, holding, null, nastaliq) { InterludeDots(intro, distance == 0, rtl, playback, offsetMs) }
             }
         }
         itemsIndexed(lines) { index, line ->
             val distance by rememberDistance(index + shift, activeIndex, shift)
             val gap = remember(lines, index) { lineGap(lines, index) }
-            LyricRow(distance, holding, onSeek?.let { seek -> { seek(index) } }) {
-                if (gap != null) InterludeDots(gap, distance == 0, rtl, playback, offsetMs) else LyricText(line.text)
+            LyricRow(distance, holding, onSeek?.let { seek -> { seek(index) } }, nastaliq) {
+                if (gap != null) InterludeDots(gap, distance == 0, rtl, playback, offsetMs) else LyricText(line.text, nastaliq)
             }
         }
     }
@@ -141,7 +142,7 @@ private fun rememberDistance(row: Int, activeIndex: () -> Int, shift: Int): Stat
     remember(row, activeIndex, shift) { derivedStateOf { (row - activeIndex() - shift).coerceIn(-FAR, FAR) } }
 
 @Composable
-private fun LyricRow(distance: Int, browsing: Boolean, onClick: (() -> Unit)?, content: @Composable () -> Unit) {
+private fun LyricRow(distance: Int, browsing: Boolean, onClick: (() -> Unit)?, nastaliq: Boolean, content: @Composable () -> Unit) {
     val alpha by animateFloatAsState(
         if (browsing && distance != 0) BROWSING_ALPHA else lineAlpha(distance),
         tween(300),
@@ -160,24 +161,31 @@ private fun LyricRow(distance: Int, browsing: Boolean, onClick: (() -> Unit)?, c
                     renderEffect = if (radius > 0.5f) BlurEffect(radius, radius, TileMode.Decal) else null
                 }
             }
-            // Inside the layer, so the blur has room around the text.
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            // Inside the layer, so the blur has room around the text; Nastaliq's letters reach further out.
+            .padding(
+                horizontal = 24.dp + if (nastaliq) NASTALIQ_ROW_PADDING else 0.dp,
+                vertical = 12.dp + if (nastaliq) NASTALIQ_ROW_PADDING else 0.dp,
+            ),
     ) { content() }
 }
 
 @Composable
-private fun LyricText(text: String) {
+private fun LyricText(text: String, nastaliq: Boolean) {
     Text(
         text,
         Modifier.fillMaxWidth(),
         color = Color.White,
         // Each line starts from its own reading side.
-        style = MaterialTheme.typography.headlineMedium.copy(
-            fontSize = 30.sp,
-            lineHeight = 38.sp,
-            fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Start,
-            textDirection = TextDirection.Content,
+        style = lyricStyle(
+            MaterialTheme.typography.headlineMedium.copy(
+                fontSize = 30.sp,
+                lineHeight = 38.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Start,
+                textDirection = TextDirection.Content,
+            ),
+            nastaliq,
+            text,
         ),
     )
 }
@@ -211,17 +219,22 @@ private fun InterludeDots(gap: Gap, active: Boolean, rtl: Boolean, playback: Tra
 
 /** Unsynced lyrics: plain, evenly lit text. */
 @Composable
-fun PlainLyricsList(lines: List<String>, modifier: Modifier = Modifier, bottomPadding: Dp = 24.dp) {
+fun PlainLyricsList(lines: List<String>, modifier: Modifier = Modifier, bottomPadding: Dp = 24.dp, nastaliq: Boolean = false) {
     LazyColumn(modifier, contentPadding = PaddingValues(top = 24.dp, bottom = bottomPadding)) {
         itemsIndexed(lines) { _, line ->
             Text(
                 line,
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
                 color = Color.White.copy(alpha = 0.85f),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Start,
-                    textDirection = TextDirection.Content,
+                style = lyricStyle(
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Start,
+                        textDirection = TextDirection.Content,
+                    ),
+                    nastaliq,
+                    line,
+                    plain = true,
                 ),
             )
         }
