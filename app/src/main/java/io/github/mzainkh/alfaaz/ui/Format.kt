@@ -31,3 +31,22 @@ fun nowPlayingLayout(widthDp: Float, heightDp: Float): NowPlayingLayout =
 /** Controls stay up unless synced lyrics are playing and nobody needs the controls in view. */
 fun controlsPinned(playing: Boolean, synced: Boolean, touchExploration: Boolean): Boolean =
     !playing || !synced || touchExploration
+
+/** While a back swipe previews Now Playing, Settings shrinks to this size. */
+const val PREVIEW_SCALE = 0.9f
+
+/** Settings' size [progress] of the way through a back swipe, from full size down to [PREVIEW_SCALE]. */
+fun previewScale(progress: Float): Float = 1f - (1f - PREVIEW_SCALE) * progress.coerceIn(0f, 1f)
+
+/**
+ * How far Settings moves [progress] of the way through a back swipe: with the finger, away from the edge
+ * the swipe started at, up to [maxShiftPx]. Screen edges are physical, so right-to-left languages are the same.
+ */
+fun previewShift(progress: Float, fromLeftEdge: Boolean, maxShiftPx: Float): Float =
+    (if (fromLeftEdge) 1f else -1f) * maxShiftPx * progress.coerceIn(0f, 1f)
+
+/**
+ * Which way a page slides in after a tap: 1 from the right, -1 from the left. Settings comes in from the
+ * end of the line and leaves towards it, so right-to-left languages slide the other way.
+ */
+fun slideSign(toSettings: Boolean, rtl: Boolean): Int = (if (toSettings) 1 else -1) * (if (rtl) -1 else 1)

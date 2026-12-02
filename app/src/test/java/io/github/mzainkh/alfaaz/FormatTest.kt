@@ -6,6 +6,9 @@ import io.github.mzainkh.alfaaz.ui.anchorDelta
 import io.github.mzainkh.alfaaz.ui.controlsPinned
 import io.github.mzainkh.alfaaz.ui.formatTime
 import io.github.mzainkh.alfaaz.ui.nowPlayingLayout
+import io.github.mzainkh.alfaaz.ui.previewScale
+import io.github.mzainkh.alfaaz.ui.previewShift
+import io.github.mzainkh.alfaaz.ui.slideSign
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -42,5 +45,34 @@ class FormatTest {
         assertEquals(true, controlsPinned(playing = false, synced = true, touchExploration = false))
         assertEquals(true, controlsPinned(playing = true, synced = false, touchExploration = false))
         assertEquals(true, controlsPinned(playing = true, synced = true, touchExploration = true))
+    }
+
+    @Test
+    fun backSwipeShrinksSettingsToNinetyPercent() {
+        assertEquals(1f, previewScale(0f), 0f)
+        assertEquals(0.95f, previewScale(0.5f), 1e-6f)
+        assertEquals(0.9f, previewScale(1f), 1e-6f)
+        // The system never reports past the ends, but the size stays between them anyway.
+        assertEquals(0.9f, previewScale(1.4f), 1e-6f)
+        assertEquals(1f, previewScale(-0.2f), 0f)
+    }
+
+    @Test
+    fun backSwipeMovesSettingsWithTheFinger() {
+        assertEquals(0f, previewShift(0f, fromLeftEdge = true, maxShiftPx = 46f), 0f)
+        // From the left edge the finger moves right, and so does Settings; from the right edge, left.
+        assertEquals(46f, previewShift(1f, fromLeftEdge = true, maxShiftPx = 46f), 0f)
+        assertEquals(-46f, previewShift(1f, fromLeftEdge = false, maxShiftPx = 46f), 0f)
+        assertEquals(23f, previewShift(0.5f, fromLeftEdge = true, maxShiftPx = 46f), 1e-6f)
+    }
+
+    @Test
+    fun tapsSlideSettingsInFromTheEndOfTheLine() {
+        // Left to right: Settings comes in from the right and goes back out to the right.
+        assertEquals(1, slideSign(toSettings = true, rtl = false))
+        assertEquals(-1, slideSign(toSettings = false, rtl = false))
+        // Right to left: the other way round.
+        assertEquals(-1, slideSign(toSettings = true, rtl = true))
+        assertEquals(1, slideSign(toSettings = false, rtl = true))
     }
 }
