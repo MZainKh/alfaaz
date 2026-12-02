@@ -4,7 +4,6 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -92,9 +91,10 @@ import kotlinx.coroutines.delay
 
 private const val OFFSET_STEP_MS = 500L
 private const val HIDE_AFTER_MS = 4_000L
-private val DefaultAccent = Color(0xFFFFD54F)
-private val BaseColor = Color(0xFF10343C)
-private val Dim = Color.White.copy(alpha = 0.7f)
+
+/** How much the backdrop's shade hides the art at the top and at the foot of the screen. */
+internal const val BACKDROP_TOP = 0.7f
+internal const val BACKDROP_BOTTOM = 0.85f
 
 /** How far down the controls their background takes to reach full strength: about where the progress bar is. */
 private val SCRIM_FADE = 40.dp
@@ -113,14 +113,18 @@ private val PANEL_HEIGHT = 240.dp
  * Hides the lyrics behind the controls: they fade out across the empty top edge, and from the progress
  * bar down nothing of them shows through, even while they are sharp for reading around.
  */
-fun Modifier.panelBackground(): Modifier = drawWithCache {
-    val brush = Brush.verticalGradient(
-        0f to Color.Transparent,
-        0.5f to Color.Black.copy(alpha = 0.75f),
-        1f to Color.Black.copy(alpha = 0.98f),
-        endY = SCRIM_FADE.toPx(),
-    )
-    onDrawBehind { drawRect(brush) }
+@Composable
+fun Modifier.panelBackground(): Modifier {
+    val color = MaterialTheme.colorScheme.surfaceContainerLowest
+    return drawWithCache {
+        val brush = Brush.verticalGradient(
+            0f to color.copy(alpha = 0f),
+            0.5f to color.copy(alpha = 0.75f),
+            1f to color.copy(alpha = 0.98f),
+            endY = SCRIM_FADE.toPx(),
+        )
+        onDrawBehind { drawRect(brush) }
+    }
 }
 
 /** Remembers that a touch only brought the controls back, so it must not also seek. */
@@ -149,7 +153,6 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
     val art = artwork?.takeIf { it.trackKey == state.trackKey }
     val gate = remember { TapGate() }
     val ui = NowPlayingUi(state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate)
-    val accent by animateColorAsState(art?.accent?.let(::Color) ?: DefaultAccent, tween(600), label = "accent")
 
     // Controls come up on a touch and fade a few seconds later, unless they are needed in view.
     val context = LocalContext.current
@@ -172,7 +175,7 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
     val fade = animateFloatAsState(if (visible) 1f else 0f, tween(300), label = "controls")
     val hideable = Modifier.hideable(visible) { fade.value }
 
-    MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = accent, onPrimary = Color.Black)) {
+    ArtTheme(art?.seed?.let(::Color) ?: DefaultSeed) {
         BoxWithConstraints(
             Modifier.fillMaxSize().pointerInput(Unit) {
                 // Watches every touch without taking it from the lyrics or the buttons.
@@ -247,10 +250,11 @@ fun PlayerPanel(ui: NowPlayingUi, modifier: Modifier = Modifier) {
     }
 }
 
-/** The album art blurred and darkened, so white text stays readable on any cover. */
+/** The album art blurred and darkened, so light text stays readable on any cover. */
 @Composable
 fun Backdrop(art: Artwork?) {
-    Box(Modifier.fillMaxSize().background(BaseColor)) {
+    val shade = MaterialTheme.colorScheme.surfaceContainerLowest
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
         Crossfade(art, animationSpec = tween(600), label = "backdrop") { current ->
             if (current != null) {
                 Image(
@@ -264,7 +268,7 @@ fun Backdrop(art: Artwork?) {
         }
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.6f), 1f to Color.Black.copy(alpha = 0.85f)),
+                Brush.verticalGradient(0f to shade.copy(alpha = BACKDROP_TOP), 1f to shade.copy(alpha = BACKDROP_BOTTOM)),
             ),
         )
     }
@@ -278,7 +282,7 @@ private fun ScreenActions(ui: NowPlayingUi, onSettings: () -> Unit, modifier: Mo
         if (ui.state.trackKey != null) {
             Box {
                 IconButton(onClick = { menu = true }) {
-                    Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more), tint = Color.White)
+                    Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
@@ -293,7 +297,7 @@ private fun ScreenActions(ui: NowPlayingUi, onSettings: () -> Unit, modifier: Mo
             }
         }
         IconButton(onClick = onSettings) {
-            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.action_settings), tint = Color.White)
+            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.action_settings), tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -323,7 +327,7 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
             Column(Modifier.weight(1f)) {
                 Text(
                     ui.state.title,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -331,7 +335,7 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
                 )
                 Text(
                     ui.state.artist,
-                    color = Dim,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -348,7 +352,7 @@ private fun TrackText(ui: NowPlayingUi) {
     Text(
         ui.state.title,
         Modifier.fillMaxWidth(),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
         maxLines = 2,
@@ -358,7 +362,7 @@ private fun TrackText(ui: NowPlayingUi) {
     Text(
         listOfNotNull(ui.state.artist.ifBlank { null }, playback?.album).joinToString(" · "),
         Modifier.fillMaxWidth(),
-        color = Dim,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyLarge,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -376,7 +380,7 @@ private fun TrackText(ui: NowPlayingUi) {
         }
         Text(
             listOf(app.name, stringResource(ui.state.status.label())).joinToString(" · "),
-            color = Color.White.copy(alpha = 0.55f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -426,7 +430,7 @@ fun LyricsPane(ui: NowPlayingUi, modifier: Modifier = Modifier, bottomPadding: D
         else -> Box(modifier.padding(24.dp), contentAlignment = Alignment.Center) {
             Text(
                 stringResource(ui.state.status.label()),
-                color = Dim,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
@@ -445,6 +449,7 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
     }
     val second by remember(track) { derivedStateOf { track.positionAt(now) / 1000 } }
     val accent = MaterialTheme.colorScheme.primary
+    val rail = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val duration = track.durationMs
     val seek = if (track.transport.canSeek && duration > 0) {
@@ -465,17 +470,17 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
                 val start = if (rtl) size.width else 0f
                 val end = if (rtl) size.width * (1 - fraction) else size.width * fraction
                 val stroke = 4.dp.toPx()
-                drawLine(Color.White.copy(alpha = 0.25f), Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Round)
+                drawLine(rail, Offset(0f, y), Offset(size.width, y), stroke, StrokeCap.Round)
                 drawLine(accent, Offset(start, y), Offset(end, y), stroke, StrokeCap.Round)
                 drawCircle(accent, radius = 6.dp.toPx(), center = Offset(end, y))
             },
         )
         Row(Modifier.fillMaxWidth()) {
             val elapsed = second * 1000
-            Text(formatTime(elapsed), color = Dim, style = MaterialTheme.typography.labelMedium)
+            Text(formatTime(elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.weight(1f))
             if (duration > 0) {
-                Text("-" + formatTime(duration - elapsed), color = Dim, style = MaterialTheme.typography.labelMedium)
+                Text("-" + formatTime(duration - elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -493,7 +498,7 @@ fun Controls(playback: TrackPlaybackState?, commands: PlayerCommands, modifier: 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = commands::skipToPrevious, enabled = transport.canPrevious, modifier = Modifier.size(56.dp)) {
-                Icon(painterResource(R.drawable.ic_skip_previous), stringResource(R.string.action_previous), Modifier.size(32.dp), tint = Color.White)
+                Icon(painterResource(R.drawable.ic_skip_previous), stringResource(R.string.action_previous), Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
             FilledIconButton(
                 onClick = { if (playing) commands.pause() else commands.play() },
@@ -507,7 +512,7 @@ fun Controls(playback: TrackPlaybackState?, commands: PlayerCommands, modifier: 
                 )
             }
             IconButton(onClick = commands::skipToNext, enabled = transport.canNext, modifier = Modifier.size(56.dp)) {
-                Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.action_next), Modifier.size(32.dp), tint = Color.White)
+                Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.action_next), Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -519,13 +524,13 @@ fun OffsetRow(state: LyricsUiState, controller: LyricsController, modifier: Modi
     if ((state.status as? LyricsStatus.Ready)?.lyrics !is Lyrics.Synced) return
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = { controller.nudgeOffset(-OFFSET_STEP_MS) }) {
-            Text(stringResource(R.string.offset_earlier), color = Dim)
+            Text(stringResource(R.string.offset_earlier), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TextButton(onClick = controller::resetOffset) {
-            Text(stringResource(R.string.offset_value, state.offsetMs / 1000f), color = Color.White)
+            Text(stringResource(R.string.offset_value, state.offsetMs / 1000f), color = MaterialTheme.colorScheme.onSurface)
         }
         TextButton(onClick = { controller.nudgeOffset(OFFSET_STEP_MS) }) {
-            Text(stringResource(R.string.offset_later), color = Dim)
+            Text(stringResource(R.string.offset_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

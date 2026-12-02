@@ -33,8 +33,8 @@ class Artwork(
     val image: Bitmap,
     /** A tiny blurred copy; drawn enlarged with smoothing it gives a soft background. */
     val backdrop: Bitmap,
-    /** A colour from the art that reads well on a dark background. */
-    val accent: Int?,
+    /** The art's most vivid colour, or its main one; the screen builds its colours from it. */
+    val seed: Int?,
 )
 
 /** Turns the player's art into an [Artwork]. Runs off the main thread. */
@@ -49,8 +49,7 @@ class ArtworkProcessor(private val context: Context, private val http: OkHttpCli
             trackKey = request.trackKey,
             image = image,
             backdrop = blurred(image),
-            accent = Palette.from(image).generate().let { it.vibrantSwatch ?: it.dominantSwatch }
-                ?.rgb?.let(::readableAccent),
+            seed = Palette.from(image).generate().let { it.vibrantSwatch ?: it.dominantSwatch }?.rgb,
         )
     }
 

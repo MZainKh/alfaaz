@@ -58,24 +58,3 @@ fun luminance(argb: Int): Double {
     return 0.2126 * channel(argb shr 16 and 0xFF) + 0.7152 * channel(argb shr 8 and 0xFF) +
         0.0722 * channel(argb and 0xFF)
 }
-
-private const val MIN_ACCENT_LUMINANCE = 0.3
-
-/** [argb] lightened toward white until it reads well on the dark backdrop. */
-fun readableAccent(argb: Int): Int {
-    var color = argb or (0xFF shl 24)
-    repeat(10) {
-        if (luminance(color) >= MIN_ACCENT_LUMINANCE) return color
-        color = blend(color, 0xFFFFFFFF.toInt(), 0.2f)
-    }
-    return color
-}
-
-private fun blend(from: Int, to: Int, amount: Float): Int {
-    fun mix(shift: Int): Int {
-        val a = from shr shift and 0xFF
-        val b = to shr shift and 0xFF
-        return (a + (b - a) * amount).roundToInt() shl shift
-    }
-    return (0xFF shl 24) or mix(16) or mix(8) or mix(0)
-}

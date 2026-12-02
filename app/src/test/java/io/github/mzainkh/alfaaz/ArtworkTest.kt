@@ -10,7 +10,6 @@ import io.github.mzainkh.alfaaz.media.boxBlur
 import io.github.mzainkh.alfaaz.media.chooseArt
 import io.github.mzainkh.alfaaz.media.fitWithin
 import io.github.mzainkh.alfaaz.media.luminance
-import io.github.mzainkh.alfaaz.media.readableAccent
 import io.github.mzainkh.alfaaz.media.sampleSize
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -77,13 +76,6 @@ class ImageMathTest {
         assertTrue(blurred[4] and 0xFF < 0xFF)
     }
 
-    @Test
-    fun accentsAreLightenedOnlyWhenTooDark() {
-        val navy = 0xFF101040.toInt()
-        assertTrue(luminance(readableAccent(navy)) >= 0.3)
-        val yellow = 0xFFFFD54F.toInt()
-        assertEquals(yellow, readableAccent(yellow))
-    }
 }
 
 class ArtworkRepositoryTest {
