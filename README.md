@@ -39,9 +39,11 @@ Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules fo
    Google Play only with this on, and may turn it off again after its own updates. Then follow
    [Lyrics in the car](#lyrics-in-the-car).
 
-Alfaaz's package and signing key are registered with Google's
-[developer verification](https://developer.android.com/developer-verification), so it installs like any other
-app where Google checks this (from 2026 in some countries, everywhere from 2027).
+Registration with Google's [developer verification](https://developer.android.com/developer-verification) is
+in progress. Google checks it on certified phones in Brazil, Indonesia, Singapore and Thailand since
+September 2026, and everywhere from 2027. Until Alfaaz is registered, phones there install it only over
+`adb install` or through Android's slower "advanced flow" for apps from unverified developers. Elsewhere it
+installs normally. Registration covers releases already published, so nothing needs reinstalling.
 
 ## What it does
 
