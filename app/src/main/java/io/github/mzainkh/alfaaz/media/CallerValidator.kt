@@ -7,10 +7,17 @@ import java.security.MessageDigest
 internal const val ANDROID_AUTO = "com.google.android.projection.gearhead"
 
 /**
- * SHA-256 of the certificate that signs Android Auto (CN=Android, O=Google Inc.), from
- * `apksigner verify --print-certs` on its base.apk.
+ * SHA-256 of Android Auto's release certificates, as listed in Google's UAMP sample
+ * (`allowed_media_browser_callers.xml`). The rotated key matches `apksigner verify --print-certs` on
+ * a current base.apk. Builds signed only with the earlier key, and Android 8, which predates key
+ * rotation, may report the original one.
  */
-private const val ANDROID_AUTO_CERT_SHA256 = "1ca8dcc0bed3cbd872d2cb791200c0292ca9975768a82d676b8b424fb65b5295"
+private val ANDROID_AUTO_CERTS_SHA256 = listOf(
+    // Original release key.
+    "fdb00c43dbde8b51cb312aa81d3b5fa17713adb94b28f598d77f8eb89daceedf",
+    // Rotated release key.
+    "1ca8dcc0bed3cbd872d2cb791200c0292ca9975768a82d676b8b424fb65b5295",
+)
 
 /**
  * Decides who may connect to the card. A package name is only a label any app can claim in its own
@@ -20,7 +27,7 @@ class CallerValidator(
     private val packages: PackageManager,
     private val sdk: Int = Build.VERSION.SDK_INT,
     private val allowedPackage: String = ANDROID_AUTO,
-    allowedCertSha256: List<String> = listOf(ANDROID_AUTO_CERT_SHA256),
+    allowedCertSha256: List<String> = ANDROID_AUTO_CERTS_SHA256,
     /** From API 28: whether the app with this uid is signed with the certificate with this SHA-256. */
     private val uidHasCert: (Int, ByteArray) -> Boolean = { uid, digest ->
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&

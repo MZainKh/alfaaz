@@ -25,7 +25,11 @@ object PublicOnlyDns : Dns {
     }
 }
 
-/** False for loopback, unspecified, link-local, private (RFC 1918, 100.64/10, fc00::/7) and multicast addresses. */
+/**
+ * False for loopback, unspecified, link-local, private (RFC 1918, 100.64/10, fc00::/7), benchmarking
+ * (198.18/15), reserved (240/4, broadcast included) and multicast addresses. NAT64 (64:ff9b::/96) and
+ * 6to4 (2002::/16) addresses are judged by the IPv4 address they carry.
+ */
 fun isPublicAddress(address: InetAddress): Boolean {
     if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress ||
         address.isSiteLocalAddress || address.isMulticastAddress
@@ -34,14 +38,30 @@ fun isPublicAddress(address: InetAddress): Boolean {
     }
     val bytes = address.address
     return when (bytes.size) {
-        4 -> {
-            val first = bytes[0].toInt() and 0xFF
-            val second = bytes[1].toInt() and 0xFF
-            first != 0 && !(first == 100 && second in 64..127)
+        4 -> isPublicIpv4(bytes)
+        16 -> when {
+            (bytes[0].toInt() and 0xFE) == 0xFC -> false
+            isNat64(bytes) -> isPublicAddress(InetAddress.getByAddress(bytes.copyOfRange(12, 16)))
+            bytes[0] == 0x20.toByte() && bytes[1] == 0x02.toByte() ->
+                isPublicAddress(InetAddress.getByAddress(bytes.copyOfRange(2, 6)))
+            else -> true
         }
-        16 -> (bytes[0].toInt() and 0xFE) != 0xFC
         else -> false
     }
+}
+
+private fun isPublicIpv4(bytes: ByteArray): Boolean {
+    val first = bytes[0].toInt() and 0xFF
+    val second = bytes[1].toInt() and 0xFF
+    return first != 0 && first < 240 &&
+        !(first == 100 && second in 64..127) &&
+        !(first == 198 && second in 18..19)
+}
+
+/** The well-known NAT64 prefix, 64:ff9b::/96. */
+private fun isNat64(bytes: ByteArray): Boolean {
+    val prefix = byteArrayOf(0x00, 0x64, 0xFF.toByte(), 0x9B.toByte())
+    return (0 until 4).all { bytes[it] == prefix[it] } && (4 until 12).all { bytes[it] == 0.toByte() }
 }
 
 /** OkHttp connects to an address written in the link without asking [Dns], so those are checked here. */

@@ -56,6 +56,8 @@ class PublicAddressTest {
             "127.0.0.1", "127.8.8.8", "0.0.0.0", "0.1.2.3", "169.254.169.254", "10.0.0.1", "10.255.255.255",
             "172.16.0.1", "172.31.255.255", "192.168.1.1", "100.64.0.1", "100.127.255.255", "224.0.0.1",
             "::1", "::", "fe80::1", "fc00::1", "fd12:3456::1", "ff02::1", "::ffff:127.0.0.1", "::ffff:10.0.0.1",
+            "255.255.255.255", "240.0.0.1", "198.18.0.1", "198.19.255.255", "64:ff9b::a00:1", "64:ff9b::7f00:1",
+            "2002:a00:1::1", "2002:7f00:1::1",
         ).forEach { assertFalse(it, isPublicAddress(ip(it))) }
     }
 
@@ -63,7 +65,8 @@ class PublicAddressTest {
     fun allowsPublicAddresses() {
         listOf(
             "8.8.8.8", "1.1.1.1", "172.15.255.255", "172.32.0.1", "100.63.255.255", "100.128.0.1", "192.169.0.1",
-            "2606:4700:4700::1111", "2001:4860:4860::8888",
+            "2606:4700:4700::1111", "2001:4860:4860::8888", "198.17.255.255", "198.20.0.1", "223.255.255.255",
+            "64:ff9b::808:808", "2002:808:808::1",
         ).forEach { assertTrue(it, isPublicAddress(ip(it))) }
     }
 }
@@ -276,6 +279,8 @@ class CallerValidatorTest {
         install(auto, 10_010, cert)
         assertTrue(validator(26).isAllowed(auto, 10_010))
         assertTrue(validator(27).isAllowed(auto, 10_010))
+        assertTrue(validator(28).isAllowed(auto, 10_010))
+        assertTrue(validator(35).isAllowed(auto, 10_010))
     }
 
     @Test
@@ -308,11 +313,19 @@ class CallerValidatorTest {
     }
 
     @Test
-    fun theBuiltInDigestIsASha256() {
-        // Guards against a typo in the pinned certificate.
+    fun theBuiltInDigestsAreBothReleaseKeys() {
+        // Guards against a typo in the pinned certificates.
         val field = Class.forName("io.github.mzainkh.alfaaz.media.CallerValidatorKt")
-            .getDeclaredField("ANDROID_AUTO_CERT_SHA256").apply { isAccessible = true }
-        assertTrue(Regex("[0-9a-f]{64}").matches(field.get(null) as String))
+            .getDeclaredField("ANDROID_AUTO_CERTS_SHA256").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val digests = field.get(null) as List<String>
+        assertEquals(
+            setOf(
+                "fdb00c43dbde8b51cb312aa81d3b5fa17713adb94b28f598d77f8eb89daceedf",
+                "1ca8dcc0bed3cbd872d2cb791200c0292ca9975768a82d676b8b424fb65b5295",
+            ),
+            digests.toSet(),
+        )
         assertNotNull(CallerValidator(context.packageManager))
     }
 }

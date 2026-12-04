@@ -27,7 +27,8 @@ class LrclibClient(
         val artist = QueryNormalizer.artist(query.artist)
         val title = QueryNormalizer.title(query.title, artist)
         val duration = query.durationSec?.takeIf { it in VALID_DURATION_SEC }
-        body { api.get(title, artist, query.album, duration) }?.let { return it }
+        val album = query.album?.take(QueryNormalizer.MAX_LENGTH)
+        body { api.get(title, artist, album, duration) }?.let { return it }
         search(title, artist, duration)?.let { return it }
 
         val shortTitle = QueryNormalizer.withoutFeaturing(title)
