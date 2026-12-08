@@ -9,9 +9,11 @@ updates:
       default-days: 7
     commit-message:
       prefix: build
+    # Majors come one per pull request: they often need code changes.
     groups:
       gradle:
         patterns: ["*"]
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
@@ -22,6 +24,8 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci
+    # Majors come one per pull request: they often need code changes.
     groups:
       github-actions:
         patterns: ["*"]
+        update-types: [minor, patch]
