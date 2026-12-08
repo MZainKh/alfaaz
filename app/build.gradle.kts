@@ -7,16 +7,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// The release key: from the ALFAAZ_KEYSTORE* environment variables in the release workflow, otherwise
-// from a gitignored keystore.properties. Without either the release build stays unsigned.
-val keystore = providers.environmentVariable("ALFAAZ_KEYSTORE").orNull?.let { path ->
-    Properties().apply {
-        setProperty("storeFile", path)
-        setProperty("storePassword", providers.environmentVariable("ALFAAZ_KEYSTORE_PASSWORD").get())
-        setProperty("keyAlias", providers.environmentVariable("ALFAAZ_KEY_ALIAS").get())
-        setProperty("keyPassword", providers.environmentVariable("ALFAAZ_KEY_PASSWORD").get())
-    }
-} ?: rootProject.file("keystore.properties").takeIf { it.exists() }
+// A local release key, from a gitignored keystore.properties. Without it the release build stays unsigned, as
+// in CI: the release workflow signs with apksigner in a job that runs no Gradle, so the key never meets the build.
+val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }
     ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 // Opt-in modes of the lyrics eval that talk to lrclib.net: record, record-all or live.
@@ -42,8 +35,8 @@ android {
         applicationId = "io.github.mzainkh.alfaaz"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 10
+        versionName = "0.9.1"
     }
 
     signingConfigs {
@@ -93,6 +86,10 @@ android {
     // The card tests draw with Android's own graphics, which needs the app's resources.
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }
+
+// Room writes each database version's schema here, to keep a record for writing migrations. The migration
+// test relies on Room's own check of the migrated database against the current entities.
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {
     implementation(libs.androidx.core)

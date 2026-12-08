@@ -20,19 +20,31 @@ object QueryNormalizer {
     )
     private val liveVenue = Regex("""(?<=[(\[]live)\s+(?:at|from|in|on)\b[^)\]]*""", RegexOption.IGNORE_CASE)
 
+    /** Players send whatever they like; real titles are far shorter, and the patterns below cost time per character. */
+    const val MAX_LENGTH = 300
+
     /** Video titles often repeat the [artist] in front; pass the cleaned name to drop it. */
     fun title(raw: String, artist: String = ""): String {
-        val title = raw.strip(squareTags, videoTags, remasterSuffix, radioSuffix)
+        val title = raw.take(MAX_LENGTH).strip(squareTags, videoTags, remasterSuffix, radioSuffix)
         if (artist.isBlank()) return title
-        return title.strip(Regex("""^${Regex.escape(artist)}\s+[-–—]\s+""", RegexOption.IGNORE_CASE))
+        // Cached, since the same artist is asked about for every title of a track.
+        return title.strip(artistPrefix(artist.take(MAX_LENGTH)))
     }
 
-    fun artist(raw: String) = raw.strip(topicSuffix, vevoSuffix)
+    fun artist(raw: String) = raw.take(MAX_LENGTH).strip(topicSuffix, vevoSuffix)
 
-    fun withoutFeaturing(raw: String) = raw.strip(featuring)
+    fun withoutFeaturing(raw: String) = raw.take(MAX_LENGTH).strip(featuring)
+
+    @Volatile
+    private var lastPrefix: Pair<String, Regex>? = null
+
+    private fun artistPrefix(artist: String): Regex {
+        lastPrefix?.takeIf { it.first == artist }?.let { return it.second }
+        return Regex("""^${Regex.escape(artist)}\s+[-–—]\s+""", RegexOption.IGNORE_CASE).also { lastPrefix = artist to it }
+    }
 
     /** "(Live at the Hall)" becomes "(Live)". */
-    fun withoutVenue(raw: String) = raw.replace(liveVenue, "")
+    fun withoutVenue(raw: String) = raw.take(MAX_LENGTH).replace(liveVenue, "")
 
     /** Keeps the input when stripping would leave nothing. */
     private fun String.strip(vararg patterns: Regex): String =

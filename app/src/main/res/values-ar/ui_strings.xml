@@ -45,6 +45,10 @@
     <string name="action_cancel">إلغاء</string>
     <string name="setting_nastaliq">خط النستعليق للأغاني الأردية</string>
     <string name="setting_nastaliq_hint">يعرض الأغاني الأردية بخط النستعليق، وهو أسلوب الخط الأردي الانسيابي. تبقى الأغاني العربية والفارسية بالخط المعتاد.</string>
+    <string name="setting_clear">مسح الكلمات المحفوظة</string>
+    <string name="setting_clear_hint">يحذف الكلمات المحفوظة على هذا الهاتف وتعديلات التوقيت لكل الأغاني. تُحمَّل الأغاني من LRCLIB مجددًا عند تشغيلها.</string>
+    <string name="setting_clear_done">تم مسح الكلمات المحفوظة.</string>
+    <string name="action_clear">مسح</string>
     <string name="setting_language">اللغة</string>
     <string name="language_system">لغة النظام</string>
     <string name="setting_demo">الوضع التجريبي</string>

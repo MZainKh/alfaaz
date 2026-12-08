@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +51,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.mzainkh.alfaaz.BuildConfig
 import io.github.mzainkh.alfaaz.R
 import io.github.mzainkh.alfaaz.Settings
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import android.provider.Settings as SystemSettings
 
 /** Checked again on every resume, because the user grants it on a system screen. */
@@ -92,7 +96,7 @@ fun PermissionCard() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit) {
+fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit, onClearSaved: () -> Job = { CompletableDeferred(Unit) }) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -104,11 +108,11 @@ fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit) {
                 },
             )
         },
-    ) { insets -> SettingsContent(settings, hasAccess, Modifier.padding(insets)) }
+    ) { insets -> SettingsContent(settings, hasAccess, onClearSaved, Modifier.padding(insets)) }
 }
 
 @Composable
-private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Modifier) {
+private fun SettingsContent(settings: Settings, hasAccess: Boolean, onClearSaved: () -> Job, modifier: Modifier) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         if (hasAccess) {
             Text(stringResource(R.string.access_granted), Modifier.padding(16.dp))
@@ -118,6 +122,7 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, modifier: Mo
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageRow()
         SwitchRow(R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)
         SwitchRow(R.string.setting_nastaliq, R.string.setting_nastaliq_hint, settings.urduNastaliq)
+        ClearSavedRow(onClearSaved)
         if (BuildConfig.DEBUG) {
             SwitchRow(R.string.setting_demo, R.string.setting_demo_hint, settings.demoMode)
         }
@@ -153,6 +158,44 @@ private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, flag: Setting
                     asking = false
                     flag.set(true)
                 }) { Text(stringResource(warning.confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+/** Deletes the saved songs after a confirmation, then says so once they are gone. */
+@Composable
+private fun ClearSavedRow(onClear: () -> Job) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    var cleared by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable { asking = true }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(stringResource(R.string.setting_clear), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(if (cleared) R.string.setting_clear_done else R.string.setting_clear_hint),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.setting_clear)) },
+            text = { Text(stringResource(R.string.setting_clear_hint)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    val clearing = onClear()
+                    scope.launch {
+                        clearing.join()
+                        cleared = true
+                    }
+                }) { Text(stringResource(R.string.action_clear)) }
             },
             dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) } },
         )

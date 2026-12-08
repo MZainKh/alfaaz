@@ -6,7 +6,10 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** A row with no lyrics and `instrumental = false` records that LRCLIB had nothing. */
 @Entity(tableName = "lyrics")
@@ -16,7 +19,13 @@ data class LyricsEntity(
     val plain: String?,
     val instrumental: Boolean,
     val fetchedAt: Long,
-    val offsetMs: Long = 0,
+)
+
+/** The user's timing correction for a song. Kept apart from the cache, so evicting lyrics never loses it. */
+@Entity(tableName = "offsets")
+data class OffsetEntity(
+    @PrimaryKey val trackKey: String,
+    val offsetMs: Long,
 )
 
 @Dao
@@ -27,11 +36,51 @@ interface LyricsDao {
     @Upsert
     suspend fun upsert(entity: LyricsEntity)
 
-    @Query("UPDATE lyrics SET offsetMs = :offsetMs WHERE trackKey = :trackKey")
-    suspend fun setOffset(trackKey: String, offsetMs: Long)
+    @Query("SELECT offsetMs FROM offsets WHERE trackKey = :trackKey")
+    suspend fun offset(trackKey: String): Long?
+
+    @Upsert
+    suspend fun upsertOffset(entity: OffsetEntity)
+
+    @Query("DELETE FROM offsets WHERE trackKey = :trackKey")
+    suspend fun deleteOffset(trackKey: String)
+
+    @Query("SELECT COUNT(*) FROM lyrics")
+    suspend fun count(): Int
+
+    /** Keeps the [keep] most recently fetched songs. */
+    @Query("DELETE FROM lyrics WHERE trackKey NOT IN (SELECT trackKey FROM lyrics ORDER BY fetchedAt DESC LIMIT :keep)")
+    suspend fun trim(keep: Int)
+
+    @Query("DELETE FROM lyrics")
+    suspend fun deleteLyrics()
+
+    @Query("DELETE FROM offsets")
+    suspend fun deleteOffsets()
+
+    @Transaction
+    suspend fun clear() {
+        deleteLyrics()
+        deleteOffsets()
+    }
 }
 
-@Database(entities = [LyricsEntity::class], version = 1, exportSchema = false)
+@Database(entities = [LyricsEntity::class, OffsetEntity::class], version = 2, exportSchema = true)
 abstract class LyricsDatabase : RoomDatabase() {
     abstract fun lyrics(): LyricsDao
+}
+
+/** Version 1 kept offsets in the lyrics table. They move to their own table; the column goes. */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `offsets` (`trackKey` TEXT NOT NULL, `offsetMs` INTEGER NOT NULL, PRIMARY KEY(`trackKey`))")
+        db.execSQL("INSERT INTO offsets (trackKey, offsetMs) SELECT trackKey, offsetMs FROM lyrics WHERE offsetMs != 0")
+        db.execSQL(
+            "CREATE TABLE `lyrics_new` (`trackKey` TEXT NOT NULL, `synced` TEXT, `plain` TEXT, " +
+                "`instrumental` INTEGER NOT NULL, `fetchedAt` INTEGER NOT NULL, PRIMARY KEY(`trackKey`))",
+        )
+        db.execSQL("INSERT INTO lyrics_new SELECT trackKey, synced, plain, instrumental, fetchedAt FROM lyrics")
+        db.execSQL("DROP TABLE lyrics")
+        db.execSQL("ALTER TABLE lyrics_new RENAME TO lyrics")
+    }
 }

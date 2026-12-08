@@ -57,11 +57,13 @@ them unchanged in your pull request.
    ```bash
    git tag -a v1.2.3 -m "v1.2.3" && git push origin v1.2.3
    ```
-   Only repository admins can push `v*` tags. A `v1.2.3-rc.1` tag makes a pre-release instead.
+   Only repository admins can push tags. A `v1.2.3-rc.1` tag makes a pre-release instead.
 3. Approve the waiting **release** deployment in the Actions tab. The [release workflow](.github/workflows/release.yml)
-   runs the tests, signs the APK with the key in the `release` environment, checks the certificate against
-   the `RELEASE_CERT_SHA256` variable, attests the build and publishes the release with the APK and its
-   SHA-256.
+   builds the unsigned APK and runs the tests without any secrets. Only then does a separate job in the
+   `release` environment sign it with `apksigner`, with no Gradle or project code running beside the key. It
+   checks the certificate against the `RELEASE_CERT_SHA256` variable, then the build is attested and the
+   release published with the APK and its SHA-256. Releases are immutable once published: a mistake needs a
+   new version.
 
 ## Setting up
 
