@@ -53,6 +53,9 @@ fun httpClient(): OkHttpClient = OkHttpClient.Builder()
 
 fun lrclibApi(userAgent: String, baseUrl: String = "https://lrclib.net/", http: OkHttpClient = httpClient()): LrclibApi {
     val client = http.newBuilder()
+        // A redirect could move the query off lrclib.net or onto http://. A 3xx then fails like any other error.
+        .followRedirects(false)
+        .followSslRedirects(false)
         // LRCLIB requires every client to identify itself.
         .addInterceptor { it.proceed(it.request().newBuilder().header("User-Agent", userAgent).build()) }
         .addInterceptor(MaxBodyInterceptor(MAX_REPLY_BYTES))
