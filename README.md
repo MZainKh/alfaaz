@@ -7,6 +7,14 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
 
 **Safety:** do not read lyrics while driving. The lyrics on the car screen are for passengers or a parked car.
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="240" alt="Now Playing: the line being sung in large white text over the blurred album art, with the play controls below">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="240" alt="An Urdu song in Nastaliq, the flowing style of Urdu calligraphy">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="240" alt="The interface in Arabic, laid out right to left">
+</p>
+
+*Screenshots from a debug build's demo mode, which plays placeholder songs.*
+
 ## Install
 
 Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules for car apps don't allow (see
