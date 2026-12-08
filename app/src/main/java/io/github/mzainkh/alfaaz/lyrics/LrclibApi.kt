@@ -40,17 +40,22 @@ interface LrclibApi {
 }
 
 private const val TIMEOUT_SEC = 10L
+private const val CALL_TIMEOUT_SEC = 30L
+private const val MAX_REPLY_BYTES = 2L * 1024 * 1024
 
 /** Shared by all requests so they reuse connections. */
 fun httpClient(): OkHttpClient = OkHttpClient.Builder()
     .connectTimeout(TIMEOUT_SEC, TimeUnit.SECONDS)
     .readTimeout(TIMEOUT_SEC, TimeUnit.SECONDS)
+    // Each read can be fast while the whole reply drips in.
+    .callTimeout(CALL_TIMEOUT_SEC, TimeUnit.SECONDS)
     .build()
 
 fun lrclibApi(userAgent: String, baseUrl: String = "https://lrclib.net/", http: OkHttpClient = httpClient()): LrclibApi {
     val client = http.newBuilder()
         // LRCLIB requires every client to identify itself.
         .addInterceptor { it.proceed(it.request().newBuilder().header("User-Agent", userAgent).build()) }
+        .addInterceptor(MaxBodyInterceptor(MAX_REPLY_BYTES))
         .build()
     val json = Json {
         ignoreUnknownKeys = true

@@ -4,10 +4,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Lets the app show the name and icon of the player it follows. -->
+    <!-- Lets the app show the name and icon of the player it follows, and check its permissions before fetching its art. -->
     <queries>
         <intent>
             <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MEDIA_BUTTON" />
         </intent>
     </queries>
 
@@ -53,7 +56,9 @@
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
-            <!-- Voice requests to play arrive at the session, which passes them to the player. -->
+            <!-- Voice requests to play arrive at the session, which passes them to the player. Android Auto
+                 requires this filter. It opens nothing new: the service is exported anyway, starting it
+                 does no work, and the session only acts once onGetRoot has accepted Android Auto. -->
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
             </intent-filter>

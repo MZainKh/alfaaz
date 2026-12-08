@@ -1,6 +1,7 @@
 package io.github.mzainkh.alfaaz
 
 import io.github.mzainkh.alfaaz.lyrics.LrclibClient
+import io.github.mzainkh.alfaaz.lyrics.QueryNormalizer
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
 import io.github.mzainkh.alfaaz.lyrics.lrclibApi
 import kotlinx.coroutines.test.runTest
@@ -49,6 +50,14 @@ class LrclibClientTest {
         client.find(query.copy(album = null, durationSec = null))
         val url = server.takeRequest().requestUrl!!
         assertEquals(setOf("track_name", "artist_name"), url.queryParameterNames)
+    }
+
+    @Test
+    fun cutsAHugeAlbumLikeTitleAndArtist() = runTest {
+        reply(track())
+        client.find(query.copy(album = "a".repeat(100_000)))
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("a".repeat(QueryNormalizer.MAX_LENGTH), url.queryParameter("album_name"))
     }
 
     @Test
