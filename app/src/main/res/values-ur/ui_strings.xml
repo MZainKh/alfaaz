@@ -42,6 +42,10 @@
     <string name="action_cancel">منسوخ کریں</string>
     <string name="setting_nastaliq">اردو بولوں کے لیے نستعلیق</string>
     <string name="setting_nastaliq_hint">اردو گانوں کو نستعلیق میں دکھاتا ہے، جو اردو خطاطی کا رواں انداز ہے۔ عربی اور فارسی گانے معیاری رسم الخط میں رہتے ہیں۔</string>
+    <string name="setting_clear">محفوظ بول صاف کریں</string>
+    <string name="setting_clear_hint">اس فون پر محفوظ بول اور ہر گانے کے لیے آپ کی وقت کی تبدیلیاں حذف کر دیتا ہے۔ چلانے پر گانے LRCLIB سے دوبارہ لوڈ ہوتے ہیں۔</string>
+    <string name="setting_clear_done">محفوظ بول صاف کر دیے گئے۔</string>
+    <string name="action_clear">صاف کریں</string>
     <string name="setting_language">زبان</string>
     <string name="language_system">سسٹم کی زبان</string>
     <string name="setting_demo">ڈیمو موڈ</string>

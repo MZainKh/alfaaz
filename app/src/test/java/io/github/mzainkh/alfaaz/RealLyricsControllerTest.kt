@@ -22,9 +22,10 @@ class RealLyricsControllerTest {
     private val player = MutableStateFlow<TrackPlaybackState?>(null)
     private val api = FakeApi()
     private val dao = FakeDao()
+    private val repository = LyricsRepository(LrclibClient(api), dao)
 
     private fun TestScope.controller(observed: Boolean = true) =
-        RealLyricsController(player, LyricsRepository(LrclibClient(api), dao), backgroundScope) { currentTime }
+        RealLyricsController(player, repository, backgroundScope) { currentTime }
             .also {
                 if (observed) backgroundScope.launch { it.state.collect {} }
                 runCurrent()
@@ -80,7 +81,7 @@ class RealLyricsControllerTest {
         runCurrent()
         assertEquals(1_000, controller.state.value.offsetMs)
         assertEquals(-1, controller.state.value.activeIndex)
-        assertEquals(1_000, dao.rows.values.single().offsetMs)
+        assertEquals(1_000L, dao.offsets.values.single())
         controller.resetOffset()
         runCurrent()
         assertEquals(0, controller.state.value.offsetMs)
@@ -151,6 +152,25 @@ class RealLyricsControllerTest {
         assertEquals(500, controller.state.value.offsetMs)
         assert(controller.state.value.status is LyricsStatus.Ready)
         assertEquals(2, api.requests)
+    }
+
+    @Test
+    fun clearingShowsNoOffsetAndTheNextTapStartsFromZero() = runTest {
+        controller().also { play(); advanceTimeBy(500); it.nudgeOffset(700); runCurrent() }
+        // A new controller reads the 700 from the database, as after a restart.
+        val controller = controller()
+        assertEquals(700, controller.state.value.offsetMs)
+        controller.nudgeOffset(300)
+        runCurrent()
+        repository.clear()
+        controller.forget()
+        runCurrent()
+        assertEquals(0, controller.state.value.offsetMs)
+        assert(dao.offsets.isEmpty())
+        controller.nudgeOffset(100)
+        runCurrent()
+        assertEquals(100, controller.state.value.offsetMs)
+        assertEquals(100L, dao.offsets.values.single())
     }
 
     @Test

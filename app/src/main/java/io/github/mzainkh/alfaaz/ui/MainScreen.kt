@@ -121,7 +121,7 @@ fun MainScreen(graph: AppGraph) {
                     }
                 },
             ) {
-                SettingsScreen(graph.settings, hasAccess, onBack = { page = Page.NOW_PLAYING })
+                SettingsScreen(graph.settings, hasAccess, onBack = { page = Page.NOW_PLAYING }, onClearSaved = graph::clearSavedLyrics)
             }
         }
     }
