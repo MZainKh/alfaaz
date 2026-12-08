@@ -1,27 +1,36 @@
 name: Release
 
-# Pushing a v* tag builds, signs and publishes the APK on GitHub Releases. Only repository admins may
-# create these tags, and the signing key sits in the "release" environment, which waits for the
-# maintainer's approval. A v1.2.3-rc.1 tag makes a pre-release, which Obtainium skips by default.
+# Pushing a v* tag builds, signs and publishes the APK on GitHub Releases. Only repository admins may create
+# tags. The signing key sits in the "release" environment, which waits for the maintainer's approval, and only
+# the sign job sees it: that job runs no Gradle and no project code, only the SDK's zipalign and apksigner.
+# A v1.2.3-rc.1 tag makes a pre-release, which Obtainium skips by default.
 on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
 
+env:
+  # 37.0.0's apksigner printed no signer lines; keep to the version the certificate check was tested with.
+  BUILD_TOOLS: 36.0.0
+
 jobs:
-  release:
+  # Builds the unsigned APK. No secrets, and no restored cache: any job on main can write the caches.
+  build:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    environment: release
     permissions:
-      contents: write # create the release
-      id-token: write # sign the build attestation
-      attestations: write
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      sha256: ${{ steps.apk.outputs.sha256 }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,29 +38,76 @@ jobs:
 
       - name: Tag matches the app version
         id: version
+        shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
           name=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
-          case "$version" in
-            "$name") prerelease=false ;;
-            "$name"-rc.[0-9]*) prerelease=true ;;
-            *) echo "::error::Tag $GITHUB_REF_NAME does not match versionName $name"; exit 1 ;;
-          esac
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          # Exactly 1.2.3 or 1.2.3-rc.N: the version also names the release file.
+          [[ $version =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-rc\.[0-9]+)?$ ]] || true
+          base="${BASH_REMATCH[1]:-}" rc="${BASH_REMATCH[2]:-}"
+          if [ -z "$base" ] || [ "$base" != "$name" ] || ! [[ $code =~ ^[0-9]+$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $name (versionCode $code)"; exit 1
+          fi
+          if [ -n "$rc" ]; then prerelease=true; else prerelease=false; fi
+          {
+            echo "version=$version"
+            echo "name=$name"
+            echo "code=$code"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
-      # Starts from main's cache and never writes it.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+
+      - name: Unsigned release build
+        run: ./gradlew assembleRelease
+
+      - name: Hash the unsigned APK
+        id: apk
+        run: |
+          dir=app/build/outputs/apk/release
+          if [ -e "$dir/app-release.apk" ] || [ ! -f "$dir/app-release-unsigned.apk" ]; then
+            ls -l "$dir"
+            echo "::error::Expected only an unsigned release APK"; exit 1
+          fi
+          echo "sha256=$(sha256sum "$dir/app-release-unsigned.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  # The unit tests run beside the build, never with the key. Restoring main's cache is fine here.
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Restore caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.gradle/caches
-            ~/.gradle/wrapper
             ~/.m2/repository
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
           restore-keys: |
@@ -62,76 +118,164 @@ jobs:
         with:
           cache-disabled: true
 
-      - name: Unpack the release key
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest
+
+  # The only job with the key. Anything that runs in a job can read its secrets, so this one runs nothing but
+  # GitHub's own artifact actions and the runner image's SDK tools.
+  sign:
+    needs: [build, test]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    environment: release
+    permissions: {}
+    outputs:
+      sha256: ${{ steps.check.outputs.sha256 }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/in
+
+      - name: Check the unsigned APK
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+          NAME: ${{ needs.build.outputs.name }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          apk=$(find "$RUNNER_TEMP/in" -type f -name app-release-unsigned.apk)
+          if [ "$(grep -c . <<< "$apk")" != 1 ]; then echo "::error::Expected one unsigned APK"; exit 1; fi
+          echo "$SHA256  $apk" | sha256sum --check --strict -
+          badging=$("$tools/aapt2" dump badging "$apk")
+          package=$(head -1 <<< "$badging")
+          echo "$package"
+          expected="package: name='io.github.mzainkh.alfaaz' versionCode='$CODE' versionName='$NAME' "
+          if [ "${package:0:${#expected}}" != "$expected" ] || grep -q 'application-debuggable' <<< "$badging"; then
+            echo "::error::The APK is not a release build of io.github.mzainkh.alfaaz $NAME ($CODE)"; exit 1
+          fi
+          # Aligned before the key is unpacked. 16 KB pages for the native libraries, as Android 15+ devices need.
+          "$tools/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+
+      - name: Sign
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::The release environment has no KEYSTORE_BASE64 secret"; exit 1; fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
-
-      - name: Tests and signed release build
-        env:
-          ALFAAZ_KEYSTORE: ${{ runner.temp }}/release.jks
-          ALFAAZ_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          ALFAAZ_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          ALFAAZ_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew testDebugUnitTest assembleRelease
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          umask 077
+          ks="$RUNNER_TEMP/release.jks"
+          # printf is a shell builtin, so the key never appears on a command line.
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ks"
+          # minSdk 26 needs no v1 (JAR) signature; v3 allows rotating the key later.
+          "$tools/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+            --out "$RUNNER_TEMP/signed.apk" "$RUNNER_TEMP/aligned.apk"
 
       - name: Remove the release key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
 
-      # Refuses to publish anything not signed by the one key users already trust. The certificate lines are
-      # matched loosely and printed, because apksigner's wording differs between build-tools versions.
-      - name: Check the signing certificate
+      # Refuses to publish anything not signed by the one key users already trust.
+      - name: Check the signature
+        id: check
         env:
           EXPECTED: ${{ vars.RELEASE_CERT_SHA256 }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          apk=app/build/outputs/apk/release/app-release.apk
-          tools="$ANDROID_HOME/build-tools/36.0.0"
-          [ -x "$tools/apksigner" ] || tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          echo "apksigner from $tools"
-          certs=$("$tools/apksigner" verify --print-certs "$apk" 2>&1)
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          apk="$RUNNER_TEMP/signed.apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          certs=$("$tools/apksigner" verify -v --print-certs "$apk" 2>&1)
           echo "$certs"
-          digests=$(grep -io 'certificate SHA-256 digest: *[0-9a-f:]*' <<< "$certs" | sed 's/.*[Dd][Ii][Gg][Ee][Ss][Tt]: *//' | tr -d ':' | tr 'A-F' 'a-f' | sort -u || true)
-          count=$(grep -c . <<< "$digests" || true)
           expected=$(tr -d ': ' <<< "$EXPECTED" | tr 'A-F' 'a-f')
           if [ -z "$expected" ]; then echo "::error::The repository variable RELEASE_CERT_SHA256 is not set"; exit 1; fi
-          if [ "$count" != 1 ] || [ "$digests" != "$expected" ]; then
+          digests=$(grep -io 'certificate SHA-256 digest: *[0-9a-f:]*' <<< "$certs" | sed 's/.*[Dd][Ii][Gg][Ee][Ss][Tt]: *//' | tr -d ':' | tr 'A-F' 'a-f' | sort -u || true)
+          count=$(grep -c . <<< "$digests" || true)
+          if ! grep -qx 'Number of signers: 1' <<< "$certs" \
+            || ! grep -q 'APK Signature Scheme v2): true' <<< "$certs" \
+            || [ "$count" != 1 ] || [ "$digests" != "$expected" ]; then
             echo "::error::Signed by ${digests:-nothing found} ($count certificates), expected $expected"; exit 1
           fi
+          mkdir "$RUNNER_TEMP/out"
+          mv "$apk" "$RUNNER_TEMP/out/alfaaz-$VERSION.apk"
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/out/alfaaz-$VERSION.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
-      - name: Name the APK and its checksum
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          mkdir dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/alfaaz-$VERSION.apk"
-          (cd dist && sha256sum "alfaaz-$VERSION.apk" > "alfaaz-$VERSION.apk.sha256")
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: signed
+          path: ${{ runner.temp }}/out/alfaaz-${{ needs.build.outputs.version }}.apk
+          if-no-files-found: error
+          retention-days: 7
 
-      # Lets anyone check with `gh attestation verify` that this workflow built the APK from this tag.
+  # Lets anyone check with `gh attestation verify` that this workflow built the APK from this tag.
+  attest:
+    needs: [build, sign]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/alfaaz-*.apk
+          subject-name: alfaaz-${{ needs.build.outputs.version }}.apk
+          subject-digest: sha256:${{ needs.sign.outputs.sha256 }}
+
+  # Releases are immutable once published, so the files go onto a draft first.
+  publish:
+    needs: [build, sign, attest]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact-id }}
+          path: ${{ runner.temp }}/in
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          VERSION: ${{ needs.build.outputs.version }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          SHA256: ${{ needs.sign.outputs.sha256 }}
           FINGERPRINT: ${{ vars.RELEASE_CERT_SHA256 }}
         run: |
+          mkdir dist
+          apk=$(find "$RUNNER_TEMP/in" -type f -name "alfaaz-$VERSION.apk")
+          if [ "$(grep -c . <<< "$apk")" != 1 ]; then echo "::error::Expected one signed APK"; exit 1; fi
+          mv "$apk" dist/
+          (cd dist && echo "$SHA256  alfaaz-$VERSION.apk" > "alfaaz-$VERSION.apk.sha256" && sha256sum --check --strict "alfaaz-$VERSION.apk.sha256")
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           ## Install
 
           Download \`alfaaz-$VERSION.apk\` below and open it on the phone, or add this repository to
           [Obtainium](https://github.com/ImranR98/Obtainium) for updates. See the
-          [README](https://github.com/$GITHUB_REPOSITORY#install) for notification access and Android Auto.
+          [README](https://github.com/$GITHUB_REPOSITORY#install) for step-by-step instructions.
 
           Signing certificate SHA-256: \`$FINGERPRINT\`
 
           EOF
           flags=()
           if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Alfaaz $VERSION" \
-            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes "${flags[@]}"
+          # A draft left by an earlier failed attempt is replaced, so the job can be re-run. The tag stays.
+          if [ "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then
+            gh release delete "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "Alfaaz $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes "${flags[@]}"
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
