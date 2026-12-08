@@ -6,10 +6,10 @@
 <resources>
     <string name="card_item">الكلمات</string>
 
-    <string name="status_nothing_playing">لا يتم تشغيل أي شيء</string>
+    <string name="status_nothing_playing">لا شيء قيد التشغيل</string>
     <string name="status_loading">جارٍ تحميل الكلمات…</string>
     <string name="status_failed">تعذّر الاتصال بـ LRCLIB</string>
-    <string name="status_not_found">لم يتم العثور على كلمات</string>
+    <string name="status_not_found">لم يُعثر على كلمات</string>
     <string name="status_instrumental">موسيقى بلا كلمات</string>
     <string name="status_unsynced">كلمات غير متزامنة، راجع الهاتف</string>
     <string name="status_synced">كلمات متزامنة</string>
@@ -31,7 +31,7 @@
     <string name="separator">" · "</string>
 
     <string name="access_title">يلزم الوصول إلى الإشعارات</string>
-    <string name="access_body">لا يُطلع Android أي تطبيق على ما تشغّله التطبيقات الأخرى إلا إذا كان لديه إذن الوصول إلى الإشعارات. لا يقرأ ألفاظ إشعاراتك أبدًا.</string>
+    <string name="access_body">لا يُطلع Android أي تطبيق على ما تشغّله التطبيقات الأخرى إلا إذا كان لديه إذن الوصول إلى الإشعارات. لا يقرأ تطبيق ألفاظ إشعاراتك أبدًا.</string>
     <string name="access_open">فتح الإعدادات</string>
     <string name="access_restricted">هل الخيار محظور أو باهت؟ افتح معلومات التطبيق، واضغط على ⋮، واختر \"Allow restricted settings\"، ثم حاول مرة أخرى.</string>
     <string name="access_app_info">فتح معلومات التطبيق</string>
