@@ -17,6 +17,8 @@ val lyricsEval = providers.gradleProperty("lyricsEval").orNull
 require(lyricsEval in setOf(null, "record", "record-all", "live")) { "lyricsEval must be record, record-all or live" }
 
 tasks.withType<Test>().configureEach {
+    // Read by DependabotConfigTest; outside the module, so Gradle must be told it is an input.
+    inputs.file(rootProject.file(".github/dependabot.yml"))
     if (lyricsEval != null) {
         systemProperty("alfaaz.lyricsEval", lyricsEval)
         filter.includeTestsMatching("*.LyricsEvalTest")
