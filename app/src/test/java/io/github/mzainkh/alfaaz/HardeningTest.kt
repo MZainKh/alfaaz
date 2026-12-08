@@ -14,9 +14,13 @@ import android.net.Uri
 import io.github.mzainkh.alfaaz.lyrics.MaxBodyInterceptor
 import io.github.mzainkh.alfaaz.lyrics.httpClient
 import io.github.mzainkh.alfaaz.media.ArtAccess
+import io.github.mzainkh.alfaaz.media.ArtRequest
+import io.github.mzainkh.alfaaz.media.ArtSource
+import io.github.mzainkh.alfaaz.media.ArtworkProcessor
 import io.github.mzainkh.alfaaz.media.CallerValidator
 import io.github.mzainkh.alfaaz.media.artworkClient
 import io.github.mzainkh.alfaaz.media.isPublicAddress
+import io.github.mzainkh.alfaaz.media.literalAddress
 import io.github.mzainkh.alfaaz.media.readCapped
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +28,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.SocketPolicy
@@ -44,7 +51,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.InetAddress
+import java.net.Proxy
 import java.security.MessageDigest
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 
 class PublicAddressTest {
@@ -57,7 +66,8 @@ class PublicAddressTest {
             "172.16.0.1", "172.31.255.255", "192.168.1.1", "100.64.0.1", "100.127.255.255", "224.0.0.1",
             "::1", "::", "fe80::1", "fc00::1", "fd12:3456::1", "ff02::1", "::ffff:127.0.0.1", "::ffff:10.0.0.1",
             "255.255.255.255", "240.0.0.1", "198.18.0.1", "198.19.255.255", "64:ff9b::a00:1", "64:ff9b::7f00:1",
-            "2002:a00:1::1", "2002:7f00:1::1",
+            "2002:a00:1::1", "2002:7f00:1::1", "::a00:1", "::808:808", "64:ff9b:1::808:808", "64:ff9b:1::a00:1",
+            "2001:0:4136:e378:8000:63bf:3fff:fdd2",
         ).forEach { assertFalse(it, isPublicAddress(ip(it))) }
     }
 
@@ -68,6 +78,31 @@ class PublicAddressTest {
             "2606:4700:4700::1111", "2001:4860:4860::8888", "198.17.255.255", "198.20.0.1", "223.255.255.255",
             "64:ff9b::808:808", "2002:808:808::1",
         ).forEach { assertTrue(it, isPublicAddress(ip(it))) }
+    }
+}
+
+class LiteralAddressTest {
+    @Test
+    fun readsOnlyPlainDecimalIpv4() {
+        assertEquals(InetAddress.getByName("8.8.8.8"), literalAddress("8.8.8.8"))
+        assertEquals(InetAddress.getByName("10.0.0.1"), literalAddress("10.0.0.1"))
+        assertEquals(InetAddress.getByName("0.0.0.0"), literalAddress("0.0.0.0"))
+        assertEquals(InetAddress.getByName("::1"), literalAddress("::1"))
+    }
+
+    @Test
+    fun refusesWhatResolversReadDifferently() {
+        // Octal, single number, too many or too few parts, out of range, empty parts.
+        listOf("012.0.0.1", "0127.0.0.1", "2130706433", "1.2.3.4.5", "127.1", "256.1.1.1", "1..1.1", "1.2.3.", "")
+            .forEach { assertNull(it, literalAddress(it)) }
+    }
+
+    @Test
+    fun theArtworkClientRefusesThemWithoutALookup() {
+        val client = artworkClient(OkHttpClient())
+        listOf("https://012.0.0.1/", "https://2130706433/", "https://1.2.3.4.5/").forEach {
+            assertThrows(it, IOException::class.java) { client.newCall(Request.Builder().url(it).build()).execute() }
+        }
     }
 }
 
@@ -101,10 +136,19 @@ class ArtworkClientTest {
 
     @Test
     fun refusesNamesThatResolveToLocalAddresses() {
+        server.enqueue(MockResponse().setBody("secret"))
+        server.start()
         val client = artworkClient(OkHttpClient())
+        // A name, not an address, so only the client's Dns stands between it and the server.
         assertThrows(IOException::class.java) {
-            client.newCall(Request.Builder().url("http://localhost:1/").build()).execute()
+            client.newCall(Request.Builder().url("http://localhost:${server.port}/").build()).execute()
         }
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun ignoresTheSystemProxy() {
+        assertEquals(Proxy.NO_PROXY, artworkClient(OkHttpClient()).proxy)
     }
 
     @Test
@@ -246,6 +290,54 @@ class ArtAccessTest {
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
+class ArtworkDownloadTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val asked = CopyOnWriteArrayList<String>()
+
+    /** Answers every request itself, so a test sees exactly which links would have been fetched. */
+    private val http = OkHttpClient.Builder().addInterceptor { chain ->
+        asked += chain.request().url.toString()
+        Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(404).message("")
+            .body("".toResponseBody()).build()
+    }.build()
+    private val processor = ArtworkProcessor(context, http, artHttp = http)
+
+    private fun install(name: String, uid: Int, internet: Boolean) {
+        shadowOf(context.packageManager).installPackage(
+            PackageInfo().apply {
+                packageName = name
+                applicationInfo = ApplicationInfo().apply { packageName = name; this.uid = uid }
+                if (internet) {
+                    requestedPermissions = arrayOf(Manifest.permission.INTERNET)
+                    requestedPermissionsFlags = intArrayOf(PackageInfo.REQUESTED_PERMISSION_GRANTED)
+                }
+            },
+        )
+    }
+
+    private fun fetch(player: String, link: String) = runBlocking {
+        processor.process(ArtRequest("track", link, ArtSource.Link(link), player))
+    }
+
+    @Test
+    fun fetchesNothingForAPlayerWithoutInternet() {
+        install("no.net", 10_030, internet = false)
+        fetch("no.net", "https://art.example/a.jpg")
+        assertEquals(emptyList<String>(), asked.toList())
+    }
+
+    @Test
+    fun fetchesOnlyOverHttps() {
+        install("with.net", 10_031, internet = true)
+        fetch("with.net", "http://art.example/a.jpg")
+        assertEquals(emptyList<String>(), asked.toList())
+        fetch("with.net", "https://art.example/a.jpg")
+        assertEquals(listOf("https://art.example/a.jpg"), asked.toList())
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
 class CallerValidatorTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val pm get() = shadowOf(context.packageManager)
@@ -253,12 +345,12 @@ class CallerValidatorTest {
     private val certHex = MessageDigest.getInstance("SHA-256").digest(cert).joinToString("") { "%02x".format(it) }
     private val auto = "com.google.android.projection.gearhead"
 
-    private fun install(name: String, uid: Int, signature: ByteArray) {
+    private fun install(name: String, uid: Int, vararg signers: ByteArray) {
         pm.installPackage(
             PackageInfo().apply {
                 packageName = name
                 applicationInfo = ApplicationInfo().apply { packageName = name; this.uid = uid }
-                signatures = arrayOf(Signature(signature))
+                signatures = signers.map(::Signature).toTypedArray()
             },
         )
     }
@@ -295,6 +387,13 @@ class CallerValidatorTest {
         install(auto, 10_012, byteArrayOf(9, 9, 9))
         assertFalse(validator(26).isAllowed(auto, 10_012))
         assertFalse(validator(35).isAllowed(auto, 10_012))
+    }
+
+    @Test
+    fun beforeApi28EverySignerMustBeAllowed() {
+        install(auto, 10_016, cert, byteArrayOf(9, 9, 9))
+        assertFalse(validator(26).isAllowed(auto, 10_016))
+        assertFalse(validator(27).isAllowed(auto, 10_016))
     }
 
     @Test

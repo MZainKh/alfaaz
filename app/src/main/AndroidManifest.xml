@@ -56,7 +56,9 @@
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
-            <!-- Voice requests to play arrive at the session, which passes them to the player. -->
+            <!-- Voice requests to play arrive at the session, which passes them to the player. Android Auto
+                 requires this filter. It opens nothing new: the service is exported anyway, starting it
+                 does no work, and the session only acts once onGetRoot has accepted Android Auto. -->
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
             </intent-filter>

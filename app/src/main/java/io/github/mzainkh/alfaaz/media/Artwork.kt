@@ -7,21 +7,30 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.net.Uri
+import android.os.CancellationSignal
+import android.os.OperationCanceledException
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.palette.graphics.Palette
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okio.buffer
 import okio.source
 import java.io.IOException
+import java.io.InputStream
+import java.util.concurrent.atomic.AtomicReference
 
 private const val PHONE_PX = 512
 private const val BACKDROP_PX = 32
 private const val BLUR_RADIUS = 2
 private const val MAX_BYTES = 8L * 1024 * 1024
+private const val CONTENT_TIMEOUT_MS = 10_000L
 
 /** Pictures with more pixels than this are not decoded. */
 private const val MAX_SOURCE_PIXELS = 100_000_000L
@@ -42,9 +51,12 @@ class Artwork(
 )
 
 /** Turns the player's art into an [Artwork]. Runs off the main thread. */
-class ArtworkProcessor(private val context: Context, http: OkHttpClient) {
+class ArtworkProcessor(
+    private val context: Context,
+    http: OkHttpClient,
+    private val artHttp: OkHttpClient = artworkClient(http),
+) {
     private val access = ArtAccess(context)
-    private val artHttp = artworkClient(http)
 
     suspend fun process(request: ArtRequest<ArtSource<Bitmap>>): Artwork? = withContext(Dispatchers.Default) {
         val source = when (val from = request.source) {
@@ -76,22 +88,47 @@ class ArtworkProcessor(private val context: Context, http: OkHttpClient) {
                 }
                 call.readCapped(MAX_BYTES)
             }
-            else -> withContext(Dispatchers.IO) { open(player, uri) }
+            else -> open(player, uri)
         }
     }
 
-    private fun open(player: String, uri: Uri): ByteArray? {
+    /**
+     * A player's own provider may never answer, so the read is given [CONTENT_TIMEOUT_MS]. On timeout or
+     * cancellation the open is cancelled and the stream closed, which frees the blocked thread.
+     */
+    private suspend fun open(player: String, uri: Uri): ByteArray? {
         if (!access.mayOpen(player, uri)) return null
-        return try {
-            context.contentResolver.openInputStream(uri)?.use { it.source().buffer().capped(MAX_BYTES) }
-        } catch (e: IOException) {
-            null
-        } catch (e: SecurityException) {
-            // Another app's content link that this app was not granted.
-            null
-        } catch (e: IllegalArgumentException) {
-            null
+        val signal = CancellationSignal()
+        val stream = AtomicReference<InputStream?>()
+        return withTimeoutOrNull(CONTENT_TIMEOUT_MS) {
+            coroutineScope {
+                val read = async(Dispatchers.IO) { read(uri, signal, stream) }
+                try {
+                    read.await()
+                } catch (e: CancellationException) {
+                    signal.cancel()
+                    runCatching { stream.get()?.close() }
+                    throw e
+                }
+            }
         }
+    }
+
+    private fun read(uri: Uri, signal: CancellationSignal, stream: AtomicReference<InputStream?>): ByteArray? = try {
+        context.contentResolver.openAssetFileDescriptor(uri, "r", signal)?.createInputStream()?.use { input ->
+            stream.set(input)
+            // Cancelled before the stream could be closed from outside.
+            if (signal.isCanceled) null else input.source().buffer().capped(MAX_BYTES)
+        }
+    } catch (e: OperationCanceledException) {
+        null
+    } catch (e: IOException) {
+        null
+    } catch (e: SecurityException) {
+        // Another app's content link that this app was not granted.
+        null
+    } catch (e: IllegalArgumentException) {
+        null
     }
 
     private fun decode(bytes: ByteArray): Bitmap? {
