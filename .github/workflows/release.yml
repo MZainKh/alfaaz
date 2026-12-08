@@ -27,6 +27,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
       prerelease: ${{ steps.version.outputs.prerelease }}
       sha256: ${{ steps.apk.outputs.sha256 }}
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
@@ -37,17 +38,22 @@ jobs:
 
       - name: Tag matches the app version
         id: version
+        shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
           name=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
-          case "$version" in
-            "$name") prerelease=false ;;
-            "$name"-rc.[0-9]*) prerelease=true ;;
-            *) echo "::error::Tag $GITHUB_REF_NAME does not match versionName $name"; exit 1 ;;
-          esac
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          # Exactly 1.2.3 or 1.2.3-rc.N: the version also names the release file.
+          [[ $version =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-rc\.[0-9]+)?$ ]] || true
+          base="${BASH_REMATCH[1]:-}" rc="${BASH_REMATCH[2]:-}"
+          if [ -z "$base" ] || [ "$base" != "$name" ] || ! [[ $code =~ ^[0-9]+$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $name (versionCode $code)"; exit 1
+          fi
+          if [ -n "$rc" ]; then prerelease=true; else prerelease=false; fi
           {
             echo "version=$version"
             echo "name=$name"
+            echo "code=$code"
             echo "prerelease=$prerelease"
           } >> "$GITHUB_OUTPUT"
 
@@ -139,17 +145,21 @@ jobs:
         env:
           SHA256: ${{ needs.build.outputs.sha256 }}
           NAME: ${{ needs.build.outputs.name }}
+          CODE: ${{ needs.build.outputs.code }}
         run: |
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           apk=$(find "$RUNNER_TEMP/in" -type f -name app-release-unsigned.apk)
           if [ "$(grep -c . <<< "$apk")" != 1 ]; then echo "::error::Expected one unsigned APK"; exit 1; fi
           echo "$SHA256  $apk" | sha256sum --check --strict -
-          badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" dump badging "$apk")
-          head -1 <<< "$badging"
-          if ! grep -q "^package: name='io.github.mzainkh.alfaaz' .*versionName='$NAME'" <<< "$badging" \
-            || grep -q 'application-debuggable' <<< "$badging"; then
-            echo "::error::The APK is not a release build of io.github.mzainkh.alfaaz $NAME"; exit 1
+          badging=$("$tools/aapt2" dump badging "$apk")
+          package=$(head -1 <<< "$badging")
+          echo "$package"
+          expected="package: name='io.github.mzainkh.alfaaz' versionCode='$CODE' versionName='$NAME' "
+          if [ "${package:0:${#expected}}" != "$expected" ] || grep -q 'application-debuggable' <<< "$badging"; then
+            echo "::error::The APK is not a release build of io.github.mzainkh.alfaaz $NAME ($CODE)"; exit 1
           fi
-          mv "$apk" "$RUNNER_TEMP/unsigned.apk"
+          # Aligned before the key is unpacked. 16 KB pages for the native libraries, as Android 15+ devices need.
+          "$tools/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/aligned.apk"
 
       - name: Sign
         env:
@@ -164,8 +174,6 @@ jobs:
           ks="$RUNNER_TEMP/release.jks"
           # printf is a shell builtin, so the key never appears on a command line.
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ks"
-          # 16 KB pages for the native libraries, as Android 15 and newer devices need.
-          "$tools/zipalign" -f -P 16 4 "$RUNNER_TEMP/unsigned.apk" "$RUNNER_TEMP/aligned.apk"
           # minSdk 26 needs no v1 (JAR) signature; v3 allows rotating the key later.
           "$tools/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
@@ -264,6 +272,10 @@ jobs:
           EOF
           flags=()
           if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          # A draft left by an earlier failed attempt is replaced, so the job can be re-run. The tag stays.
+          if [ "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then
+            gh release delete "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --yes
+          fi
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "Alfaaz $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes "${flags[@]}"
           gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
