@@ -463,7 +463,9 @@ internal fun waveAmplitude(playing: Boolean, animationsOn: Boolean): Float = if 
 
 /**
  * A bar whose played part waves while music plays. It moves every frame while only the time labels
- * recompose, once a second. A tap anywhere along it seeks there.
+ * recompose, once a second. A tap anywhere along it seeks there. Kept left to right in every language,
+ * like the buttons below it: Material 3 keeps a media player's controls and progress left to right in
+ * right-to-left languages too.
  */
 @Composable
 fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifier: Modifier = Modifier) {
@@ -476,12 +478,11 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
     val second by remember(track) { derivedStateOf { track.positionAt(now) / 1000 } }
     val accent = MaterialTheme.colorScheme.primary
     val rail = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val duration = track.durationMs
     val seek = if (track.transport.canSeek && duration > 0) {
         Modifier.pointerInput(track) {
             detectTapGestures { tap ->
-                val fraction = (tap.x / size.width).coerceIn(0f, 1f).let { if (rtl) 1f - it else it }
+                val fraction = (tap.x / size.width).coerceIn(0f, 1f)
                 commands.seekTo((fraction * duration).toLong())
             }
         }
@@ -489,22 +490,24 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
         Modifier
     }
     val amplitude = waveAmplitude(track.isPlaying, rememberAnimationsOn())
-    Column(modifier.padding(horizontal = 24.dp)) {
-        Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).then(seek), contentAlignment = Alignment.Center) {
-            LinearWavyProgressIndicator(
-                progress = { if (duration > 0) (track.positionAt(now).toFloat() / duration).coerceIn(0f, 1f) else 0f },
-                modifier = Modifier.fillMaxWidth(),
-                color = accent,
-                trackColor = rail,
-                amplitude = { amplitude },
-            )
-        }
-        Row(Modifier.fillMaxWidth()) {
-            val elapsed = second * 1000
-            Text(formatTime(elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-            Spacer(Modifier.weight(1f))
-            if (duration > 0) {
-                Text(formatRemaining(duration - elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(modifier.padding(horizontal = 24.dp)) {
+            Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).then(seek), contentAlignment = Alignment.Center) {
+                LinearWavyProgressIndicator(
+                    progress = { if (duration > 0) (track.positionAt(now).toFloat() / duration).coerceIn(0f, 1f) else 0f },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = accent,
+                    trackColor = rail,
+                    amplitude = { amplitude },
+                )
+            }
+            Row(Modifier.fillMaxWidth()) {
+                val elapsed = second * 1000
+                Text(formatTime(elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.weight(1f))
+                if (duration > 0) {
+                    Text(formatRemaining(duration - elapsed), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
     }
