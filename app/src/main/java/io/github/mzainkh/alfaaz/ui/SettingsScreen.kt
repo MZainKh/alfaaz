@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +51,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.mzainkh.alfaaz.BuildConfig
 import io.github.mzainkh.alfaaz.R
 import io.github.mzainkh.alfaaz.Settings
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import android.provider.Settings as SystemSettings
 
 /** Checked again on every resume, because the user grants it on a system screen. */
@@ -92,7 +96,7 @@ fun PermissionCard() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit, onClearSaved: () -> Unit = {}) {
+fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit, onClearSaved: () -> Job = { CompletableDeferred(Unit) }) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -108,7 +112,7 @@ fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit, o
 }
 
 @Composable
-private fun SettingsContent(settings: Settings, hasAccess: Boolean, onClearSaved: () -> Unit, modifier: Modifier) {
+private fun SettingsContent(settings: Settings, hasAccess: Boolean, onClearSaved: () -> Job, modifier: Modifier) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         if (hasAccess) {
             Text(stringResource(R.string.access_granted), Modifier.padding(16.dp))
@@ -160,11 +164,12 @@ private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, flag: Setting
     }
 }
 
-/** Deletes the saved songs after a confirmation, then says so. */
+/** Deletes the saved songs after a confirmation, then says so once they are gone. */
 @Composable
-private fun ClearSavedRow(onClear: () -> Unit) {
+private fun ClearSavedRow(onClear: () -> Job) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var cleared by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Column(
         Modifier
             .fillMaxWidth()
@@ -185,8 +190,11 @@ private fun ClearSavedRow(onClear: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     asking = false
-                    cleared = true
-                    onClear()
+                    val clearing = onClear()
+                    scope.launch {
+                        clearing.join()
+                        cleared = true
+                    }
                 }) { Text(stringResource(R.string.action_clear)) }
             },
             dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.action_cancel)) } },

@@ -6,6 +6,8 @@ import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.lyrics.MAX_CACHED_SONGS
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -93,5 +95,31 @@ class LyricsRepositoryTest {
         assert(dao.rows.isEmpty() && dao.offsets.isEmpty())
         repository.lyrics(query)
         assertEquals(2, api.requests)
+    }
+
+    @Test
+    fun aLookupBegunBeforeAClearSavesNothing() = runTest {
+        api.delayMs = 1_000
+        val lookup = async { repository.lyrics(query) }
+        runCurrent()
+        repository.clear()
+        assert(lookup.await().lyrics is Lyrics.Synced)
+        assert(dao.rows.isEmpty())
+    }
+
+    @Test
+    fun anOffsetBegunBeforeAClearIsDropped() = runTest {
+        val stamp = repository.stamp()
+        repository.clear()
+        repository.setOffset(query.cacheKey, 400, stamp)
+        assert(dao.offsets.isEmpty())
+        repository.setOffset(query.cacheKey, 400)
+        assertEquals(400L, dao.offsets[query.cacheKey])
+    }
+
+    @Test
+    fun trimsOnlyOverTheLimit() = runTest {
+        repository.lyrics(query)
+        assertEquals(0, dao.trims)
     }
 }

@@ -19,6 +19,15 @@ class LyricsRepository(
     /** LRCLIB asks clients to send requests one at a time. */
     private val network = Mutex()
 
+    /** Orders writes against [clear], so that a write begun before a clear never brings data back. */
+    private val writes = Mutex()
+
+    @Volatile
+    private var generation = 0L
+
+    /** Taken when a write begins; the write is dropped if [clear] ran since. */
+    fun stamp(): Long = generation
+
     /** Cached lyrics when usable, without touching the network. */
     suspend fun cached(query: TrackQuery): StoredLyrics? =
         dao.find(query.cacheKey)?.takeIf { it.isUsable() }?.let { stored(it) }
@@ -28,6 +37,7 @@ class LyricsRepository(
      * already cached. Throws [IOException] when the network is needed, fails, and nothing is cached.
      */
     suspend fun lyrics(query: TrackQuery, refresh: Boolean = false): StoredLyrics {
+        val stamp = stamp()
         val cached = dao.find(query.cacheKey)
         if (cached != null && !refresh && cached.isUsable()) return stored(cached)
         val kept = cached?.takeUnless { it.isMiss() }
@@ -45,17 +55,27 @@ class LyricsRepository(
             instrumental = found?.instrumental == true,
             fetchedAt = now(),
         )
-        dao.upsert(entity)
-        dao.trim(MAX_CACHED_SONGS)
+        write(stamp) {
+            dao.upsert(entity)
+            if (dao.count() > MAX_CACHED_SONGS) dao.trim(MAX_CACHED_SONGS)
+        }
         // Read after the fetch: the offset may have been changed while the request was in flight.
         return stored(entity)
     }
 
-    suspend fun setOffset(trackKey: String, offsetMs: Long) =
+    suspend fun setOffset(trackKey: String, offsetMs: Long, stamp: Long = stamp()) = write(stamp) {
         if (offsetMs == 0L) dao.deleteOffset(trackKey) else dao.upsertOffset(OffsetEntity(trackKey, offsetMs))
+    }
 
     /** Forgets every song: cached lyrics and timing corrections. */
-    suspend fun clear() = dao.clear()
+    suspend fun clear() = writes.withLock {
+        generation++
+        dao.clear()
+    }
+
+    private suspend fun write(stamp: Long, block: suspend () -> Unit) = writes.withLock {
+        if (stamp == generation) block()
+    }
 
     private fun LyricsEntity.isMiss() = synced == null && plain == null && !instrumental
 

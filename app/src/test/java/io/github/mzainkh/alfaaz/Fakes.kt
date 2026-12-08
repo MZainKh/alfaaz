@@ -50,7 +50,12 @@ class FakeDao : LyricsDao {
         offsets.remove(trackKey)
     }
 
+    var trims = 0
+
+    override suspend fun count() = rows.size
+
     override suspend fun trim(keep: Int) {
+        trims++
         rows.values.sortedByDescending { it.fetchedAt }.drop(keep).forEach { rows.remove(it.trackKey) }
     }
 

@@ -45,6 +45,9 @@ interface LyricsDao {
     @Query("DELETE FROM offsets WHERE trackKey = :trackKey")
     suspend fun deleteOffset(trackKey: String)
 
+    @Query("SELECT COUNT(*) FROM lyrics")
+    suspend fun count(): Int
+
     /** Keeps the [keep] most recently fetched songs. */
     @Query("DELETE FROM lyrics WHERE trackKey NOT IN (SELECT trackKey FROM lyrics ORDER BY fetchedAt DESC LIMIT :keep)")
     suspend fun trim(keep: Int)

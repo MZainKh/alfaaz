@@ -77,10 +77,10 @@ class RealLyricsController(
 
     override fun resetOffset() = changeOffset { 0 }
 
-    /** Drops the songs kept in memory, after the saved ones were deleted. */
+    /** Drops the songs kept in memory, after the saved ones were deleted. The song playing shows no offset. */
     fun forget() {
         synchronized(memory) { memory.clear() }
-        edit.value = null
+        edit.value = state.value.trackKey?.let { OffsetEdit(it, 0) }
     }
 
     /**
@@ -143,6 +143,7 @@ class RealLyricsController(
         val offset = change(from).coerceIn(-MAX_OFFSET_MS, MAX_OFFSET_MS)
         edit.value = OffsetEdit(key, offset)
         synchronized(memory) { memory[key]?.let { memory[key] = it.copy(offsetMs = offset) } }
-        scope.launch { repository.setOffset(key, offset) }
+        val stamp = repository.stamp()
+        scope.launch { repository.setOffset(key, offset, stamp) }
     }
 }

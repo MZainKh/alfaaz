@@ -94,7 +94,8 @@ android {
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
-// Room writes each database version's schema here; the migration test reads them.
+// Room writes each database version's schema here, to keep a record for writing migrations. The migration
+// test relies on Room's own check of the migrated database against the current entities.
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {

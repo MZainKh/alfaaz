@@ -162,8 +162,8 @@ With **Lyrics on media card** on, Alfaaz also runs a media browser service that 
 answers only Android Auto and refuses everyone else.
 
 For each new song the app sends the title, artist, album and length to `lrclib.net`, identifying itself by
-app name and version. Lyrics for the last 1,000 songs are cached on the phone, along with any timing
-adjustments; **Settings → Clear saved lyrics** deletes both. The cache is left out of backups and phone-to-phone
+app name and version. Lyrics for the 1,000 most recently fetched songs are cached on the phone. Timing
+adjustments are kept until you clear them; **Settings → Clear saved lyrics** deletes both. The cache is left out of backups and phone-to-phone
 transfers. There are no accounts and no analytics.
 
 Album art comes from the player. When the player offers only a web link to the image, the app downloads it

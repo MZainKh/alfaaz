@@ -22,6 +22,7 @@ import io.github.mzainkh.alfaaz.state.LyricsController
 import io.github.mzainkh.alfaaz.state.RealLyricsController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -67,12 +68,10 @@ class AppGraph(context: Context) {
     val controller: LyricsController = live.lyrics
     val nowPlaying: NowPlaying = live.player
 
-    /** Deletes every saved song: cached lyrics and timing corrections. */
-    fun clearSavedLyrics() {
-        scope.launch {
-            repository.clear()
-            realLyrics.forget()
-        }
+    /** Deletes every saved song: cached lyrics and timing corrections. The job ends when they are gone. */
+    fun clearSavedLyrics(): Job = scope.launch {
+        repository.clear()
+        realLyrics.forget()
     }
 
     init {
