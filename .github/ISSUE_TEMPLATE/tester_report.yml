@@ -1,0 +1,62 @@
+name: Tester report
+description: Tell us how Alfaaz worked on your phone, with your music app, or in your car
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports that something works are as useful as bug reports. The car card has only been tried in the
+        head unit simulator with YouTube Music, so results from real cars and other music apps fill real gaps.
+        Please don't paste lyrics, keys or anything private.
+  - type: input
+    id: version
+    attributes:
+      label: Alfaaz version
+      placeholder: 0.9.0
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: Music app or apps you tried
+      placeholder: Spotify, YouTube Music, Anghami, JioSaavn...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where you tried it
+      multiple: true
+      options:
+        - Phone only
+        - Head unit simulator (DHU)
+        - Real car, wired Android Auto
+        - Real car, wireless Android Auto
+    validations:
+      required: true
+  - type: input
+    id: car
+    attributes:
+      label: Car or head unit, if you tried one
+      placeholder: 2022 Toyota Corolla, or the make of an aftermarket head unit
+  - type: dropdown
+    id: result
+    attributes:
+      label: How did it go
+      options:
+        - Everything worked
+        - Mostly worked, with small problems
+        - Didn't work
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What you saw
+      description: Did the lyrics follow the song? Did the car card appear, and did it stay after reconnecting? Screenshots help.
