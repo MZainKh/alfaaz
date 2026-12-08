@@ -38,7 +38,7 @@
     <string name="access_granted">تم منح الوصول إلى الإشعارات.</string>
 
     <string name="setting_card">الكلمات على بطاقة الوسائط</string>
-    <string name="setting_card_hint">يعرض السطر الحالي بجانب الخرائط. في السيارة، اختر ألفاظ من تطبيقات الموسيقى.</string>
+    <string name="setting_card_hint">يعرض السطر الحالي بجانب الخرائط. في السيارة، اختر تطبيق ألفاظ من تطبيقات الموسيقى.</string>
     <string name="card_warning_title">للركاب</string>
     <string name="card_warning_body">الكلمات على شاشة السيارة مخصّصة للركاب أو للسيارة المتوقفة. أثناء القيادة أبقِ عينيك على الطريق؛ تعرض البطاقة ثلاثة أسطر على الأكثر ولا تتغيّر أكثر من مرة كل ثانيتين، لكن قراءتها تأخذ من انتباهك مع ذلك.</string>
     <string name="card_warning_confirm">تفعيل</string>
@@ -57,7 +57,7 @@
     <string name="help_dhu_title">الاختبار على الكمبيوتر (Desktop Head Unit)</string>
     <string name="help_dhu_body">1. في إعدادات Android Auto، اضغط على \"Version and permission info\" عشر مرات.\n2. من القائمة ⋮، اختر \"Start head unit server\".\n3. وصّل الهاتف مع تفعيل تصحيح أخطاء USB. على أجهزة Samsung، أوقف Auto Blocker إذا منع ذلك.\n4. على الكمبيوتر، نفّذ:</string>
     <string name="help_car_title">الاستخدام في سيارة حقيقية</string>
-    <string name="help_car_body">إذا ثبّتَّ هذا الإصدار بنفسك، ففعّل \"Unknown sources\" في إعدادات المطوّرين في Android Auto. ثم فعّل \"الكلمات على بطاقة الوسائط\" هنا واختر ألفاظ من تطبيقات الموسيقى في السيارة.</string>
+    <string name="help_car_body">إذا ثبّتَّ هذا الإصدار بنفسك، ففعّل \"Unknown sources\" في إعدادات المطوّرين في Android Auto. ثم فعّل \"الكلمات على بطاقة الوسائط\" هنا واختر تطبيق ألفاظ من تطبيقات الموسيقى في السيارة.</string>
     <string name="help_safety_title">السلامة</string>
     <string name="help_safety_body">لا تقرأ الكلمات أثناء القيادة. شاشة السيارة مخصّصة للركاب أو للسيارة المتوقفة.</string>
 </resources>
