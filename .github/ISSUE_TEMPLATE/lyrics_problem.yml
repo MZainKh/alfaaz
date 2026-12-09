@@ -1,0 +1,70 @@
+name: Wrong or missing lyrics
+description: Alfaaz showed the wrong song's lyrics, none at all, or lyrics out of time
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Alfaaz gets lyrics from [LRCLIB](https://lrclib.net), so a missing song may simply not be there yet.
+        What helps most is the song exactly as your music app reports it: reports like this can become cases in
+        the lyrics matching eval. Please don't paste the lyrics themselves.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options:
+        - Lyrics of a different song
+        - No lyrics, but LRCLIB has the song
+        - No lyrics, and I couldn't find the song on LRCLIB
+        - Right song, but the timing is off
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title, exactly as the music app shows it
+      description: Copy tags such as "(Official Video)" or "- Remastered 2011" too. They matter for matching.
+      placeholder: Tum Hi Ho (From "Aashiqui 2")
+    validations:
+      required: true
+  - type: input
+    id: artist
+    attributes:
+      label: Artist, exactly as the music app shows it
+      placeholder: Arijit Singh - Topic
+    validations:
+      required: true
+  - type: input
+    id: album
+    attributes:
+      label: Album, if the app shows one
+  - type: input
+    id: length
+    attributes:
+      label: Song length
+      placeholder: "4:22"
+  - type: input
+    id: player
+    attributes:
+      label: Music app
+      placeholder: YouTube Music, Spotify, Anghami...
+    validations:
+      required: true
+  - type: input
+    id: lrclib
+    attributes:
+      label: If you found the song on LRCLIB, its title and artist there
+      description: Small differences from what the music app shows are usually why a match fails.
+  - type: input
+    id: version
+    attributes:
+      label: Alfaaz version
+      placeholder: 0.9.0
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: For timing problems, say whether the lyrics run early or late and by about how much.
