@@ -7,6 +7,9 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 private const val DURATION_TOLERANCE_SEC = 3
+
+/** Fewer consonants than this are shared by too many titles to say two are the same song. */
+private const val MIN_SKELETON = 3
 private const val DEFAULT_RETRY_AFTER_SEC = 5L
 private const val MAX_RETRY_AFTER_SEC = 60L
 private val VALID_DURATION_SEC = 1L..3600L
@@ -38,11 +41,11 @@ class LrclibClient(
     }
 
     private suspend fun search(title: String, artist: String, duration: Long?): LrclibTrack? =
-        best(body { api.search(track = title, artist = artist) }.orEmpty(), title, duration)
-            ?: best(body { api.search(q = "$artist $title") }.orEmpty(), title, duration)
+        best(body { api.search(track = title, artist = artist) }.orEmpty(), title, artist, duration)
+            ?: best(body { api.search(q = "$artist $title") }.orEmpty(), title, artist, duration)
 
     /** Same title and about the same length; synced lyrics win, then the closest duration. */
-    private fun best(results: List<LrclibTrack>, title: String, duration: Long?): LrclibTrack? {
+    private fun best(results: List<LrclibTrack>, title: String, artist: String, duration: Long?): LrclibTrack? {
         val wanted = title.lowercase()
         // A live recording may be listed without saying where it was, but another venue is another song.
         val unnamedVenue = QueryNormalizer.withoutVenue(wanted)
@@ -51,10 +54,30 @@ class LrclibClient(
         return results
             .filter {
                 val name = QueryNormalizer.title(it.trackName).lowercase()
-                name.isNotEmpty() && (name in wanted || wanted in name || name == unnamedVenue) &&
-                    distance(it) <= DURATION_TOLERANCE_SEC
+                val sameTitle = name.isNotEmpty() && (name in wanted || wanted in name || name == unnamedVenue)
+                (sameTitle || sameSongInAnotherScript(it, title, artist)) && distance(it) <= DURATION_TOLERANCE_SEC
             }
             .minWithOrNull(compareBy<LrclibTrack> { it.syncedLyrics.isNullOrBlank() }.thenBy(::distance))
+    }
+
+    /**
+     * LRCLIB may list a song under a Latin title that the player reports in Arabic script, or the other way round.
+     * The spellings can't be compared, so the consonants must match instead, and the artist too, since short
+     * consonant patterns are shared by more songs than spellings are.
+     */
+    private fun sameSongInAnotherScript(track: LrclibTrack, title: String, artist: String): Boolean {
+        val found = QueryNormalizer.title(track.trackName)
+        if (!QueryNormalizer.inOtherScripts(title, found)) return false
+        val skeleton = QueryNormalizer.skeleton(title)
+        return skeleton.length >= MIN_SKELETON && skeleton == QueryNormalizer.skeleton(found) && sameArtist(track.artistName, artist)
+    }
+
+    private fun sameArtist(found: String, wanted: String): Boolean {
+        val a = QueryNormalizer.fold(found)
+        val b = QueryNormalizer.fold(wanted)
+        if (a.isNotEmpty() && b.isNotEmpty() && (a in b || b in a)) return true
+        val skeleton = QueryNormalizer.skeleton(wanted)
+        return skeleton.length >= MIN_SKELETON && skeleton == QueryNormalizer.skeleton(found)
     }
 
     /** The response body, or null for 404. One retry after a 429 that asks for a short wait. */
