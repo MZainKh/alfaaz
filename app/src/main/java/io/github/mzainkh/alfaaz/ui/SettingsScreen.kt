@@ -2,6 +2,7 @@ package io.github.mzainkh.alfaaz.ui
 
 import android.content.Context
 import android.app.LocaleManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -29,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -71,6 +74,33 @@ fun rememberNotificationAccess(): Boolean {
 private fun Context.hasNotificationAccess() =
     packageName in NotificationManagerCompat.getEnabledListenerPackages(this)
 
+/** Opens the first of [intents] the phone has a screen for. Some builds lack one; that must not crash the app. */
+internal fun Context.openFirst(vararg intents: Intent): Boolean = intents.any {
+    try {
+        startActivity(it)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    }
+}
+
+private fun Context.appDetails() = Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())
+
+/**
+ * While shown, taps that pass under another app's window are dropped, so an overlay can't trick the user into
+ * turning on the car card or clearing saved songs. It covers the window it is called in, so each dialog calls it
+ * too. Only for Settings: on Now Playing it would also block taps under screen dimmers and chat bubbles.
+ */
+@Composable
+internal fun FilterObscuredTouches() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val before = view.filterTouchesWhenObscured
+        view.filterTouchesWhenObscured = true
+        onDispose { view.filterTouchesWhenObscured = before }
+    }
+}
+
 @Composable
 fun PermissionCard() {
     val context = LocalContext.current
@@ -78,16 +108,21 @@ fun PermissionCard() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.access_body))
-            Button(onClick = { context.startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) {
+            Button(
+                onClick = {
+                    context.openFirst(
+                        Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
+                        context.appDetails(),
+                        Intent(SystemSettings.ACTION_SETTINGS),
+                    )
+                },
+            ) {
                 Text(stringResource(R.string.access_open))
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 Text(stringResource(R.string.access_restricted), style = MaterialTheme.typography.bodySmall)
                 TextButton(
-                    onClick = {
-                        val uri = "package:${context.packageName}".toUri()
-                        context.startActivity(Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS, uri))
-                    },
+                    onClick = { context.openFirst(context.appDetails(), Intent(SystemSettings.ACTION_SETTINGS)) },
                 ) { Text(stringResource(R.string.access_app_info)) }
             }
         }
@@ -97,6 +132,7 @@ fun PermissionCard() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(settings: Settings, hasAccess: Boolean, onBack: () -> Unit, onClearSaved: () -> Job = { CompletableDeferred(Unit) }) {
+    FilterObscuredTouches()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -152,7 +188,11 @@ private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, flag: Setting
         AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(warning.title)) },
-            text = { Text(stringResource(warning.body)) },
+            text = {
+                // The dialog is its own window, so it needs its own filter.
+                FilterObscuredTouches()
+                Text(stringResource(warning.body))
+            },
             confirmButton = {
                 TextButton(onClick = {
                     asking = false
@@ -186,7 +226,10 @@ private fun ClearSavedRow(onClear: () -> Job) {
         AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.setting_clear)) },
-            text = { Text(stringResource(R.string.setting_clear_hint)) },
+            text = {
+                FilterObscuredTouches()
+                Text(stringResource(R.string.setting_clear_hint))
+            },
             confirmButton = {
                 TextButton(onClick = {
                     asking = false
@@ -218,7 +261,7 @@ private fun LanguageRow() {
             .fillMaxWidth()
             .clickable {
                 val uri = "package:${context.packageName}".toUri()
-                context.startActivity(Intent(SystemSettings.ACTION_APP_LOCALE_SETTINGS, uri))
+                context.openFirst(Intent(SystemSettings.ACTION_APP_LOCALE_SETTINGS, uri), context.appDetails())
             }
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
