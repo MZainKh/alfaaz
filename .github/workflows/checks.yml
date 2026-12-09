@@ -35,7 +35,6 @@ jobs:
         with:
           path: |
             ~/.gradle/caches
-            ~/.gradle/wrapper
             ~/.m2/repository
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
           restore-keys: |
@@ -46,10 +45,10 @@ jobs:
         with:
           cache-disabled: true
 
-      # One Gradle run configures once and runs the tests, lint and both builds side by side.
-      # --continue still reports every failure, not just the first.
+      # One Gradle run configures once and runs the tests, lint and both builds side by side, and checks that no
+      # build tool resolves a library below its security floor. --continue still reports every failure.
       - name: Tests, evals, lint, debug and release (R8) builds
-        run: ./gradlew --continue testDebugUnitTest --rerun lintDebug assembleDebug assembleRelease
+        run: ./gradlew --continue verifyDependencyFloors testDebugUnitTest --rerun lintDebug assembleDebug assembleRelease
 
       - name: Eval summary
         if: ${{ !cancelled() }}
@@ -77,6 +76,5 @@ jobs:
         with:
           path: |
             ~/.gradle/caches
-            ~/.gradle/wrapper
             ~/.m2/repository
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}

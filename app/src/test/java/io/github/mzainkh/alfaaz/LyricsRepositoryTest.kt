@@ -4,7 +4,10 @@ import io.github.mzainkh.alfaaz.lyrics.LrclibClient
 import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
+import io.github.mzainkh.alfaaz.lyrics.MAX_CACHED_SONGS
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -13,7 +16,8 @@ import java.io.IOException
 class LyricsRepositoryTest {
     private val api = FakeApi()
     private var time = 0L
-    private val repository = LyricsRepository(LrclibClient(api), FakeDao()) { time }
+    private val dao = FakeDao()
+    private val repository = LyricsRepository(LrclibClient(api), dao) { time }
     private val query = TrackQuery("Song", "Someone", null, 200)
 
     @Test
@@ -59,5 +63,63 @@ class LyricsRepositoryTest {
     fun reportsFailureWhenNothingIsCached() = runTest {
         api.offline = true
         repository.lyrics(query)
+    }
+
+    @Test
+    fun offsetOutlivesTheCachedLyrics() = runTest {
+        repository.lyrics(query)
+        repository.setOffset(query.cacheKey, -300)
+        repeat(MAX_CACHED_SONGS) {
+            time++
+            repository.lyrics(TrackQuery("Other $it", "Someone", null, 200))
+        }
+        assertEquals(MAX_CACHED_SONGS, dao.rows.size)
+        assert(query.cacheKey !in dao.rows)
+        assertEquals(-300, repository.lyrics(query).offsetMs)
+    }
+
+    @Test
+    fun resettingTheOffsetForgetsIt() = runTest {
+        repository.lyrics(query)
+        repository.setOffset(query.cacheKey, 400)
+        repository.setOffset(query.cacheKey, 0)
+        assert(dao.offsets.isEmpty())
+        assertEquals(0, repository.lyrics(query).offsetMs)
+    }
+
+    @Test
+    fun clearForgetsLyricsAndOffsets() = runTest {
+        repository.lyrics(query)
+        repository.setOffset(query.cacheKey, 400)
+        repository.clear()
+        assert(dao.rows.isEmpty() && dao.offsets.isEmpty())
+        repository.lyrics(query)
+        assertEquals(2, api.requests)
+    }
+
+    @Test
+    fun aLookupBegunBeforeAClearSavesNothing() = runTest {
+        api.delayMs = 1_000
+        val lookup = async { repository.lyrics(query) }
+        runCurrent()
+        repository.clear()
+        assert(lookup.await().lyrics is Lyrics.Synced)
+        assert(dao.rows.isEmpty())
+    }
+
+    @Test
+    fun anOffsetBegunBeforeAClearIsDropped() = runTest {
+        val stamp = repository.stamp()
+        repository.clear()
+        repository.setOffset(query.cacheKey, 400, stamp)
+        assert(dao.offsets.isEmpty())
+        repository.setOffset(query.cacheKey, 400)
+        assertEquals(400L, dao.offsets[query.cacheKey])
+    }
+
+    @Test
+    fun trimsOnlyOverTheLimit() = runTest {
+        repository.lyrics(query)
+        assertEquals(0, dao.trims)
     }
 }

@@ -6,10 +6,10 @@
 <resources>
     <string name="card_item">الكلمات</string>
 
-    <string name="status_nothing_playing">لا يتم تشغيل أي شيء</string>
+    <string name="status_nothing_playing">لا شيء قيد التشغيل</string>
     <string name="status_loading">جارٍ تحميل الكلمات…</string>
     <string name="status_failed">تعذّر الاتصال بـ LRCLIB</string>
-    <string name="status_not_found">لم يتم العثور على كلمات</string>
+    <string name="status_not_found">لم يُعثر على كلمات</string>
     <string name="status_instrumental">موسيقى بلا كلمات</string>
     <string name="status_unsynced">كلمات غير متزامنة، راجع الهاتف</string>
     <string name="status_synced">كلمات متزامنة</string>
@@ -31,20 +31,24 @@
     <string name="separator">" · "</string>
 
     <string name="access_title">يلزم الوصول إلى الإشعارات</string>
-    <string name="access_body">لا يُطلع Android أي تطبيق على ما تشغّله التطبيقات الأخرى إلا إذا كان لديه إذن الوصول إلى الإشعارات. لا يقرأ ألفاظ إشعاراتك أبدًا.</string>
+    <string name="access_body">لا يُطلع Android أي تطبيق على ما تشغّله التطبيقات الأخرى إلا إذا كان لديه إذن الوصول إلى الإشعارات. لا يقرأ تطبيق ألفاظ إشعاراتك أبدًا.</string>
     <string name="access_open">فتح الإعدادات</string>
     <string name="access_restricted">هل الخيار محظور أو باهت؟ افتح معلومات التطبيق، واضغط على ⋮، واختر \"Allow restricted settings\"، ثم حاول مرة أخرى.</string>
     <string name="access_app_info">فتح معلومات التطبيق</string>
     <string name="access_granted">تم منح الوصول إلى الإشعارات.</string>
 
     <string name="setting_card">الكلمات على بطاقة الوسائط</string>
-    <string name="setting_card_hint">يعرض السطر الحالي بجانب الخرائط. في السيارة، اختر ألفاظ من تطبيقات الموسيقى.</string>
+    <string name="setting_card_hint">يعرض السطر الحالي بجانب الخرائط. في السيارة، اختر تطبيق ألفاظ من تطبيقات الموسيقى.</string>
     <string name="card_warning_title">للركاب</string>
     <string name="card_warning_body">الكلمات على شاشة السيارة مخصّصة للركاب أو للسيارة المتوقفة. أثناء القيادة أبقِ عينيك على الطريق؛ تعرض البطاقة ثلاثة أسطر على الأكثر ولا تتغيّر أكثر من مرة كل ثانيتين، لكن قراءتها تأخذ من انتباهك مع ذلك.</string>
     <string name="card_warning_confirm">تفعيل</string>
     <string name="action_cancel">إلغاء</string>
     <string name="setting_nastaliq">خط النستعليق للأغاني الأردية</string>
     <string name="setting_nastaliq_hint">يعرض الأغاني الأردية بخط النستعليق، وهو أسلوب الخط الأردي الانسيابي. تبقى الأغاني العربية والفارسية بالخط المعتاد.</string>
+    <string name="setting_clear">مسح الكلمات المحفوظة</string>
+    <string name="setting_clear_hint">يحذف الكلمات المحفوظة على هذا الهاتف وتعديلات التوقيت لكل الأغاني. تُحمَّل الأغاني من LRCLIB مجددًا عند تشغيلها.</string>
+    <string name="setting_clear_done">تم مسح الكلمات المحفوظة.</string>
+    <string name="action_clear">مسح</string>
     <string name="setting_language">اللغة</string>
     <string name="language_system">لغة النظام</string>
     <string name="setting_demo">الوضع التجريبي</string>
@@ -53,7 +57,7 @@
     <string name="help_dhu_title">الاختبار على الكمبيوتر (Desktop Head Unit)</string>
     <string name="help_dhu_body">1. في إعدادات Android Auto، اضغط على \"Version and permission info\" عشر مرات.\n2. من القائمة ⋮، اختر \"Start head unit server\".\n3. وصّل الهاتف مع تفعيل تصحيح أخطاء USB. على أجهزة Samsung، أوقف Auto Blocker إذا منع ذلك.\n4. على الكمبيوتر، نفّذ:</string>
     <string name="help_car_title">الاستخدام في سيارة حقيقية</string>
-    <string name="help_car_body">إذا ثبّتَّ هذا الإصدار بنفسك، ففعّل \"Unknown sources\" في إعدادات المطوّرين في Android Auto. ثم فعّل \"الكلمات على بطاقة الوسائط\" هنا واختر ألفاظ من تطبيقات الموسيقى في السيارة.</string>
+    <string name="help_car_body">إذا ثبّتَّ هذا الإصدار بنفسك، ففعّل \"Unknown sources\" في إعدادات المطوّرين في Android Auto. ثم فعّل \"الكلمات على بطاقة الوسائط\" هنا واختر تطبيق ألفاظ من تطبيقات الموسيقى في السيارة.</string>
     <string name="help_safety_title">السلامة</string>
     <string name="help_safety_body">لا تقرأ الكلمات أثناء القيادة. شاشة السيارة مخصّصة للركاب أو للسيارة المتوقفة.</string>
 </resources>

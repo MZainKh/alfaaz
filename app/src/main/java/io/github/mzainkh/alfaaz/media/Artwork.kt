@@ -6,22 +6,35 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.net.Uri
+import android.os.CancellationSignal
+import android.os.OperationCanceledException
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.palette.graphics.Palette
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okio.BufferedSource
 import okio.buffer
 import okio.source
 import java.io.IOException
+import java.io.InputStream
+import java.util.concurrent.atomic.AtomicReference
 
 private const val PHONE_PX = 512
 private const val BACKDROP_PX = 32
 private const val BLUR_RADIUS = 2
 private const val MAX_BYTES = 8L * 1024 * 1024
+private const val CONTENT_TIMEOUT_MS = 10_000L
+
+/** Pictures with more pixels than this are not decoded. */
+private const val MAX_SOURCE_PIXELS = 100_000_000L
+private const val MAX_DECODED_PIXELS = 4_000_000L
 
 /**
  * One track's album art, prepared once. Compared by identity, so screens that see the same object
@@ -38,11 +51,17 @@ class Artwork(
 )
 
 /** Turns the player's art into an [Artwork]. Runs off the main thread. */
-class ArtworkProcessor(private val context: Context, private val http: OkHttpClient) {
+class ArtworkProcessor(
+    private val context: Context,
+    http: OkHttpClient,
+    private val artHttp: OkHttpClient = artworkClient(http),
+) {
+    private val access = ArtAccess(context)
+
     suspend fun process(request: ArtRequest<ArtSource<Bitmap>>): Artwork? = withContext(Dispatchers.Default) {
         val source = when (val from = request.source) {
             is ArtSource.Image -> from.image.software()
-            is ArtSource.Link -> withContext(Dispatchers.IO) { download(from.uri) }?.let(::decode)
+            is ArtSource.Link -> download(request.player, from.uri)?.let(::decode)
         } ?: return@withContext null
         val image = scaled(source, PHONE_PX, Bitmap.Config.ARGB_8888).apply { prepareToDraw() }
         Artwork(
@@ -53,14 +72,56 @@ class ArtworkProcessor(private val context: Context, private val http: OkHttpCli
         )
     }
 
-    private fun download(uri: String): ByteArray? = try {
-        if (uri.startsWith("https:", ignoreCase = true)) {
-            http.newCall(Request.Builder().url(uri).build()).execute().use { response ->
-                response.body?.takeIf { response.isSuccessful }?.source()?.capped()
-            }
-        } else {
-            context.contentResolver.openInputStream(uri.toUri())?.use { it.source().buffer().capped() }
+    private suspend fun download(player: String, link: String): ByteArray? {
+        val uri = try {
+            link.toUri()
+        } catch (e: RuntimeException) {
+            return null
         }
+        return when (uri.scheme?.lowercase()) {
+            "https" -> {
+                if (!access.mayDownload(player)) return null
+                val call = try {
+                    artHttp.newCall(Request.Builder().url(link).build())
+                } catch (e: IllegalArgumentException) {
+                    return null
+                }
+                call.readCapped(MAX_BYTES)
+            }
+            else -> open(player, uri)
+        }
+    }
+
+    /**
+     * A player's own provider may never answer, so the read is given [CONTENT_TIMEOUT_MS]. On timeout or
+     * cancellation the open is cancelled and the stream closed, which frees the blocked thread.
+     */
+    private suspend fun open(player: String, uri: Uri): ByteArray? {
+        if (!access.mayOpen(player, uri)) return null
+        val signal = CancellationSignal()
+        val stream = AtomicReference<InputStream?>()
+        return withTimeoutOrNull(CONTENT_TIMEOUT_MS) {
+            coroutineScope {
+                val read = async(Dispatchers.IO) { read(uri, signal, stream) }
+                try {
+                    read.await()
+                } catch (e: CancellationException) {
+                    signal.cancel()
+                    runCatching { stream.get()?.close() }
+                    throw e
+                }
+            }
+        }
+    }
+
+    private fun read(uri: Uri, signal: CancellationSignal, stream: AtomicReference<InputStream?>): ByteArray? = try {
+        context.contentResolver.openAssetFileDescriptor(uri, "r", signal)?.createInputStream()?.use { input ->
+            stream.set(input)
+            // Cancelled before the stream could be closed from outside.
+            if (signal.isCanceled) null else input.source().buffer().capped(MAX_BYTES)
+        }
+    } catch (e: OperationCanceledException) {
+        null
     } catch (e: IOException) {
         null
     } catch (e: SecurityException) {
@@ -70,14 +131,17 @@ class ArtworkProcessor(private val context: Context, private val http: OkHttpCli
         null
     }
 
-    private fun BufferedSource.capped(): ByteArray? = if (request(MAX_BYTES + 1)) null else readByteArray()
-
     private fun decode(bytes: ByteArray): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, PHONE_PX) }
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        val sample = decodeSampleSize(bounds.outWidth, bounds.outHeight, PHONE_PX, MAX_SOURCE_PIXELS, MAX_DECODED_PIXELS)
+            ?: return null
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        return try {
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        } catch (e: OutOfMemoryError) {
+            null
+        }
     }
 
     /** Hardware bitmaps cannot be drawn into a software canvas or read by Palette. */

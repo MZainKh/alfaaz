@@ -11,3 +11,10 @@ keystore.properties
 .idea/
 *.iml
 .DS_Store
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+google-services.json
+app/src/main/assets/adi-registration.properties

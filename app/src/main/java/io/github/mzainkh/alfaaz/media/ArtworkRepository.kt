@@ -12,8 +12,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 
-/** Art to prepare for [trackKey]. Requests with the same [identity] show the same image. */
-class ArtRequest<S>(val trackKey: String, val identity: String, val source: S)
+/**
+ * Art to prepare for [trackKey]. Requests with the same [identity] show the same image. [player] is
+ * the app that supplied it; links are opened only if that app could open them itself.
+ */
+class ArtRequest<S>(val trackKey: String, val identity: String, val source: S, val player: String = "")
 
 /**
  * Prepares each new image once. While a new one is prepared the previous result stays, so readers

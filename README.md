@@ -17,8 +17,8 @@ Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules fo
 
 1. **Download the APK.** On the phone, open the
    [latest release](https://github.com/MZainKh/alfaaz/releases/latest), scroll to **Assets** and tap
-   `alfaaz-<version>.apk`. Not *Source code*, and not the `.sha256` file. If the browser warns that this type of file
-   can be harmful, choose **Download anyway**: every APK gets that warning.
+   `alfaaz-<version>.apk` (not *Source code* or the `.sha256` file). If the browser warns that this type of
+   file can be harmful, choose **Download anyway**: every APK gets that warning.
 2. **Open the file.** Tap the finished download in the notification, or find it in the *Files* or *Downloads* app.
 3. **Allow your browser to install apps, once.** If Android says your phone isn't allowed to install unknown
    apps from this source, tap **Settings**, turn on **Allow from this source**, press back and tap **Install**.
@@ -88,7 +88,7 @@ installs normally. Registration covers releases already published, so nothing ne
 - Fetches synced lyrics, falls back to plain lyrics, and caches both. "Not found" is retried after a day.
 - Shows the album art, artist and album the player reports, and controls the player: previous, play or
   pause, next.
-- Phone: large lyrics over the blurred album art, in the manner of a music player.
+- Phone: large lyrics over the blurred album art, as in a music player's lyrics view.
   - The screen takes its colours from the album art. While music plays, the blurred art drifts slowly
     (a minute per cycle); it stands still when paused, in the background, or with "Remove animations" on.
   - Material 3 Expressive controls: the play button turns from round to square while playing, the
@@ -117,10 +117,11 @@ installs normally. Registration covers releases already published, so nothing ne
 
 ## Lyrics in the car
 
-1. On the phone, open Alfaaz's **Settings** and turn on **Lyrics on media card** (off by default). A
+1. Install a release as in [Install](#install), including **Unknown sources** in Android Auto (step 7).
+2. On the phone, open Alfaaz's **Settings** and turn on **Lyrics on media card** (off by default). A
    reminder that the car screen is for passengers appears each time you turn it on.
-2. Start a song in Spotify or YouTube Music.
-3. On the car screen, pick **Alfaaz** from the music apps.
+3. Start a song in Spotify or YouTube Music.
+4. On the car screen, pick **Alfaaz** from the music apps.
 
 Alfaaz publishes its own media session that mirrors the player. It plays no sound, takes no audio focus and
 passes play, pause, skip and seek on to the real player. To switch between the card beside the map and the
@@ -129,8 +130,10 @@ full view, use Android Auto's own buttons. With the setting off, Alfaaz is not l
 Android Auto decides where the card's texts go, so Alfaaz draws the lyrics onto the album art, with a soft
 dark fade behind them. Without synced lyrics the art stays clean and the card's text says why.
 
-If the card shows the player instead of Alfaaz, reconnect the car and open Alfaaz before starting any music.
-This kept Alfaaz's card each time in the simulator; it did not help once the player had resumed by itself.
+Android Auto sometimes shows the player's own card instead of Alfaaz's, especially after reconnecting. It
+happened with YouTube Music, and picking Alfaaz again did not bring its card back. What worked each time in
+the simulator was to reconnect the car and open Alfaaz before starting any music. That did not help once the
+player had resumed by itself.
 
 ## Safety limits in the car
 
@@ -162,7 +165,9 @@ With **Lyrics on media card** on, Alfaaz also runs a media browser service that 
 answers only Android Auto and refuses everyone else.
 
 For each new song the app sends the title, artist, album and length to `lrclib.net`, identifying itself by
-app name and version. Lyrics are cached on the phone. There are no accounts and no analytics.
+app name and version. Lyrics for the 1,000 most recently fetched songs are cached on the phone. Timing
+adjustments are kept until you clear them; **Settings → Clear saved lyrics** deletes both. The cache is left out of backups and phone-to-phone
+transfers. There are no accounts and no analytics.
 
 Album art comes from the player. When the player offers only a web link to the image, the app downloads it
 from that link, which is the player's own image server. The app also asks Android to see which installed
@@ -211,6 +216,10 @@ shrunk (R8) release build. Changes reach `main` only through a pull request that
   The first run downloads Android runtime files of several hundred megabytes.
 - **Live report.** Once a week GitHub asks the real LRCLIB for the same songs and reports the hit rate. It
   never blocks a change.
+
+Two security scans also run on every pull request and on `main`: CodeQL looks for security problems in the
+code, and zizmor audits the GitHub workflows. OpenSSF Scorecard rates the repository's security practices
+each week and after every change to `main`. None of them blocks a merge; only `checks` does.
 
 The tests run on JDK 17. To refresh the saved replies:
 
@@ -272,11 +281,6 @@ Debug builds have a *Demo mode* switch under **Settings** (the gear icon): a pre
 songs and album art whose buttons work, no real player needed. `adb logcat -s Alfaaz` shows when Android Auto
 connects to the card.
 
-## Use in a real car
-
-Install a release as in [Install](#install), including **Unknown sources**. This has not been tried in a real
-car yet.
-
 ## Sign a release build yourself
 
 Published releases are signed by the [release workflow](.github/workflows/release.yml). To sign a build with
@@ -307,8 +311,8 @@ A build signed with another key can't update the published app; uninstall that f
 
 ## Limitations
 
-- Android Auto may keep showing the real player's card instead of Alfaaz's, especially after reconnecting.
-  This happened with YouTube Music, and picking Alfaaz again did not bring its card back.
+- Android Auto may show the real player's card instead of Alfaaz's; see [Lyrics in the car](#lyrics-in-the-car)
+  for what helped.
 - The card has been tried in the head unit simulator with YouTube Music. It has not been tried with Spotify
   or in a real car.
 - Android Auto offers apps no lyrics slot beside the map. Using the media card this way is not documented by
@@ -321,12 +325,18 @@ A build signed with another key can't update the published app; uninstall that f
 - Album art is whatever the player provides; Spotify's is sometimes low resolution.
 - The card goes against Google's car quality guidelines (see [Safety limits in the car](#safety-limits-in-the-car)),
   and it is not a real music player. Expect a public car release to be rejected.
-- Ads and podcast episodes are skipped.
+- Spotify ads and podcast episodes are skipped. Other players' ads may not be: a YouTube ad was seen
+  keeping the video's title, so lyrics ran during it.
+- The YouTube app without Premium stops playing when another app comes to the front, so opening Alfaaz
+  stops the song. On a Galaxy A07 it kept playing with Alfaaz in split screen or a pop-up window.
 - Lyrics are community-contributed and may be missing or mistimed.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change. To report a song with missing or wrong
+lyrics, or to tell us how Alfaaz worked on your phone or in a car, pick a form under
+[New issue](https://github.com/MZainKh/alfaaz/issues/new/choose). Plans for the next releases are in the
+[roadmap](https://github.com/MZainKh/alfaaz/discussions/42).
 
 ## License
 

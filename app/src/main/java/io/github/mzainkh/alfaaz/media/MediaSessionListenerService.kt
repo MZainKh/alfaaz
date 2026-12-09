@@ -136,16 +136,17 @@ class MediaSessionListenerService : NotificationListenerService() {
         selected = choice?.controller?.sessionToken
         controls = choice?.controller?.transportControls
         val track = choice?.trackState()
-        NowPlayingRepository.publish(track, track?.let { choice.metadata?.artRequest(it.query.cacheKey) })
+        NowPlayingRepository.publish(track, track?.let { choice.metadata?.artRequest(it.query.cacheKey, choice.controller.packageName) })
     }
 
-    private fun MediaMetadata.artRequest(trackKey: String): ArtRequest<ArtSource<Bitmap>>? {
+    private fun MediaMetadata.artRequest(trackKey: String, player: String): ArtRequest<ArtSource<Bitmap>>? {
         val source = chooseArt(image = ::getBitmap, text = ::getString) ?: return null
         val identity = when (source) {
             is ArtSource.Image -> source.image.fingerprint()
-            is ArtSource.Link -> source.uri
+            // What a link may reach depends on who sent it.
+            is ArtSource.Link -> "$player|${source.uri}"
         }
-        return ArtRequest(trackKey, "$trackKey|$identity", source)
+        return ArtRequest(trackKey, "$trackKey|$identity", source, player)
     }
 
     /**
