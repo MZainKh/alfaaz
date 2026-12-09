@@ -5,6 +5,7 @@ import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.lyrics.MAX_CACHED_SONGS
+import io.github.mzainkh.alfaaz.lyrics.MAX_SAVED_OFFSETS
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
@@ -115,6 +116,31 @@ class LyricsRepositoryTest {
         assert(dao.offsets.isEmpty())
         repository.setOffset(query.cacheKey, 400)
         assertEquals(400L, dao.offsets[query.cacheKey])
+    }
+
+    @Test
+    fun keepsOnlyTheMostRecentlyChangedOffsets() = runTest {
+        repeat(MAX_SAVED_OFFSETS + 1) {
+            time++
+            repository.setOffset("song $it", 100)
+        }
+        assertEquals(MAX_SAVED_OFFSETS, dao.offsets.size)
+        assert("song 0" !in dao.offsets)
+        assertEquals(100L, dao.offsets["song $MAX_SAVED_OFFSETS"])
+    }
+
+    @Test
+    fun changingAnOffsetAgainKeepsIt() = runTest {
+        repeat(MAX_SAVED_OFFSETS) {
+            time++
+            repository.setOffset("song $it", 100)
+        }
+        time++
+        repository.setOffset("song 0", 200)
+        time++
+        repository.setOffset("one more", 100)
+        assertEquals(200L, dao.offsets["song 0"])
+        assert("song 1" !in dao.offsets)
     }
 
     @Test
