@@ -323,7 +323,10 @@ A build signed with another key can't update the published app; uninstall that f
 - Album art is whatever the player provides; Spotify's is sometimes low resolution.
 - The card goes against Google's car quality guidelines (see [Safety limits in the car](#safety-limits-in-the-car)),
   and it is not a real music player. Expect a public car release to be rejected.
-- Ads and podcast episodes are skipped.
+- Spotify ads and podcast episodes are skipped. Other players' ads may not be: a YouTube ad was seen
+  keeping the video's title, so lyrics ran during it.
+- The YouTube app without Premium stops playing when another app comes to the front, so opening Alfaaz
+  stops the song. On a Galaxy A07 it kept playing with Alfaaz in split screen or a pop-up window.
 - Lyrics are community-contributed and may be missing or mistimed.
 
 ## Contributing
