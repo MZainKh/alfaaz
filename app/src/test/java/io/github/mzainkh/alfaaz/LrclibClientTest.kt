@@ -4,12 +4,14 @@ import io.github.mzainkh.alfaaz.lyrics.LrclibClient
 import io.github.mzainkh.alfaaz.lyrics.QueryNormalizer
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
 import io.github.mzainkh.alfaaz.lyrics.lrclibApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.IOException
 
@@ -119,6 +121,25 @@ class LrclibClientTest {
         reply(track())
         assertEquals("Song", client.find(query)?.trackName)
         assertEquals(listOf(2_200L), pauses)
+    }
+
+    @Test
+    fun treatsARedirectAsAFailureInsteadOfFollowingIt() = runTest {
+        val elsewhere = MockWebServer()
+        try {
+            elsewhere.enqueue(MockResponse().setBody(track()))
+            elsewhere.enqueue(MockResponse().setBody(track()))
+            // A plain http:// target too: following it would send the query in the clear.
+            val target = elsewhere.url("/api/get").newBuilder().scheme("http").build()
+            listOf(301, 302).forEach { code ->
+                server.enqueue(MockResponse().setResponseCode(code).addHeader("Location", target))
+                assertThrows(IOException::class.java) { runBlocking { client.find(query) } }
+            }
+            assertEquals(2, server.requestCount)
+            assertEquals(0, elsewhere.requestCount)
+        } finally {
+            elsewhere.shutdown()
+        }
     }
 
     @Test(expected = IOException::class)
