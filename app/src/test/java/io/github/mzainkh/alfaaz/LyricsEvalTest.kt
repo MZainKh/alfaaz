@@ -110,7 +110,8 @@ class LyricsEvalTest {
     private fun judge(case: EvalCase, track: LrclibTrack?): Outcome = when {
         track == null -> Outcome.NONE
         case.expectTitle == null -> Outcome.WRONG
-        !sameTitle(track.trackName, case.expectTitle) || !sameArtist(track.artistName, case.expectArtist.orEmpty()) -> Outcome.WRONG
+        (case.alsoTitles + case.expectTitle).none { sameTitle(track.trackName, it) } ||
+            !sameArtist(track.artistName, case.expectArtist.orEmpty()) -> Outcome.WRONG
         !track.syncedLyrics.isNullOrBlank() -> Outcome.SYNCED
         !track.plainLyrics.isNullOrBlank() -> Outcome.PLAIN
         track.instrumental -> Outcome.INSTRUMENTAL
