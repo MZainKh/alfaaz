@@ -37,6 +37,17 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
+# Lowest safe versions of libraries the build tools bring in (Dependabot alerts 1-8). The root build raises any
+# older request to these; none of them ship in the APK.
+floor-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version = "1.85" }
+floor-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version = "1.85" }
+floor-bcutil = { module = "org.bouncycastle:bcutil-jdk18on", version = "1.85" }
+floor-guava = { module = "com.google.guava:guava", version = "33.7.2-jre" }
+floor-jose4j = { module = "org.bitbucket.b_c:jose4j", version = "0.9.6" }
+floor-jdom2 = { module = "org.jdom:jdom2", version = "2.0.6.1" }
+floor-commons-lang3 = { module = "org.apache.commons:commons-lang3", version = "3.18.0" }
+floor-httpclient = { module = "org.apache.httpcomponents:httpclient", version = "4.5.14" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
