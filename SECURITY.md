@@ -11,9 +11,9 @@ repository's [Security tab](https://github.com/MZainKh/alfaaz/security/advisorie
 privately. If the button isn't there, open an issue that says only that you have a security report, with no
 details, and the maintainer will arrange a private way to receive it.
 
-You can expect a first answer within a week. Alfaaz has no server and no accounts; the areas that matter
-most are the notification-listener and media browser services, and the release signing and build
-workflow.
+You can expect a first answer within a week. Alfaaz has no server and no accounts. Reports are most useful
+about the notification listener and media browser services, the LRCLIB client and album-art downloads (both
+handle data Alfaaz doesn't control), and the release signing and build workflows.
 
 ## Checking a download
 
