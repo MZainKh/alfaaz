@@ -9,7 +9,7 @@ report security problems as [SECURITY.md](SECURITY.md) describes, not in a publi
 - **Collaborators** have write access: push your branches to this repository directly, no fork needed.
 - **Everyone else:** fork the repository and open a pull request from your fork.
 - `main` is protected. Nobody pushes to it directly; every change goes through a pull request that passes
-  `checks` and is approved by the maintainer.
+  `checks` and is approved by a reviewer (see [How a change gets in](#how-a-change-gets-in)).
 
 ## Your first contribution
 
@@ -23,7 +23,7 @@ report security problems as [SECURITY.md](SECURITY.md) describes, not in a publi
    hundred megabytes.
 3. **Find something to do.** Issues labelled
    [good first issue](https://github.com/MZainKh/alfaaz/labels/good%20first%20issue) or
-   [help wanted](https://github.com/MZainKh/alfaaz/labels/help%20wanted) are the place to start. For anything
+   [help wanted](https://github.com/MZainKh/alfaaz/labels/help%20wanted) are good places to start. For anything
    larger, open an issue first so we can agree on the approach before you spend time on it.
 4. **Keep your fork current** before you branch: `git fetch upstream && git switch -c fix/my-change upstream/main`.
 5. **Open the pull request** from your fork's branch into `MZainKh/alfaaz` `main`. GitHub holds the
@@ -43,12 +43,13 @@ report security problems as [SECURITY.md](SECURITY.md) describes, not in a publi
    ```
 5. **Open a pull request** into `main`. Link the issue (`Closes #12`), say what changed and how you
    tested it, and add screenshots for anything visible.
-6. **The `checks` run must pass.** It runs the unit tests, lint, and the debug and release builds.
-7. **The maintainer reviews and merges.** A pull request needs the maintainer's approval before it can
-   merge, and pushing new commits after an approval asks for a fresh one.
+6. **The `checks` run must pass.** It runs the unit tests, lint, and the debug and release builds. CodeQL and
+   the workflow audit run too and report what they find, but only `checks` blocks a merge.
+7. **A reviewer approves, then the maintainer merges.** The approval must come from someone with write access
+   other than the author. New commits pushed after an approval need a fresh one. If `main` has moved on since
+   you branched, update your branch (GitHub's **Update branch** button, or a rebase) before it can merge.
 
-Versions (`versionCode`, `versionName`) and release tags are set by the maintainer when merging, so leave
-them unchanged in your pull request.
+Leave `versionCode`, `versionName` and release tags as they are: the maintainer sets them for each release.
 
 ## Releases (maintainer)
 
@@ -59,11 +60,11 @@ them unchanged in your pull request.
    ```
    Only repository admins can push tags. A `v1.2.3-rc.1` tag makes a pre-release instead.
 3. Approve the waiting **release** deployment in the Actions tab. The [release workflow](.github/workflows/release.yml)
-   builds the unsigned APK and runs the tests without any secrets. Only then does a separate job in the
-   `release` environment sign it with `apksigner`, with no Gradle or project code running beside the key. It
-   checks the certificate against the `RELEASE_CERT_SHA256` variable, then the build is attested and the
-   release published with the APK and its SHA-256. Releases are immutable once published: a mistake needs a
-   new version.
+   first builds the unsigned APK and runs the tests, with no secrets available. A separate job in the
+   `release` environment then signs it with `apksigner`, with no Gradle or project code running beside the
+   key, and checks the certificate against the `RELEASE_CERT_SHA256` variable. GitHub attests the build and
+   publishes the release with the APK and its SHA-256. Published releases can't be changed, so a mistake needs
+   a new version.
 
 ## Setting up
 
