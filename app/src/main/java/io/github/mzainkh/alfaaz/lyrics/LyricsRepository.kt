@@ -48,8 +48,18 @@ class LyricsRepository(
         }
         if (found == null && kept != null) return stored(kept)
 
+        return store(query.cacheKey, found, stamp)
+    }
+
+    /** Free-text search, for the user to pick from. Throws [IOException] when LRCLIB can't be asked. */
+    suspend fun search(text: String): List<LrclibTrack> = network.withLock { client.search(text) }
+
+    /** Keeps [track], picked by the user, as the lyrics of [trackKey], until a refresh finds others. */
+    suspend fun save(trackKey: String, track: LrclibTrack, stamp: Long = stamp()): StoredLyrics = store(trackKey, track, stamp)
+
+    private suspend fun store(trackKey: String, found: LrclibTrack?, stamp: Long): StoredLyrics {
         val entity = LyricsEntity(
-            trackKey = query.cacheKey,
+            trackKey = trackKey,
             synced = found?.syncedLyrics,
             plain = found?.plainLyrics,
             instrumental = found?.instrumental == true,

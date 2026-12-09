@@ -57,4 +57,9 @@
     <string name="help_car_body">اگر یہ بلڈ آپ نے خود انسٹال کی ہے تو اینڈرائیڈ آٹو کی ڈیولپر ترتیبات میں \"Unknown sources\" آن کریں۔ پھر یہاں \"میڈیا کارڈ پر بول\" آن کریں اور گاڑی کی موسیقی کی ایپس میں سے الفاظ چنیں۔</string>
     <string name="help_safety_title">حفاظت</string>
     <string name="help_safety_body">گاڑی چلاتے ہوئے بول نہ پڑھیں۔ گاڑی کی اسکرین مسافروں یا کھڑی گاڑی کے لیے ہے۔</string>
+    <string name="action_retry">دوبارہ کوشش کریں</string>
+    <string name="action_search_lyrics">بول تلاش کریں</string>
+    <string name="action_search">تلاش کریں</string>
+    <string name="search_hint">گانا اور گلوکار</string>
+    <string name="search_none">کچھ نہیں ملا۔ کم لفظوں سے تلاش کریں۔</string>
 </resources>

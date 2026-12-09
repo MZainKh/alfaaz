@@ -25,8 +25,13 @@ class FakeApi : LrclibApi {
         return answer(track)?.let { Response.success(it) } ?: Response.error(404, "".toResponseBody())
     }
 
-    override suspend fun search(track: String?, artist: String?, q: String?) =
-        Response.success(emptyList<LrclibTrack>())
+    /** What a free-text search finds; track and artist searches find nothing. */
+    var searchAnswer: (String) -> List<LrclibTrack> = { emptyList() }
+
+    override suspend fun search(track: String?, artist: String?, q: String?): Response<List<LrclibTrack>> {
+        if (offline) throw IOException("offline")
+        return Response.success(q?.let(searchAnswer).orEmpty())
+    }
 }
 
 class FakeDao : LyricsDao {

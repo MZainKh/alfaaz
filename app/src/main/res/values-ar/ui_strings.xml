@@ -60,4 +60,9 @@
     <string name="help_car_body">إذا ثبّتَّ هذا الإصدار بنفسك، ففعّل \"Unknown sources\" في إعدادات المطوّرين في Android Auto. ثم فعّل \"الكلمات على بطاقة الوسائط\" هنا واختر تطبيق ألفاظ من تطبيقات الموسيقى في السيارة.</string>
     <string name="help_safety_title">السلامة</string>
     <string name="help_safety_body">لا تقرأ الكلمات أثناء القيادة. شاشة السيارة مخصّصة للركاب أو للسيارة المتوقفة.</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_search_lyrics">البحث عن الكلمات</string>
+    <string name="action_search">بحث</string>
+    <string name="search_hint">الأغنية والفنان</string>
+    <string name="search_none">لا توجد نتائج. جرّب كلمات أقل.</string>
 </resources>

@@ -52,6 +52,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +63,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -160,6 +162,8 @@ class NowPlayingUi(
     val gate: TapGate,
     /** Urdu songs in Nastaliq, as the setting asks. */
     val nastaliq: Boolean = false,
+    /** Opens the lyrics search for this song. */
+    val onSearch: () -> Unit = {},
 )
 
 @Composable
@@ -172,7 +176,12 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
     // The art may still belong to the previous song.
     val art = artwork?.takeIf { it.trackKey == state.trackKey }
     val gate = remember { TapGate() }
-    val ui = NowPlayingUi(state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate, nastaliq)
+    // The song the search sheet was opened for; it closes when another song starts.
+    var searchingFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val ui = NowPlayingUi(
+        state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate, nastaliq,
+        onSearch = { searchingFor = state.trackKey },
+    )
 
     // Controls come up on a touch and fade a few seconds later, unless they are needed in view.
     val context = LocalContext.current
@@ -244,6 +253,9 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
                 ScreenActions(ui, onSettings, Modifier.align(Alignment.TopEnd).then(hideable))
             }
         }
+        if (searchingFor != null && searchingFor == state.trackKey) {
+            LyricsSearchSheet(state, graph.controller, onDismiss = { searchingFor = null })
+        }
     }
 }
 
@@ -271,7 +283,7 @@ fun PlayerPanel(ui: NowPlayingUi, modifier: Modifier = Modifier) {
     }
 }
 
-/** Refresh and settings, in the corner. */
+/** Refresh, search and settings, in the corner. */
 @Composable
 private fun ScreenActions(ui: NowPlayingUi, onSettings: () -> Unit, modifier: Modifier) {
     var menu by remember { mutableStateOf(false) }
@@ -288,6 +300,15 @@ private fun ScreenActions(ui: NowPlayingUi, onSettings: () -> Unit, modifier: Mo
                         onClick = {
                             menu = false
                             ui.controller.refresh()
+                        },
+                    )
+                    // Also for when the wrong song's lyrics came up.
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_search_lyrics)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                        onClick = {
+                            menu = false
+                            ui.onSearch()
                         },
                     )
                 }
@@ -440,12 +461,21 @@ fun LyricsPane(ui: NowPlayingUi, modifier: Modifier = Modifier, bottomPadding: D
             if (ui.state.status == LyricsStatus.Loading && rememberAnimationsOn()) {
                 Loading(stringResource(R.string.status_loading))
             } else {
-                Text(
-                    stringResource(ui.state.status.label()),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        stringResource(ui.state.status.label()),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                    // A dead end gets a way out: try again, or look for the song under another name.
+                    when {
+                        ui.state.status == LyricsStatus.Failed ->
+                            TextButton(onClick = ui.controller::refresh) { Text(stringResource(R.string.action_retry)) }
+                        lyrics == Lyrics.NotFound ->
+                            TextButton(onClick = ui.onSearch) { Text(stringResource(R.string.action_search_lyrics)) }
+                    }
+                }
             }
         }
     }
