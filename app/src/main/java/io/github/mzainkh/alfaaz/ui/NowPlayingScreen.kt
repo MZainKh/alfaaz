@@ -56,6 +56,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -177,7 +178,7 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
     val art = artwork?.takeIf { it.trackKey == state.trackKey }
     val gate = remember { TapGate() }
     // The song the search sheet was opened for; it closes when another song starts.
-    var searchingFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchingFor by rememberSearchTarget(state.trackKey)
     val ui = NowPlayingUi(
         state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate, nastaliq,
         onSearch = { searchingFor = state.trackKey },
@@ -656,4 +657,17 @@ private fun LyricsStatus.label(): Int = when (this) {
         Lyrics.Instrumental -> R.string.status_instrumental
         Lyrics.NotFound -> R.string.status_not_found
     }
+}
+
+/**
+ * The song the lyrics search was opened for. It's cleared when another song starts, so the search doesn't open
+ * again by itself if that song comes back later.
+ */
+@Composable
+internal fun rememberSearchTarget(trackKey: String?): MutableState<String?> {
+    val target = rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(trackKey) {
+        if (target.value != trackKey) target.value = null
+    }
+    return target
 }
