@@ -8,6 +8,9 @@ topic-channel synced
 vevo-channel synced
 square-tag synced
 pipe-tag synced
+pipe-show-season synced
+pipe-show-pasoori synced
+pipe-handle-label synced
 feat-in-title synced
 feat-uptown synced
 feat-no-brackets synced

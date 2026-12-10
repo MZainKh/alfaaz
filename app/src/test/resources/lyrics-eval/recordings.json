@@ -108,6 +108,14 @@
         ]
     },
     {
+        "request": "/api/get?artist_name=Coke Studio Pakistan&duration=239&track_name=Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
+        "status": 404
+    },
+    {
+        "request": "/api/get?artist_name=Coke Studio Pakistan&duration=276&track_name=Coke Studio | Season 14 | Pasoori | Ali Sethi x Shae Gill",
+        "status": 404
+    },
+    {
         "request": "/api/get?artist_name=Coldplay&track_name=Clocks",
         "status": 200,
         "tracks": [
@@ -238,6 +246,10 @@
         ]
     },
     {
+        "request": "/api/get?artist_name=Mazzika - مزيكا&duration=260&track_name=@AmrDiab - Tamally Maak | Official Music Video - HD Version | عمرو دياب - تملي معاك",
+        "status": 404
+    },
+    {
         "request": "/api/get?artist_name=Nirvana&duration=301&track_name=Smells Like Teen Spirit",
         "status": 200,
         "tracks": [
@@ -337,6 +349,18 @@
     },
     {
         "request": "/api/search?artist_name=Adele&track_name=Someone Like You (Live at the Royal Albert Hall)",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=Coke Studio Pakistan&track_name=Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=Coke Studio Pakistan&track_name=Coke Studio | Season 14 | Pasoori | Ali Sethi x Shae Gill",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=Mazzika - مزيكا&track_name=@AmrDiab - Tamally Maak | Official Music Video - HD Version | عمرو دياب - تملي معاك",
         "status": 200
     },
     {
@@ -625,6 +649,27 @@
         ]
     },
     {
+        "request": "/api/search?q=Coke Studio Pakistan Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Kana Yaari",
+                "artistName": "Kaifi Khalil x Eva B x Abdul Wahab Bugti",
+                "duration": 239.0,
+                "synced": true,
+                "plain": true
+            }
+        ]
+    },
+    {
+        "request": "/api/search?q=Coke Studio Pakistan Coke Studio | Season 14 | Pasoori | Ali Sethi x Shae Gill",
+        "status": 200
+    },
+    {
+        "request": "/api/search?q=Mazzika - مزيكا @AmrDiab - Tamally Maak | Official Music Video - HD Version | عمرو دياب - تملي معاك",
+        "status": 200
+    },
+    {
         "request": "/api/search?q=The Allotment Hour Episode 214: A long interview about gardening",
         "status": 200
     },
@@ -687,6 +732,298 @@
                 "trackName": "El alem alla",
                 "artistName": "عمرو دياب",
                 "duration": 247.0,
+                "synced": true,
+                "plain": true
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Pasoori",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill, Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill, Ali Sethi (Pagalworld.pw)",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill • Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill, Ali Sethi",
+                "duration": 276.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill - DholCutz.net",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Ali Sethi, Shae Gill",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Ali Sethi & Shae Gill - DholCutz",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Ali Seth & Shae Gill",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill & Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill feat. Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill & Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill feat. Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill & Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Shae Gill & Ali Sethi",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Ali Sethi and Shae Gill",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Ali Sethi, Shae Gill",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Pasoori",
+                "artistName": "Ali Sethi, Shae Gill, Noah Georgeson",
+                "duration": 206.0,
+                "synced": true,
+                "plain": true
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Tamally Maak",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Dakis",
+                "duration": 254.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Ma'ak",
+                "artistName": "عمرو دياب",
+                "duration": 260.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Ma'ak",
+                "artistName": "Amr Diab",
+                "duration": 260.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 244.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 269.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Ma'ak",
+                "artistName": "Amr Diab",
+                "duration": 261.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally maak",
+                "artistName": "عمرو دياب",
+                "duration": 269.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 270.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 230.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally maak",
+                "artistName": "Amr Diab",
+                "duration": 269.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 279.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 247.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 246.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 322.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 272.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 260.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "عمرو دياب",
+                "duration": 270.0,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 243.728312,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally Maak",
+                "artistName": "Amr Diab",
+                "duration": 270.230875,
+                "synced": true,
+                "plain": true
+            },
+            {
+                "trackName": "Tamally maak",
+                "artistName": "عمرو دياب",
+                "duration": 259.704,
                 "synced": true,
                 "plain": true
             }

@@ -147,4 +147,29 @@ class LrclibClientTest {
         reply("", 500)
         client.find(query)
     }
+
+    @Test
+    fun searchesEachPartOfAPipeTitleByNameAlone() = runTest {
+        val pipe = query.copy(title = "Show | Season 1 | Song | Singer", artist = "Show Channel")
+        reply("{}", 404)
+        reply("[]")
+        reply("[]")
+        reply("[${track(synced = "[00:01.00]found")}]")
+        assertEquals("[00:01.00]found", client.find(pipe)?.syncedLyrics)
+        repeat(3) { server.takeRequest() }
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("Song", url.queryParameter("track_name"))
+        assertNull(url.queryParameter("artist_name"))
+    }
+
+    @Test
+    fun aPipeSegmentStillNeedsTheRightLength() = runTest {
+        reply("{}", 404)
+        reply("[]")
+        reply("[]")
+        reply("[${track(duration = 260, synced = "[00:01.00]too long")}]")
+        reply("[]")
+        assertNull(client.find(query.copy(title = "Show | Song | Singer", artist = "Show Channel")))
+        assertEquals(5, server.requestCount)
+    }
 }
