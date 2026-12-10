@@ -52,6 +52,9 @@ class LrclibClient(
         return body { api.search(q = q) }.orEmpty().sortedBy { it.syncedLyrics.isNullOrBlank() }
     }
 
+    /** The LRCLIB record with this [id], or null when it is gone. Throws [IOException] if it cannot be asked. */
+    suspend fun record(id: Long): LrclibTrack? = body { api.record(id) }
+
     private suspend fun match(title: String, artist: String, duration: Long?): LrclibTrack? =
         best(body { api.search(track = title, artist = artist) }.orEmpty(), title, artist, duration)
             ?: best(body { api.search(q = "$artist $title") }.orEmpty(), title, artist, duration)

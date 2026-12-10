@@ -20,6 +20,10 @@ data class LyricsEntity(
     val plain: String?,
     val instrumental: Boolean,
     val fetchedAt: Long,
+    /** The LRCLIB record these lyrics came from; null for a miss and for rows cached before version 4. */
+    val lrclibId: Long? = null,
+    /** Chosen by the user in Search lyrics. Refresh fetches the same record again instead of matching anew. */
+    @ColumnInfo(defaultValue = "0") val picked: Boolean = false,
 )
 
 /**
@@ -61,8 +65,11 @@ interface LyricsDao {
     @Query("SELECT COUNT(*) FROM lyrics")
     suspend fun count(): Int
 
-    /** Keeps the [keep] most recently fetched songs. */
-    @Query("DELETE FROM lyrics WHERE trackKey NOT IN (SELECT trackKey FROM lyrics ORDER BY fetchedAt DESC LIMIT :keep)")
+    /** Keeps the [keep] most recently fetched songs, picked ones first: a lost pick would bring back the wrong song. */
+    @Query(
+        "DELETE FROM lyrics WHERE trackKey NOT IN " +
+            "(SELECT trackKey FROM lyrics ORDER BY picked DESC, fetchedAt DESC LIMIT :keep)",
+    )
     suspend fun trim(keep: Int)
 
     @Query("DELETE FROM lyrics")
@@ -78,7 +85,7 @@ interface LyricsDao {
     }
 }
 
-@Database(entities = [LyricsEntity::class, OffsetEntity::class], version = 3, exportSchema = true)
+@Database(entities = [LyricsEntity::class, OffsetEntity::class], version = 4, exportSchema = true)
 abstract class LyricsDatabase : RoomDatabase() {
     abstract fun lyrics(): LyricsDao
 }
@@ -102,5 +109,13 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE offsets ADD COLUMN `changedAt` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/** Version 4 records which LRCLIB record each song came from, and which ones the user picked. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE lyrics ADD COLUMN `lrclibId` INTEGER")
+        db.execSQL("ALTER TABLE lyrics ADD COLUMN `picked` INTEGER NOT NULL DEFAULT 0")
     }
 }

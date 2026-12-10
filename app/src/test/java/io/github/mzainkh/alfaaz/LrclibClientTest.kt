@@ -265,4 +265,13 @@ class LrclibClientTest {
         assertEquals(0, server.requestCount)
     }
 
+    @Test
+    fun fetchesOneRecordByItsId() = runTest {
+        reply(track(synced = "[00:01.00]fixed"))
+        assertEquals("[00:01.00]fixed", client.record(42)?.syncedLyrics)
+        assertEquals("/api/get/42", server.takeRequest().requestUrl!!.encodedPath)
+
+        reply("""{"name":"TrackNotFound"}""", 404)
+        assertNull(client.record(42))
+    }
 }

@@ -28,6 +28,16 @@ class FakeApi : LrclibApi {
     /** What a free-text search finds; track and artist searches find nothing. */
     var searchAnswer: (String) -> List<LrclibTrack> = { emptyList() }
 
+    /** One record by its id; null answers 404. */
+    var recordAnswer: (Long) -> LrclibTrack? = { null }
+    val recordRequests = mutableListOf<Long>()
+
+    override suspend fun record(id: Long): Response<LrclibTrack> {
+        recordRequests += id
+        if (offline) throw IOException("offline")
+        return recordAnswer(id)?.let { Response.success(it) } ?: Response.error(404, "".toResponseBody())
+    }
+
     override suspend fun search(track: String?, artist: String?, q: String?): Response<List<LrclibTrack>> {
         if (offline) throw IOException("offline")
         return Response.success(q?.let(searchAnswer).orEmpty())
@@ -77,7 +87,8 @@ class FakeDao : LyricsDao {
 
     override suspend fun trim(keep: Int) {
         trims++
-        rows.values.sortedByDescending { it.fetchedAt }.drop(keep).forEach { rows.remove(it.trackKey) }
+        rows.values.sortedWith(compareByDescending<LyricsEntity> { it.picked }.thenByDescending { it.fetchedAt })
+            .drop(keep).forEach { rows.remove(it.trackKey) }
     }
 
     override suspend fun deleteLyrics() = rows.clear()

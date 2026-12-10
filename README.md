@@ -96,8 +96,8 @@ installs normally. Registration covers releases already published, so nothing ne
 - Detects the current track and follows play, pause and seek without polling.
 - Fetches synced lyrics, falls back to plain lyrics, and caches both. "Not found" is retried after a day.
 - When a lookup fails, **Try again** asks once more. When no lyrics are found, or they belong to another song,
-  **Search lyrics** (also in the ⋮ menu) searches LRCLIB with words you can edit. The result you pick is kept
-  for that song until a **Refresh** finds others.
+  **Search lyrics** (also in the ⋮ menu) searches LRCLIB with words you can edit. The result you pick stays
+  with that song: **Refresh** fetches the same LRCLIB entry again for any fixes, and only another pick changes it.
 - Shows the album art, artist and album the player reports, and controls the player: previous, play or
   pause, next.
 - Phone: large lyrics over the blurred album art, as in a music player's lyrics view.
@@ -178,12 +178,14 @@ With **Lyrics on media card** on, Alfaaz also runs a media browser service that 
 answers only Android Auto and refuses everyone else.
 
 For each new song the app sends the title, artist, album and length to `lrclib.net`, identifying itself by
-app name and version. Lyrics for the 1,000 most recently fetched songs are cached on the phone. Timing
+app name and version. Lyrics for the 1,000 most recently fetched songs are cached on the phone, and songs
+whose lyrics you picked are the last to go. Timing
 adjustments are kept separately, for the 1,000 songs you adjusted most recently, so one outlasts its song's
 cached lyrics. **Settings → Clear saved lyrics** deletes both. Neither is included in backups or
 phone-to-phone transfers. There are no accounts and no analytics.
 
-A search you type in **Search lyrics** is sent to `lrclib.net` as you typed it.
+A search you type in **Search lyrics** is sent to `lrclib.net` as you typed it. Refreshing a song whose lyrics
+you picked sends only the number of that LRCLIB entry.
 
 Album art comes from the player. When the player offers only a web link to the image, the app downloads it
 from that link, which is the player's own image server. The app also asks Android to see which installed

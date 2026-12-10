@@ -44,30 +44,35 @@ class LyricsRepository(
         val stamp = stamp()
         val cached = dao.find(query.cacheKey)
         if (cached != null && !refresh && cached.isUsable()) return stored(cached)
+        // Only Search lyrics changes a pick, so a refresh fetches the same record again, or keeps it.
+        val pickedId = cached?.takeIf { it.picked }?.let { it.lrclibId ?: return stored(it) }
         val kept = cached?.takeUnless { it.isMiss() }
         val found = try {
-            network.withLock { client.find(query) }
+            network.withLock { if (pickedId != null) client.record(pickedId) else client.find(query) }
         } catch (e: IOException) {
             return kept?.let { stored(it) } ?: throw e
         }
         if (found == null && kept != null) return stored(kept)
 
-        return store(query.cacheKey, found, stamp)
+        return store(query.cacheKey, found, stamp, picked = pickedId != null)
     }
 
     /** Free-text search, for the user to pick from. Throws [IOException] when LRCLIB can't be asked. */
     suspend fun search(text: String): List<LrclibTrack> = network.withLock { client.search(text) }
 
-    /** Keeps [track], picked by the user, as the lyrics of [trackKey], until a refresh finds others. */
-    suspend fun save(trackKey: String, track: LrclibTrack, stamp: Long = stamp()): StoredLyrics = store(trackKey, track, stamp)
+    /** Keeps [track], picked by the user, as the lyrics of [trackKey] until the user picks another. */
+    suspend fun save(trackKey: String, track: LrclibTrack, stamp: Long = stamp()): StoredLyrics =
+        store(trackKey, track, stamp, picked = true)
 
-    private suspend fun store(trackKey: String, found: LrclibTrack?, stamp: Long): StoredLyrics {
+    private suspend fun store(trackKey: String, found: LrclibTrack?, stamp: Long, picked: Boolean = false): StoredLyrics {
         val entity = LyricsEntity(
             trackKey = trackKey,
             synced = found?.syncedLyrics,
             plain = found?.plainLyrics,
             instrumental = found?.instrumental == true,
             fetchedAt = now(),
+            lrclibId = found?.id,
+            picked = picked,
         )
         write(stamp) {
             dao.upsert(entity)
