@@ -28,7 +28,8 @@ Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules fo
      anyway**.
 4. **Open Alfaaz** and tap **Open settings**. Switch **Alfaaz** on in the notification access list and confirm.
    Android only shows other apps' media sessions to apps with this access; Alfaaz never reads your
-   notifications.
+   notifications. If taps on Alfaaz's Settings screen do nothing, pause any screen filter or blue-light app
+   (such as Twilight): Alfaaz ignores taps there while another app draws over it, mostly on Android 8 to 11.
 5. **If the switch is greyed out or says *Restricted setting*** (Android 13 or newer, for apps installed from a
    file): go to Settings → Apps → Alfaaz, tap ⋮ at the top right, choose **Allow restricted settings**, and
    repeat step 4. The ⋮ entry appears only after you have tried the switch once.
