@@ -23,8 +23,8 @@ require(lyricsEval in setOf(null, "record", "record-all", "live")) { "lyricsEval
 tasks.withType<Test>().configureEach {
     // Read by DependabotConfigTest; outside the module, so Gradle must be told it is an input.
     inputs.file(rootProject.file(".github/dependabot.yml"))
-    // Read by NetworkSecurityConfigTest.
-    inputs.files("src/main/AndroidManifest.xml", "src/main/res/xml/network_security_config.xml")
+    // Read by NetworkSecurityConfigTest and BackupRulesTest.
+    inputs.files("src/main/AndroidManifest.xml", "src/main/res/xml/network_security_config.xml", "src/main/res/xml/data_extraction_rules.xml")
     if (lyricsEval != null) {
         systemProperty("alfaaz.lyricsEval", lyricsEval)
         filter.includeTestsMatching("*.LyricsEvalTest")
