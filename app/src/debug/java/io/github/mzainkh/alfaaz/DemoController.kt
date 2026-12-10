@@ -9,6 +9,7 @@ import android.graphics.Shader
 import android.os.SystemClock
 import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
+import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.LyricLine
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.media.ArtRequest
@@ -201,6 +202,12 @@ fun withDemo(
 
         override fun refresh() {
             if (!useDemo.value) real.lyrics.refresh()
+        }
+
+        override suspend fun search(text: String) = if (useDemo.value) emptyList() else real.lyrics.search(text)
+
+        override fun pick(trackKey: String, track: LrclibTrack) {
+            if (!useDemo.value) real.lyrics.pick(trackKey, track)
         }
 
         override fun nudgeOffset(deltaMs: Long) {

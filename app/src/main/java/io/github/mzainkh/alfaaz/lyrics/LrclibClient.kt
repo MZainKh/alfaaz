@@ -29,15 +29,22 @@ class LrclibClient(
         val duration = query.durationSec?.takeIf { it in VALID_DURATION_SEC }
         val album = query.album?.take(QueryNormalizer.MAX_LENGTH)
         body { api.get(title, artist, album, duration) }?.let { return it }
-        search(title, artist, duration)?.let { return it }
+        match(title, artist, duration)?.let { return it }
 
         val shortTitle = QueryNormalizer.withoutFeaturing(title)
         val shortArtist = QueryNormalizer.withoutFeaturing(artist)
         if (shortTitle == title && shortArtist == artist) return null
-        return search(shortTitle, shortArtist, duration)
+        return match(shortTitle, shortArtist, duration)
     }
 
-    private suspend fun search(title: String, artist: String, duration: Long?): LrclibTrack? =
+    /** Everything a free-text search finds, synced lyrics first, for the user to choose from. */
+    suspend fun search(text: String): List<LrclibTrack> {
+        val q = text.trim().take(QueryNormalizer.MAX_LENGTH)
+        if (q.isEmpty()) return emptyList()
+        return body { api.search(q = q) }.orEmpty().sortedBy { it.syncedLyrics.isNullOrBlank() }
+    }
+
+    private suspend fun match(title: String, artist: String, duration: Long?): LrclibTrack? =
         best(body { api.search(track = title, artist = artist) }.orEmpty(), title, duration)
             ?: best(body { api.search(q = "$artist $title") }.orEmpty(), title, duration)
 

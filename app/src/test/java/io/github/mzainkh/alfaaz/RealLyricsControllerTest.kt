@@ -3,6 +3,8 @@
 package io.github.mzainkh.alfaaz
 
 import io.github.mzainkh.alfaaz.lyrics.LrclibClient
+import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
+import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.media.TrackPlaybackState
 import io.github.mzainkh.alfaaz.state.LyricsStatus
@@ -180,4 +182,39 @@ class RealLyricsControllerTest {
         advanceTimeBy(5_000)
         assertEquals(0, api.requests)
     }
+
+    @Test
+    fun aPickReplacesNoLyrics() = runTest {
+        api.answer = { null }
+        val controller = controller()
+        play()
+        advanceTimeBy(500)
+        assertEquals(LyricsStatus.Ready(Lyrics.NotFound), controller.state.value.status)
+        controller.pick(controller.state.value.trackKey!!, LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]by hand"))
+        runCurrent()
+        val lyrics = (controller.state.value.status as LyricsStatus.Ready).lyrics as Lyrics.Synced
+        assertEquals("by hand", lyrics.lines.single().text)
+    }
+
+    @Test
+    fun aPickForASongNoLongerPlayingIsIgnored() = runTest {
+        api.answer = { null }
+        val controller = controller()
+        play("First")
+        advanceTimeBy(500)
+        val first = controller.state.value.trackKey!!
+        play("Second")
+        advanceTimeBy(500)
+        controller.pick(first, LrclibTrack(trackName = "First", plainLyrics = "by hand"))
+        runCurrent()
+        assertEquals(LyricsStatus.Ready(Lyrics.NotFound), controller.state.value.status)
+        assert(dao.rows[first]?.plain == null)
+    }
+
+    @Test
+    fun searchAsksLrclib() = runTest {
+        api.searchAnswer = { listOf(LrclibTrack(trackName = "Found")) }
+        assertEquals("Found", controller().search("Someone Song").single().trackName)
+    }
+
 }

@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -79,8 +80,13 @@ class NowPlayingStatesTest {
         override fun skipToPrevious() {}
         override fun seekTo(positionMs: Long) {}
     }
+    private var refreshes = 0
+    private var searches = 0
     private val controller = object : LyricsController {
         override val state = MutableStateFlow(LyricsUiState())
+        override fun refresh() {
+            refreshes++
+        }
     }
 
     private fun playback() = TrackPlaybackState(
@@ -105,7 +111,7 @@ class NowPlayingStatesTest {
         activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         activity.get().setContent {
             val state = LyricsUiState(trackKey = "song", title = "Song", artist = "Artist", status = status, activeIndex = 2)
-            val ui = NowPlayingUi(state, { 2 }, playback(), null, controller, commands, TapGate())
+            val ui = NowPlayingUi(state, { 2 }, playback(), null, controller, commands, TapGate(), onSearch = { searches++ })
             ArtTheme(Color(0xFF008080)) {
                 Column(Modifier.fillMaxSize()) {
                     LyricsPane(ui, Modifier.weight(1f).fillMaxWidth())
@@ -144,6 +150,24 @@ class NowPlayingStatesTest {
     }
 
     @Test
+    fun aFailedLookupOffersToTryAgain() {
+        status = LyricsStatus.Failed
+        pass()
+        click("Try again")
+        assertEquals(1, refreshes)
+        assertFalse("Search lyrics" in labels())
+    }
+
+    @Test
+    fun noLyricsOffersASearch() {
+        status = LyricsStatus.Ready(Lyrics.NotFound)
+        pass()
+        click("Search lyrics")
+        assertEquals(1, searches)
+        assertFalse("Try again" in labels())
+    }
+
+    @Test
     fun thePlayButtonFollowsThePlayer() {
         playing = false
         pass()
@@ -172,6 +196,17 @@ class NowPlayingStatesTest {
 
     private fun root() =
         ((activity.get().findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0) as RootForTest).semanticsOwner.unmergedRootSemanticsNode
+
+    /** Taps the clickable node holding [text], as TalkBack would. */
+    private fun click(text: String) {
+        fun find(node: SemanticsNode): SemanticsNode? =
+            node.takeIf { it.config.getOrNull(SemanticsProperties.Text)?.any { t -> t.text == text } == true }
+                ?: node.children.firstNotNullOfOrNull(::find)
+        val node = generateSequence(requireNotNull(find(root())) { "no \"$text\" on screen" }) { it.parent }
+            .first { SemanticsActions.OnClick in it.config }
+        node.config[SemanticsActions.OnClick].action!!.invoke()
+        pass()
+    }
 
     /** Every text and description on screen. */
     private fun labels(): Set<String> = collect(root()) { node ->

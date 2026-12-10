@@ -2,6 +2,7 @@
 
 package io.github.mzainkh.alfaaz.state
 
+import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.lyrics.StoredLyrics
@@ -20,9 +21,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
@@ -44,7 +47,15 @@ class RealLyricsController(
 
     private data class OffsetEdit(val trackKey: String, val offsetMs: Long)
 
+    /** What asks for a song's lyrics: the song starting, a refresh, or a search result the user picked. */
+    private sealed interface Ask {
+        data object Open : Ask
+        data object Refresh : Ask
+        data class Pick(val trackKey: String, val track: LrclibTrack) : Ask
+    }
+
     private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val picks = MutableSharedFlow<Ask.Pick>(extraBufferCapacity = 1)
     private val edit = MutableStateFlow<OffsetEdit?>(null)
 
     /** Recent results by track, least recently used first. */
@@ -59,7 +70,16 @@ class RealLyricsController(
             if (query == null) {
                 flowOf(Loaded(null, LyricsStatus.Idle))
             } else {
-                refreshes.map { true }.onStart { emit(false) }.transformLatest { load(query, it) }
+                // A pick for a song that has since changed is dropped, so it can't land on the wrong song.
+                merge(refreshes.map { Ask.Refresh }, picks.filter { it.trackKey == query.cacheKey })
+                    .onStart { emit(Ask.Open) }
+                    .transformLatest {
+                        when (it) {
+                            Ask.Open -> load(query, refresh = false)
+                            Ask.Refresh -> load(query, refresh = true)
+                            is Ask.Pick -> save(query, it.track)
+                        }
+                    }
             }
         }
 
@@ -71,6 +91,12 @@ class RealLyricsController(
 
     override fun refresh() {
         refreshes.tryEmit(Unit)
+    }
+
+    override suspend fun search(text: String): List<LrclibTrack> = repository.search(text)
+
+    override fun pick(trackKey: String, track: LrclibTrack) {
+        picks.tryEmit(Ask.Pick(trackKey, track))
     }
 
     override fun nudgeOffset(deltaMs: Long) = changeOffset { it + deltaMs }
@@ -98,6 +124,13 @@ class RealLyricsController(
         emit(Loaded(key, LyricsStatus.Loading, offset))
         if (!refresh) delay(SETTLE_MS)
         emit(attempt(key) { repository.lyrics(query, refresh) } ?: Loaded(key, LyricsStatus.Failed, offset))
+    }
+
+    private suspend fun FlowCollector<Loaded>.save(query: TrackQuery, track: LrclibTrack) {
+        val key = query.cacheKey
+        val offset = remembered(key)?.offsetMs ?: 0
+        emit(Loaded(key, LyricsStatus.Loading, offset))
+        emit(attempt(key) { repository.save(key, track) } ?: Loaded(key, LyricsStatus.Failed, offset))
     }
 
     /** Network, HTTP, database and parsing failures all end the same way: null, then offer Refresh. */
