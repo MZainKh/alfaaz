@@ -1,0 +1,8 @@
+# Files that decide what gets built, signed, released or permitted. These are the ones a review must not skip.
+/.github/                       @MZainKh @yousufagha
+*.gradle.kts                    @MZainKh @yousufagha
+/gradle/                        @MZainKh @yousufagha
+/gradle.properties              @MZainKh @yousufagha
+/app/proguard-rules.pro         @MZainKh @yousufagha
+/app/src/main/AndroidManifest.xml @MZainKh @yousufagha
+/app/src/main/res/xml/          @MZainKh @yousufagha

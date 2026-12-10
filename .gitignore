@@ -18,3 +18,4 @@ keystore.properties
 .env
 google-services.json
 app/src/main/assets/adi-registration.properties
+.env.*
