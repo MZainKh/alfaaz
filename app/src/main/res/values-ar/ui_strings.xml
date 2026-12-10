@@ -61,8 +61,8 @@
     <string name="help_safety_title">السلامة</string>
     <string name="help_safety_body">لا تقرأ الكلمات أثناء القيادة. شاشة السيارة مخصّصة للركاب أو للسيارة المتوقفة.</string>
     <string name="action_retry">إعادة المحاولة</string>
-    <string name="action_search_lyrics">البحث عن الكلمات</string>
-    <string name="action_search">بحث</string>
-    <string name="search_hint">الأغنية والفنان</string>
+    <string name="action_search_lyrics">ابحث عن كلمات الأغنية</string>
+    <string name="action_search">ابحث</string>
+    <string name="search_hint">اسم الأغنية أو الفنان</string>
     <string name="search_none">لا توجد نتائج. جرّب كلمات أقل.</string>
 </resources>
