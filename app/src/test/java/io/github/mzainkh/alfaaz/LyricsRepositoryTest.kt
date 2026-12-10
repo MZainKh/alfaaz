@@ -5,11 +5,14 @@ import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.lyrics.MAX_CACHED_SONGS
+import io.github.mzainkh.alfaaz.lyrics.MAX_SAVED_OFFSETS
 import io.github.mzainkh.alfaaz.lyrics.TrackQuery
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
@@ -23,7 +26,7 @@ class LyricsRepositoryTest {
     @Test
     fun fetchesOnceThenServesTheCache() = runTest {
         repository.lyrics(query)
-        assert(repository.lyrics(query).lyrics is Lyrics.Synced)
+        assertTrue(repository.lyrics(query).lyrics is Lyrics.Synced)
         assertEquals(1, api.requests)
     }
 
@@ -53,10 +56,10 @@ class LyricsRepositoryTest {
     fun failedOrEmptyRefreshKeepsCachedLyrics() = runTest {
         repository.lyrics(query)
         api.offline = true
-        assert(repository.lyrics(query, refresh = true).lyrics is Lyrics.Synced)
+        assertTrue(repository.lyrics(query, refresh = true).lyrics is Lyrics.Synced)
         api.offline = false
         api.answer = { null }
-        assert(repository.lyrics(query, refresh = true).lyrics is Lyrics.Synced)
+        assertTrue(repository.lyrics(query, refresh = true).lyrics is Lyrics.Synced)
     }
 
     @Test(expected = IOException::class)
@@ -74,7 +77,7 @@ class LyricsRepositoryTest {
             repository.lyrics(TrackQuery("Other $it", "Someone", null, 200))
         }
         assertEquals(MAX_CACHED_SONGS, dao.rows.size)
-        assert(query.cacheKey !in dao.rows)
+        assertFalse(query.cacheKey in dao.rows)
         assertEquals(-300, repository.lyrics(query).offsetMs)
     }
 
@@ -83,7 +86,7 @@ class LyricsRepositoryTest {
         repository.lyrics(query)
         repository.setOffset(query.cacheKey, 400)
         repository.setOffset(query.cacheKey, 0)
-        assert(dao.offsets.isEmpty())
+        assertTrue(dao.offsets.isEmpty())
         assertEquals(0, repository.lyrics(query).offsetMs)
     }
 
@@ -92,7 +95,7 @@ class LyricsRepositoryTest {
         repository.lyrics(query)
         repository.setOffset(query.cacheKey, 400)
         repository.clear()
-        assert(dao.rows.isEmpty() && dao.offsets.isEmpty())
+        assertTrue(dao.rows.isEmpty() && dao.offsets.isEmpty())
         repository.lyrics(query)
         assertEquals(2, api.requests)
     }
@@ -103,8 +106,8 @@ class LyricsRepositoryTest {
         val lookup = async { repository.lyrics(query) }
         runCurrent()
         repository.clear()
-        assert(lookup.await().lyrics is Lyrics.Synced)
-        assert(dao.rows.isEmpty())
+        assertTrue(lookup.await().lyrics is Lyrics.Synced)
+        assertTrue(dao.rows.isEmpty())
     }
 
     @Test
@@ -112,9 +115,34 @@ class LyricsRepositoryTest {
         val stamp = repository.stamp()
         repository.clear()
         repository.setOffset(query.cacheKey, 400, stamp)
-        assert(dao.offsets.isEmpty())
+        assertTrue(dao.offsets.isEmpty())
         repository.setOffset(query.cacheKey, 400)
         assertEquals(400L, dao.offsets[query.cacheKey])
+    }
+
+    @Test
+    fun keepsOnlyTheMostRecentlyChangedOffsets() = runTest {
+        repeat(MAX_SAVED_OFFSETS + 1) {
+            time++
+            repository.setOffset("song $it", 100)
+        }
+        assertEquals(MAX_SAVED_OFFSETS, dao.offsets.size)
+        assertFalse("song 0" in dao.offsets)
+        assertEquals(100L, dao.offsets["song $MAX_SAVED_OFFSETS"])
+    }
+
+    @Test
+    fun changingAnOffsetAgainKeepsIt() = runTest {
+        repeat(MAX_SAVED_OFFSETS) {
+            time++
+            repository.setOffset("song $it", 100)
+        }
+        time++
+        repository.setOffset("song 0", 200)
+        time++
+        repository.setOffset("one more", 100)
+        assertEquals(200L, dao.offsets["song 0"])
+        assertFalse("song 1" in dao.offsets)
     }
 
     @Test
