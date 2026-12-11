@@ -208,7 +208,8 @@
         "artist": "عمرو دياب",
         "durationSec": 267,
         "expectTitle": "تملي معاك",
-        "expectArtist": "عمرو دياب"
+        "expectArtist": "عمرو دياب",
+        "alsoTitles": ["Tamally Maak"]
     },
     {
         "id": "arabic-romanized",
@@ -225,6 +226,15 @@
         "durationSec": 256,
         "expectTitle": "3 دقات",
         "expectArtist": "أبو"
+    },
+    {
+        "id": "arabic-latin-listing",
+        "title": "صعبان عليا",
+        "artist": "عمرو دياب",
+        "durationSec": 222,
+        "expectTitle": "صعبان عليا",
+        "expectArtist": "عمرو دياب",
+        "alsoTitles": ["Saaban Alaya"]
     },
     {
         "id": "none-podcast",

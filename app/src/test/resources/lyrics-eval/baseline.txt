@@ -23,8 +23,9 @@ hindi-romanized synced
 film-suffix synced
 channa synced
 coke-studio synced
-arabic-script none
+arabic-script synced
 arabic-romanized synced
 arabic-three none
+arabic-latin-listing none
 none-podcast none
 none-invented none
