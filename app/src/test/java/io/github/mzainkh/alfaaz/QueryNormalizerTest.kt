@@ -117,4 +117,20 @@ class QueryNormalizerTest {
             QueryNormalizer.pipeSegments("A | B | C | D", "Someone"),
         )
     }
+
+    @Test
+    fun aShortTitleInsideAChannelWordIsKept() {
+        assertEquals(
+            listOf("Tu", "Singer"),
+            QueryNormalizer.pipeSegments("Coke Studio | Tu | Singer", "Coke Studio Bharat"),
+        )
+    }
+
+    @Test
+    fun aTitleThatOnlyContainsANoiseWordIsKept() {
+        assertEquals(
+            listOf("Video Games", "Lana Del Rey"),
+            QueryNormalizer.pipeSegments("Video Games | Lana Del Rey | Official Video", "Someone"),
+        )
+    }
 }

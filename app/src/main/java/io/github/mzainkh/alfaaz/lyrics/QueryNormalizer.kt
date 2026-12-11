@@ -51,10 +51,10 @@ object QueryNormalizer {
         val title = raw.take(MAX_LENGTH)
         if ('|' !in title) return emptyList()
         // The channel is often the show, so a part that names it is not the song.
-        val channel = artist.take(MAX_LENGTH).lowercase()
+        val channel = words(artist.take(MAX_LENGTH))
         return title.split('|')
             .map { it.replace(handle, "").split(dashSeparator).last().let(::title) }
-            .filter { it.isNotBlank() && !pipeNoise.containsMatchIn(it) && it.lowercase() !in channel }
+            .filter { it.isNotBlank() && !pipeNoise.matches(it) && !channel.containsAll(words(it)) }
             .distinct()
             .take(MAX_PIPE_SEGMENTS)
     }
@@ -62,8 +62,11 @@ object QueryNormalizer {
     private const val MAX_PIPE_SEGMENTS = 3
     private val handle = Regex("""^\s*@\S+""")
     private val dashSeparator = Regex("""(?:^|\s)[-–—]\s+""")
+    private fun words(text: String) = text.lowercase().split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() }.toSet()
+
+    // Only a part made entirely of these words is noise, so "Video Games" survives.
     private val pipeNoise = Regex(
-        """\b(?:official|video|hd|4k|version|lyrics?|audio|(?:season|episode)\s*\d+)\b""",
+        """\s*(?:(?:official|music|video|hd|4k|version|lyrics?|audio|(?:season|episode)\s*\d+)\s*)+""",
         RegexOption.IGNORE_CASE,
     )
 
