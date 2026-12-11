@@ -53,12 +53,20 @@ object QueryNormalizer {
         // The channel is often the show, so a part that names it is not the song.
         val channel = words(artist.take(MAX_LENGTH))
         return title.split('|')
-            .map { it.replace(handle, "").split(dashSeparator).last().let(::title) }
+            .map { songPart(it.replace(handle, "")).let(::title) }
             .filter { it.isNotBlank() && !pipeNoise.matches(it) && !channel.containsAll(words(it)) }
             .distinct()
             .take(MAX_PIPE_SEGMENTS)
     }
 
+    /** "Artist - Song" gives the song, but "Song - Unplugged" gives the song too, not the version. */
+    private fun songPart(text: String): String {
+        val parts = text.split(dashSeparator)
+        val last = parts.last()
+        return if (parts.size > 1 && versionWord.containsMatchIn(last)) parts[parts.size - 2] else last
+    }
+
+    private val versionWord = Regex("""^\s*(?:unplugged|live|acoustic|remix|reprise|cover|lofi|lo-fi|slowed|reverb)\b""", RegexOption.IGNORE_CASE)
     private const val MAX_PIPE_SEGMENTS = 3
     private val handle = Regex("""^\s*@\S+""")
     private val dashSeparator = Regex("""(?:^|\s)[-–—]\s+""")

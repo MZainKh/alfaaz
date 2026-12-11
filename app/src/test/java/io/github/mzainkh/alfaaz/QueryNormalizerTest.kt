@@ -133,4 +133,20 @@ class QueryNormalizerTest {
             QueryNormalizer.pipeSegments("Video Games | Lana Del Rey | Official Video", "Someone"),
         )
     }
+
+    @Test
+    fun aVersionAfterTheDashKeepsTheSongBeforeIt() {
+        assertEquals(
+            listOf("Tum Hi Ho", "Arijit Singh"),
+            QueryNormalizer.pipeSegments("Tum Hi Ho - Unplugged | Arijit Singh", "Someone"),
+        )
+        assertEquals(
+            listOf("Pasoori", "Ali Sethi"),
+            QueryNormalizer.pipeSegments("Pasoori - Live at Lahore | Ali Sethi", "Someone"),
+        )
+        assertEquals(
+            listOf("Kana Yaari", "Coke Studio"),
+            QueryNormalizer.pipeSegments("Kaifi Khalil - Kana Yaari | Coke Studio", "Someone"),
+        )
+    }
 }
