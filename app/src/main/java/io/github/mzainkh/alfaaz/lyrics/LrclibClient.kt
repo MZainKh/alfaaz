@@ -75,7 +75,9 @@ class LrclibClient(
     private fun sameArtist(found: String, wanted: String): Boolean {
         val a = QueryNormalizer.fold(found)
         val b = QueryNormalizer.fold(wanted)
-        if (a.isNotEmpty() && b.isNotEmpty() && (a in b || b in a)) return true
+        if (a.isNotEmpty() && a == b) return true
+        // A name this short sits inside too many others to count.
+        if (minOf(a.length, b.length) >= MIN_SKELETON && (a in b || b in a)) return true
         val skeleton = QueryNormalizer.skeleton(wanted)
         return skeleton.length >= MIN_SKELETON && skeleton == QueryNormalizer.skeleton(found)
     }

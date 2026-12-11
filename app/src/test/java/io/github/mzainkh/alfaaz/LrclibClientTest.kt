@@ -187,6 +187,13 @@ class LrclibClientTest {
     }
 
     @Test
+    fun aVeryShortArtistNameIsNotFoundInsideAnother() = runTest {
+        // "A" sits inside almost any name, so a part that short can't vouch for the artist.
+        searchFinds(named("Tamally maak", "Amr Diab", 268, "[00:01.00]another artist"))
+        assertNull(client.find(arabic.copy(artist = "A")))
+    }
+
+    @Test
     fun tooShortASkeletonIsNotEnough() = runTest {
         // "آه يا ليل" and "Ah Ya Leil" both come down to two letters, which too many titles share.
         searchFinds(named("Ah Ya Leil", "شيرين", 300, "[00:01.00]too little to go on"))
