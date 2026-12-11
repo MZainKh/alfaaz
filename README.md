@@ -333,10 +333,10 @@ A build signed with another key can't update the published app; uninstall that f
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change. To report a song with missing or wrong
-lyrics, or to tell us how Alfaaz worked on your phone or in a car, pick a form under
-[New issue](https://github.com/MZainKh/alfaaz/issues/new/choose). Plans for the next releases are in the
-[roadmap](https://github.com/MZainKh/alfaaz/discussions/42).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+for how the code fits together. To report a song with missing or wrong lyrics, or to tell us how Alfaaz worked on
+your phone or in a car, pick a form under [New issue](https://github.com/MZainKh/alfaaz/issues/new/choose). Plans
+for the next releases are in the [roadmap](https://github.com/MZainKh/alfaaz/discussions/42).
 
 ## License
 
