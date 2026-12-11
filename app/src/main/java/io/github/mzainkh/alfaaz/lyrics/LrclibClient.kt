@@ -33,8 +33,13 @@ class LrclibClient(
 
         val shortTitle = QueryNormalizer.withoutFeaturing(title)
         val shortArtist = QueryNormalizer.withoutFeaturing(artist)
-        if (shortTitle == title && shortArtist == artist) return null
-        return search(shortTitle, shortArtist, duration)
+        if (shortTitle != title || shortArtist != artist) search(shortTitle, shortArtist, duration)?.let { return it }
+
+        // A channel that splits its titles with | is rarely the artist, so each part is asked about by name alone.
+        for (segment in QueryNormalizer.pipeSegments(title, artist)) {
+            best(body { api.search(track = segment) }.orEmpty(), segment, duration)?.let { return it }
+        }
+        return null
     }
 
     private suspend fun search(title: String, artist: String, duration: Long?): LrclibTrack? =

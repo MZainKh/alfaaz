@@ -88,4 +88,49 @@ class QueryNormalizerTest {
         assertEquals("Song", QueryNormalizer.title("Two - Song", "Two"))
         assertEquals("Song", QueryNormalizer.title("One - Song", "One"))
     }
+
+    @Test
+    fun picksTheSongOutOfATitleSplitWithPipes() {
+        assertEquals(
+            listOf("Kana Yaari", "Kaifi Khalil x Eva B x Abdul Wahab Bugti"),
+            QueryNormalizer.pipeSegments(
+                "Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti", "Coke Studio Pakistan",
+            ),
+        )
+        assertEquals(
+            listOf("Pasoori", "Ali Sethi x Shae Gill"),
+            QueryNormalizer.pipeSegments("Coke Studio | Season 14 | Pasoori | Ali Sethi x Shae Gill", "Coke Studio Pakistan"),
+        )
+        assertEquals(
+            listOf("Tamally Maak", "تملي معاك"),
+            QueryNormalizer.pipeSegments(
+                "@AmrDiab - Tamally Maak | Official Music Video - HD Version | عمرو دياب - تملي معاك", "Mazzika - مزيكا",
+            ),
+        )
+    }
+
+    @Test
+    fun aTitleWithoutPipesHasNoSegments() {
+        assertEquals(emptyList<String>(), QueryNormalizer.pipeSegments("Song (Official Video)", "Someone"))
+        assertEquals(
+            listOf("A", "B", "C"),
+            QueryNormalizer.pipeSegments("A | B | C | D", "Someone"),
+        )
+    }
+
+    @Test
+    fun aShortTitleInsideAChannelWordIsKept() {
+        assertEquals(
+            listOf("Tu", "Singer"),
+            QueryNormalizer.pipeSegments("Coke Studio | Tu | Singer", "Coke Studio Bharat"),
+        )
+    }
+
+    @Test
+    fun aTitleThatOnlyContainsANoiseWordIsKept() {
+        assertEquals(
+            listOf("Video Games", "Lana Del Rey"),
+            QueryNormalizer.pipeSegments("Video Games | Lana Del Rey | Official Video", "Someone"),
+        )
+    }
 }

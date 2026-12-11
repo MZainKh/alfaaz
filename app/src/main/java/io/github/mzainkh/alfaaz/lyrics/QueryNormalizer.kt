@@ -43,6 +43,33 @@ object QueryNormalizer {
         return Regex("""^${Regex.escape(artist)}\s+[-–—]\s+""", RegexOption.IGNORE_CASE).also { lastPrefix = artist to it }
     }
 
+    /**
+     * The parts of a title like "Show | Season 14 | Song | Singers" that may be the song, at most
+     * [MAX_PIPE_SEGMENTS]. Empty when there is no `|`.
+     */
+    fun pipeSegments(raw: String, artist: String): List<String> {
+        val title = raw.take(MAX_LENGTH)
+        if ('|' !in title) return emptyList()
+        // The channel is often the show, so a part that names it is not the song.
+        val channel = words(artist.take(MAX_LENGTH))
+        return title.split('|')
+            .map { it.replace(handle, "").split(dashSeparator).last().let(::title) }
+            .filter { it.isNotBlank() && !pipeNoise.matches(it) && !channel.containsAll(words(it)) }
+            .distinct()
+            .take(MAX_PIPE_SEGMENTS)
+    }
+
+    private const val MAX_PIPE_SEGMENTS = 3
+    private val handle = Regex("""^\s*@\S+""")
+    private val dashSeparator = Regex("""(?:^|\s)[-–—]\s+""")
+    private fun words(text: String) = text.lowercase().split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() }.toSet()
+
+    // Only a part made entirely of these words is noise, so "Video Games" survives.
+    private val pipeNoise = Regex(
+        """\s*(?:(?:official|music|video|hd|4k|version|lyrics?|audio|(?:season|episode)\s*\d+)\s*)+""",
+        RegexOption.IGNORE_CASE,
+    )
+
     /** "(Live at the Hall)" becomes "(Live)". */
     fun withoutVenue(raw: String) = raw.take(MAX_LENGTH).replace(liveVenue, "")
 
