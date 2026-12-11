@@ -57,8 +57,10 @@ object QueryNormalizer {
     fun skeleton(raw: String): String {
         val out = StringBuilder()
         var previous = ' '
-        for (char in Normalizer.normalize(raw.take(MAX_LENGTH), Normalizer.Form.NFD).lowercase()) {
+        val text = Normalizer.normalize(raw.take(MAX_LENGTH), Normalizer.Form.NFD).lowercase()
+        for ((i, char) in text.withIndex()) {
             val mapped = when {
+                char in ARABIZI && arabizi(text, i) -> ARABIZI[char]
                 char.isDigit() -> Character.forDigit(Character.digit(char, 10), 10)
                 // An h after a Latin consonant is part of it: kh, sh, th, dh, gh, ch, ph, bh.
                 char == 'h' && previous in LATIN_CONSONANTS -> null
@@ -80,6 +82,17 @@ object QueryNormalizer {
         fun latin(text: String) = text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.LATIN }
         return (arabic(a) && latin(b) && !arabic(b)) || (arabic(b) && latin(a) && !arabic(a))
     }
+
+    /** A lone digit touching a letter is Arabizi, as in "Ma3ak"; a number such as "Song 2" is not. */
+    private fun arabizi(text: String, i: Int): Boolean {
+        val before = text.getOrNull(i - 1)
+        val after = text.getOrNull(i + 1)
+        if (before?.isDigit() == true || after?.isDigit() == true) return false
+        return before?.isLetter() == true || after?.isLetter() == true
+    }
+
+    /** Digits that stand for Arabic letters: 2 hamza and 3 ain are dropped like the letters, 5 kha, 7 ha. */
+    private val ARABIZI: Map<Char, Char?> = mapOf('2' to null, '3' to null, '5' to 'k', '7' to 'h')
 
     private const val LATIN_CONSONANTS = "bcdfgjklmnpqrstvxz"
 
