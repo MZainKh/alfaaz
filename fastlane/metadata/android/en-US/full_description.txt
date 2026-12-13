@@ -1,0 +1,25 @@
+Alfaaz shows time-synced lyrics for whatever is playing on the phone, such as Spotify or YouTube Music, on the phone and on Android Auto's media card. Lyrics come from <a href="https://lrclib.net">LRCLIB</a>, a free, community-contributed lyrics database.
+
+<b>On the phone</b>
+<ul>
+<li>Detects the current track and follows play, pause and seek without polling.</li>
+<li>Large lyrics over the blurred album art. The screen takes its colours from the art.</li>
+<li>Tap a line to jump there, when the player allows seeking.</li>
+<li>A per-song timing offset for lyrics that run early or late, and a refresh.</li>
+<li>Controls the player: previous, play or pause, next.</li>
+<li>Optional Nastaliq for Urdu songs, the flowing style of Urdu calligraphy.</li>
+<li>Interface in English, Urdu and Arabic, laid out right to left for Urdu and Arabic.</li>
+</ul>
+
+<b>In the car</b>
+With <i>Lyrics on media card</i> turned on, the line being sung is drawn over the middle of the album art on Android Auto's media card, with the next one below it. The card is off by default and meant for passengers or a parked car: do not read lyrics while driving. Android Auto lists apps that were not installed from Google Play only with <i>Unknown sources</i> turned on in its developer settings.
+
+<b>Privacy</b>
+<ul>
+<li>No accounts and no analytics.</li>
+<li>For each new song the app sends the title, artist, album and length to lrclib.net.</li>
+<li>Notification access is needed because it is the only way Android lets an app see other apps' media sessions. Notifications are never read.</li>
+<li>Lyrics for the 1,000 most recently fetched songs are cached on the phone and left out of backups. Settings, Clear saved lyrics deletes them.</li>
+</ul>
+
+Lyrics are community-contributed and may be missing or mistimed.
