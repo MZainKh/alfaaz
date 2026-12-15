@@ -1,5 +1,7 @@
 package io.github.mzainkh.alfaaz.lyrics
 
+import java.text.Normalizer
+
 /** Removes player-specific noise from titles and artists before asking LRCLIB. */
 object QueryNormalizer {
     private val squareTags = Regex("""\s*\[[^\]]*]""")
@@ -45,6 +47,62 @@ object QueryNormalizer {
 
     /** "(Live at the Hall)" becomes "(Live)". */
     fun withoutVenue(raw: String) = raw.take(MAX_LENGTH).replace(liveVenue, "")
+
+    /**
+     * The consonants of [raw] as one alphabet, so a title in Arabic or Urdu script can be compared with the same
+     * title in Latin letters. Arabic script mostly leaves short vowels out, so vowels, weak letters (alif, waw, ya),
+     * hamza and ain are dropped on both sides, close sounds share a letter, and repeats collapse.
+     * "تملي معاك" and "Tamally maak" are both "tmlmk".
+     */
+    fun skeleton(raw: String): String {
+        val out = StringBuilder()
+        var previous = ' '
+        for (char in Normalizer.normalize(raw.take(MAX_LENGTH), Normalizer.Form.NFD).lowercase()) {
+            val mapped = when {
+                char.isDigit() -> Character.forDigit(Character.digit(char, 10), 10)
+                // An h after a Latin consonant is part of it: kh, sh, th, dh, gh, ch, ph, bh.
+                char == 'h' && previous in LATIN_CONSONANTS -> null
+                else -> SKELETON[char]
+            }
+            if (char.isLetterOrDigit()) previous = char
+            if (mapped != null && out.lastOrNull() != mapped) out.append(mapped)
+        }
+        return out.toString()
+    }
+
+    /** Letters and digits only, without case, accents or vowel marks. */
+    fun fold(raw: String): String =
+        Normalizer.normalize(raw.take(MAX_LENGTH), Normalizer.Form.NFD).filter { it.isLetterOrDigit() }.lowercase()
+
+    /** One is written in Arabic script and the other only in Latin letters. */
+    fun inOtherScripts(a: String, b: String): Boolean {
+        fun arabic(text: String) = text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.ARABIC }
+        fun latin(text: String) = text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.LATIN }
+        return (arabic(a) && latin(b) && !arabic(b)) || (arabic(b) && latin(a) && !arabic(a))
+    }
+
+    private const val LATIN_CONSONANTS = "bcdfgjklmnpqrstvxz"
+
+    /** Letter to consonant class. Letters not listed (vowels, alif, waw, ya, hamza, ain, do-chashmi he) are dropped. */
+    private val SKELETON: Map<Char, Char> = buildMap {
+        fun put(letters: String, to: Char) = letters.forEach { put(it, to) }
+        put("bب", 'b')
+        put("pپ", 'p')
+        put("fف", 'f')
+        put("tتطثٹ", 't')
+        put("dدضذڈ", 'd')
+        put("sسصش", 's')
+        put("zزظژ", 'z')
+        put("kqكکقخ", 'k')
+        put("gjجغگ", 'g')
+        put("cچ", 'c')
+        put("hحهہۃ", 'h')
+        put("lل", 'l')
+        put("mم", 'm')
+        put("nنں", 'n')
+        put("rرڑ", 'r')
+        put("x", 'k')
+    }
 
     /** Keeps the input when stripping would leave nothing. */
     private fun String.strip(vararg patterns: Regex): String =
