@@ -206,4 +206,27 @@ class LrclibClientTest {
         searchFinds(named("Sing", "Someone", 200, "[00:01.00]another song"))
         assertNull(client.find(TrackQuery("Song", "Someone", null, 200)))
     }
+
+    @Test
+    fun searchesByFreeTextAndListsSyncedResultsFirst() = runTest {
+        reply("[${track("Song (Live)")}, ${track("Song", duration = 90, synced = "[00:01.00]la")}]")
+        val results = client.search("  Someone Song  ")
+        assertEquals(listOf("Song", "Song (Live)"), results.map { it.trackName })
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("/api/search", url.encodedPath)
+        assertEquals("Someone Song", url.queryParameter("q"))
+    }
+
+    @Test
+    fun searchResultsCarryTheirAlbum() = runTest {
+        reply("""[{"id":7,"trackName":"Song","artistName":"Someone","albumName":"Album","duration":200}]""")
+        assertEquals("Album", client.search("Song").single().albumName)
+    }
+
+    @Test
+    fun aBlankSearchAsksNothing() = runTest {
+        assertEquals(emptyList<Any>(), client.search("   "))
+        assertEquals(0, server.requestCount)
+    }
+
 }
