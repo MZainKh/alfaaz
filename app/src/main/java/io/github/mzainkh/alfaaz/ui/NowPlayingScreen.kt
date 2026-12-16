@@ -355,14 +355,15 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
             TrackText(ui)
         }
     } else {
-        Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ArtImage(ui.art, Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)))
+        // Three lines of text in the height the two-line header took, so the lyrics lose no room.
+        Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            ArtImage(ui.art, Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     ui.state.title,
                     color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
