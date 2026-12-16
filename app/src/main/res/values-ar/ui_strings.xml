@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Arabic. A draft that still needs a native speaker's review.
-    Android Auto's developer settings are English only, so their labels stay in English.
--->
+<!-- Arabic. Android Auto's developer settings are English only, so their labels stay in English. -->
 <resources>
     <string name="card_item">الكلمات</string>
 

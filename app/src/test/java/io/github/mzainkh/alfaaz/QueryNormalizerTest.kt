@@ -90,6 +90,51 @@ class QueryNormalizerTest {
     }
 
     @Test
+    fun picksTheSongOutOfATitleSplitWithPipes() {
+        assertEquals(
+            listOf("Kana Yaari", "Kaifi Khalil x Eva B x Abdul Wahab Bugti"),
+            QueryNormalizer.pipeSegments(
+                "Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti", "Coke Studio Pakistan",
+            ),
+        )
+        assertEquals(
+            listOf("Pasoori", "Ali Sethi x Shae Gill"),
+            QueryNormalizer.pipeSegments("Coke Studio | Season 14 | Pasoori | Ali Sethi x Shae Gill", "Coke Studio Pakistan"),
+        )
+        assertEquals(
+            listOf("Tamally Maak", "تملي معاك"),
+            QueryNormalizer.pipeSegments(
+                "@AmrDiab - Tamally Maak | Official Music Video - HD Version | عمرو دياب - تملي معاك", "Mazzika - مزيكا",
+            ),
+        )
+    }
+
+    @Test
+    fun aTitleWithoutPipesHasNoSegments() {
+        assertEquals(emptyList<String>(), QueryNormalizer.pipeSegments("Song (Official Video)", "Someone"))
+        assertEquals(
+            listOf("A", "B", "C"),
+            QueryNormalizer.pipeSegments("A | B | C | D", "Someone"),
+        )
+    }
+
+    @Test
+    fun aShortTitleInsideAChannelWordIsKept() {
+        assertEquals(
+            listOf("Tu", "Singer"),
+            QueryNormalizer.pipeSegments("Coke Studio | Tu | Singer", "Coke Studio Bharat"),
+        )
+    }
+
+    @Test
+    fun aTitleThatOnlyContainsANoiseWordIsKept() {
+        assertEquals(
+            listOf("Video Games", "Lana Del Rey"),
+            QueryNormalizer.pipeSegments("Video Games | Lana Del Rey | Official Video", "Someone"),
+        )
+    }
+
+    @Test
     fun skeletonsAgreeAcrossArabicAndLatinSpellings() {
         listOf(
             "تملي معاك" to "Tamally maak",
@@ -112,5 +157,25 @@ class QueryNormalizerTest {
         // Vowel marks and letter case don't count.
         assertEquals(QueryNormalizer.skeleton("تملي معاك"), QueryNormalizer.skeleton("تَمَلِّي مَعَاكْ"))
         assertEquals(QueryNormalizer.skeleton("tamally maak"), QueryNormalizer.skeleton("TAMALLY MAAK"))
+    }
+
+    @Test
+    fun arabiziDigitsReadAsTheLettersTheyStandFor() {
+        assertEquals(QueryNormalizer.skeleton("معاك"), QueryNormalizer.skeleton("Ma3ak"))
+        assertEquals(QueryNormalizer.skeleton("حبيبي"), QueryNormalizer.skeleton("7abibi"))
+        assertEquals(QueryNormalizer.skeleton("خليني"), QueryNormalizer.skeleton("5aleeni"))
+        assertEquals(QueryNormalizer.skeleton("سأل"), QueryNormalizer.skeleton("sa2al"))
+    }
+
+    @Test
+    fun aNumberAgainstAnArabicWordStaysANumber() {
+        assertEquals(QueryNormalizer.skeleton("3 دقات"), QueryNormalizer.skeleton("3دقات"))
+        assertEquals(QueryNormalizer.skeleton("3 Daqat"), QueryNormalizer.skeleton("3دقات"))
+    }
+
+    @Test
+    fun aNumberOnItsOwnStaysANumber() {
+        assertEquals("sng2", QueryNormalizer.skeleton("Song 2"))
+        assertEquals("l37", QueryNormalizer.skeleton("Love 37"))
     }
 }
