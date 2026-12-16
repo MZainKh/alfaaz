@@ -123,6 +123,12 @@ class QueryNormalizerTest {
     }
 
     @Test
+    fun aNumberAgainstAnArabicWordStaysANumber() {
+        assertEquals(QueryNormalizer.skeleton("3 دقات"), QueryNormalizer.skeleton("3دقات"))
+        assertEquals(QueryNormalizer.skeleton("3 Daqat"), QueryNormalizer.skeleton("3دقات"))
+    }
+
+    @Test
     fun aNumberOnItsOwnStaysANumber() {
         assertEquals("sng2", QueryNormalizer.skeleton("Song 2"))
         assertEquals("l37", QueryNormalizer.skeleton("Love 37"))

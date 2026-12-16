@@ -83,12 +83,15 @@ object QueryNormalizer {
         return (arabic(a) && latin(b) && !arabic(b)) || (arabic(b) && latin(a) && !arabic(a))
     }
 
-    /** A lone digit touching a letter is Arabizi, as in "Ma3ak"; a number such as "Song 2" is not. */
+    private fun isLatin(char: Char?) =
+        char != null && Character.UnicodeScript.of(char.code) == Character.UnicodeScript.LATIN
+
+    /** A lone digit touching a Latin letter is Arabizi, as in "Ma3ak"; a number such as "Song 2" is not. */
     private fun arabizi(text: String, i: Int): Boolean {
         val before = text.getOrNull(i - 1)
         val after = text.getOrNull(i + 1)
         if (before?.isDigit() == true || after?.isDigit() == true) return false
-        return before?.isLetter() == true || after?.isLetter() == true
+        return isLatin(before) || isLatin(after)
     }
 
     /** Digits that stand for Arabic letters: 2 hamza and 3 ain are dropped like the letters, 5 kha, 7 ha. */
