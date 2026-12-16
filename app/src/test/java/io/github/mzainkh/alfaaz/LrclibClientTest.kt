@@ -147,4 +147,122 @@ class LrclibClientTest {
         reply("", 500)
         client.find(query)
     }
+
+    @Test
+    fun searchesEachPartOfAPipeTitleByNameAlone() = runTest {
+        val pipe = query.copy(title = "Show | Season 1 | Song | Singer", artist = "Show Channel")
+        reply("{}", 404)
+        reply("[]")
+        reply("[]")
+        reply("[${track(synced = "[00:01.00]found")}]")
+        assertEquals("[00:01.00]found", client.find(pipe)?.syncedLyrics)
+        repeat(3) { server.takeRequest() }
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("Song", url.queryParameter("track_name"))
+        assertNull(url.queryParameter("artist_name"))
+    }
+
+    @Test
+    fun aPipeSegmentStillNeedsTheRightLength() = runTest {
+        reply("{}", 404)
+        reply("[]")
+        reply("[]")
+        reply("[${track(duration = 260, synced = "[00:01.00]too long")}]")
+        reply("[]")
+        assertNull(client.find(query.copy(title = "Show | Song | Singer", artist = "Show Channel")))
+        assertEquals(5, server.requestCount)
+    }
+
+    private fun named(name: String, artist: String, duration: Int, synced: String) =
+        """{"trackName":"$name","artistName":"$artist","duration":$duration,"instrumental":false,""" +
+            """"syncedLyrics":"$synced","plainLyrics":"p"}"""
+
+    /** A miss on /api/get, then [candidates] from the first search, and nothing from a second one if it's asked. */
+    private fun searchFinds(vararg candidates: String, secondSearch: Boolean = true) {
+        reply("""{"name":"TrackNotFound"}""", 404)
+        reply("[" + candidates.joinToString() + "]")
+        if (secondSearch) reply("[]")
+    }
+
+    private val arabic = TrackQuery("تملي معاك", "عمرو دياب", null, 267)
+
+    @Test
+    fun acceptsTheSameSongListedUnderALatinTitle() = runTest {
+        searchFinds(
+            named("Saaban alaya", "عمرو دياب", 268, "[00:01.00]another song"),
+            named("Tamally maak", "عمرو دياب", 269, "[00:01.00]right"),
+            secondSearch = false,
+        )
+        assertEquals("[00:01.00]right", client.find(arabic)?.syncedLyrics)
+
+        searchFinds(named("Tamally Maak", "Amr Diab", 266, "[00:01.00]artist in Latin too"), secondSearch = false)
+        assertEquals("[00:01.00]artist in Latin too", client.find(arabic)?.syncedLyrics)
+    }
+
+    @Test
+    fun aLatinTitleMustAlsoMatchTheArtistAndLength() = runTest {
+        listOf(
+            named("Tamally maak", "Someone Else", 269, "[00:01.00]other artist"),
+            named("Tamally maak", "عمرو دياب", 300, "[00:01.00]other recording"),
+            named("Saaban alaya", "عمرو دياب", 267, "[00:01.00]other song"),
+        ).forEach {
+            searchFinds(it)
+            assertNull(it, client.find(arabic))
+        }
+    }
+
+    @Test
+    fun aVeryShortArtistNameIsNotFoundInsideAnother() = runTest {
+        // "A" sits inside almost any name, so a part that short can't vouch for the artist.
+        searchFinds(named("Tamally maak", "Amr Diab", 268, "[00:01.00]another artist"))
+        assertNull(client.find(arabic.copy(artist = "A")))
+    }
+
+    @Test
+    fun tooShortASkeletonIsNotEnough() = runTest {
+        // "آه يا ليل" and "Ah Ya Leil" both come down to two letters, which too many titles share.
+        searchFinds(named("Ah Ya Leil", "شيرين", 300, "[00:01.00]too little to go on"))
+        assertNull(client.find(TrackQuery("آه يا ليل", "شيرين", null, 300)))
+    }
+
+    @Test
+    fun titlesInTheSameScriptStillNeedTheSameWords() = runTest {
+        // "Song" and "Sing" share a skeleton, but within one script the spelling decides.
+        searchFinds(named("Sing", "Someone", 200, "[00:01.00]another song"))
+        assertNull(client.find(TrackQuery("Song", "Someone", null, 200)))
+    }
+
+    @Test
+    fun aPipeSegmentHasNoArtistToMatchAcrossScripts() = runTest {
+        reply("{}", 404)
+        reply("[]")
+        reply("[]")
+        reply("[" + named("Tamally maak", "Show Channel", 200, "[00:01.00]unproven artist") + "]")
+        reply("[]")
+        assertNull(client.find(query.copy(title = "Show | تملي معاك | Singer", artist = "Show Channel")))
+        assertEquals(5, server.requestCount)
+    }
+
+    @Test
+    fun searchesByFreeTextAndListsSyncedResultsFirst() = runTest {
+        reply("[${track("Song (Live)")}, ${track("Song", duration = 90, synced = "[00:01.00]la")}]")
+        val results = client.search("  Someone Song  ")
+        assertEquals(listOf("Song", "Song (Live)"), results.map { it.trackName })
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("/api/search", url.encodedPath)
+        assertEquals("Someone Song", url.queryParameter("q"))
+    }
+
+    @Test
+    fun searchResultsCarryTheirAlbum() = runTest {
+        reply("""[{"id":7,"trackName":"Song","artistName":"Someone","albumName":"Album","duration":200}]""")
+        assertEquals("Album", client.search("Song").single().albumName)
+    }
+
+    @Test
+    fun aBlankSearchAsksNothing() = runTest {
+        assertEquals(emptyList<Any>(), client.search("   "))
+        assertEquals(0, server.requestCount)
+    }
+
 }

@@ -8,6 +8,9 @@ topic-channel synced
 vevo-channel synced
 square-tag synced
 pipe-tag synced
+pipe-show-season synced
+pipe-show-pasoori synced
+pipe-handle-label synced
 feat-in-title synced
 feat-uptown synced
 feat-no-brackets synced
@@ -23,8 +26,9 @@ hindi-romanized synced
 film-suffix synced
 channa synced
 coke-studio synced
-arabic-script none
+arabic-script synced
 arabic-romanized synced
 arabic-three none
+arabic-latin-listing none
 none-podcast none
 none-invented none

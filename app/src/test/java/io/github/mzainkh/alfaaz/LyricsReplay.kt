@@ -24,6 +24,8 @@ data class EvalCase(
     val durationSec: Long? = null,
     val expectTitle: String? = null,
     val expectArtist: String? = null,
+    /** The same song spelled another way, such as in Latin letters for an Arabic title. */
+    val alsoTitles: List<String> = emptyList(),
 )
 
 /** A saved LRCLIB track. The words are never kept, only whether there were any. */

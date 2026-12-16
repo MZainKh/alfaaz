@@ -11,9 +11,12 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonGroupScope
 import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -52,9 +55,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,6 +67,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -160,8 +166,13 @@ class NowPlayingUi(
     val gate: TapGate,
     /** Urdu songs in Nastaliq, as the setting asks. */
     val nastaliq: Boolean = false,
+    /** Opens the lyrics search for this song. */
+    val onSearch: () -> Unit = {},
+    /** Opens the sheet that moves the lyrics earlier or later. */
+    val onTiming: () -> Unit = {},
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit) {
     val lyrics = graph.controller.state.collectAsStateWithLifecycle()
@@ -172,7 +183,15 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
     // The art may still belong to the previous song.
     val art = artwork?.takeIf { it.trackKey == state.trackKey }
     val gate = remember { TapGate() }
-    val ui = NowPlayingUi(state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate, nastaliq)
+    // The song the search sheet was opened for; it closes when another song starts.
+    var searchingFor by rememberSearchTarget(state.trackKey)
+    // Held here, above the controls that fade, so the sheet stays open between taps.
+    var timingFor by rememberSearchTarget(state.trackKey)
+    val ui = NowPlayingUi(
+        state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate, nastaliq,
+        onSearch = { searchingFor = state.trackKey },
+        onTiming = { timingFor = state.trackKey },
+    )
 
     // Controls come up on a touch and fade a few seconds later, unless they are needed in view.
     val context = LocalContext.current
@@ -244,6 +263,15 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
                 ScreenActions(ui, onSettings, Modifier.align(Alignment.TopEnd).then(hideable))
             }
         }
+        if (searchingFor != null && searchingFor == state.trackKey) {
+            LyricsSearchSheet(state, graph.controller, onDismiss = { searchingFor = null })
+        }
+        if (timingFor != null && timingFor == state.trackKey) {
+            // No scrim: people watch the lines while they set the timing.
+            ModalBottomSheet(onDismissRequest = { timingFor = null }, scrimColor = Color.Transparent) {
+                TimingControls(state, graph.controller, Modifier.padding(bottom = 24.dp))
+            }
+        }
     }
 }
 
@@ -267,11 +295,11 @@ fun PlayerPanel(ui: NowPlayingUi, modifier: Modifier = Modifier) {
     Column(modifier.padding(bottom = 8.dp)) {
         PlaybackBar(ui.playback, ui.commands)
         Controls(ui.playback, ui.commands)
-        OffsetRow(ui.state, ui.controller)
+        TimingChip(ui)
     }
 }
 
-/** Refresh and settings, in the corner. */
+/** Refresh, search and settings, in the corner. */
 @Composable
 private fun ScreenActions(ui: NowPlayingUi, onSettings: () -> Unit, modifier: Modifier) {
     var menu by remember { mutableStateOf(false) }
@@ -288,6 +316,15 @@ private fun ScreenActions(ui: NowPlayingUi, onSettings: () -> Unit, modifier: Mo
                         onClick = {
                             menu = false
                             ui.controller.refresh()
+                        },
+                    )
+                    // Also for when the wrong song's lyrics came up.
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_search_lyrics)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                        onClick = {
+                            menu = false
+                            ui.onSearch()
                         },
                     )
                 }
@@ -318,8 +355,9 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
             TrackText(ui)
         }
     } else {
-        Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ArtImage(ui.art, Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
+        // Three lines of text in the height the two-line header took, so the lyrics lose no room.
+        Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            ArtImage(ui.art, Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -337,9 +375,24 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                SourceLine(ui.state)
             }
         }
     }
+}
+
+/** Where the lyrics on screen came from. */
+@Composable
+private fun SourceLine(state: LyricsUiState) {
+    val lyrics = (state.status as? LyricsStatus.Ready)?.lyrics
+    if (lyrics !is Lyrics.Synced && lyrics !is Lyrics.Plain) return
+    Text(
+        stringResource(state.status.label()) + stringResource(R.string.separator) + "LRCLIB",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -440,12 +493,21 @@ fun LyricsPane(ui: NowPlayingUi, modifier: Modifier = Modifier, bottomPadding: D
             if (ui.state.status == LyricsStatus.Loading && rememberAnimationsOn()) {
                 Loading(stringResource(R.string.status_loading))
             } else {
-                Text(
-                    stringResource(ui.state.status.label()),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        stringResource(ui.state.status.label()),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                    // A dead end gets a way out: try again, or look for the song under another name.
+                    when {
+                        ui.state.status == LyricsStatus.Failed ->
+                            TextButton(onClick = ui.controller::refresh) { Text(stringResource(R.string.action_retry)) }
+                        lyrics == Lyrics.NotFound ->
+                            TextButton(onClick = ui.onSearch) { Text(stringResource(R.string.action_search_lyrics)) }
+                    }
+                }
             }
         }
     }
@@ -582,9 +644,21 @@ private fun PlayButton(group: ButtonGroupScope, playing: Boolean, transport: Tra
     }
 }
 
+/** The current offset; a tap opens [TimingControls]. Only synced lyrics have timing to adjust. */
+@Composable
+private fun TimingChip(ui: NowPlayingUi) {
+    if ((ui.state.status as? LyricsStatus.Ready)?.lyrics !is Lyrics.Synced) return
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val offset = stringResource(R.string.offset_value, formatOffset(ui.state.offsetMs))
+        OutlinedButton(onClick = ui.onTiming, modifier = Modifier.heightIn(min = OFFSET_HEIGHT)) {
+            Text(stringResource(R.string.offset_chip, offset), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
+}
+
 /** Earlier, the current offset (tap to reset) and later, joined as one group. Only synced lyrics have timing to adjust. */
 @Composable
-fun OffsetRow(state: LyricsUiState, controller: LyricsController, modifier: Modifier = Modifier) {
+fun TimingControls(state: LyricsUiState, controller: LyricsController, modifier: Modifier = Modifier) {
     if ((state.status as? LyricsStatus.Ready)?.lyrics !is Lyrics.Synced) return
     Row(
         modifier.fillMaxWidth().padding(horizontal = 24.dp),
@@ -626,4 +700,17 @@ private fun LyricsStatus.label(): Int = when (this) {
         Lyrics.Instrumental -> R.string.status_instrumental
         Lyrics.NotFound -> R.string.status_not_found
     }
+}
+
+/**
+ * The song the lyrics search was opened for. It's cleared when another song starts, so the search doesn't open
+ * again by itself if that song comes back later.
+ */
+@Composable
+internal fun rememberSearchTarget(trackKey: String?): MutableState<String?> {
+    val target = rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(trackKey) {
+        if (target.value != trackKey) target.value = null
+    }
+    return target
 }

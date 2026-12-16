@@ -1,5 +1,6 @@
 package io.github.mzainkh.alfaaz.state
 
+import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import kotlinx.coroutines.flow.StateFlow
 
@@ -24,6 +25,12 @@ data class LyricsUiState(
 interface LyricsController {
     val state: StateFlow<LyricsUiState>
     fun refresh() {}
+
+    /** LRCLIB's results for [text], for the user to pick from. Throws when LRCLIB can't be asked. */
+    suspend fun search(text: String): List<LrclibTrack> = emptyList()
+
+    /** Keeps [track] as the lyrics of [trackKey]; ignored unless that song is still playing. */
+    fun pick(trackKey: String, track: LrclibTrack) {}
     fun nudgeOffset(deltaMs: Long) {}
     fun resetOffset() {}
 }

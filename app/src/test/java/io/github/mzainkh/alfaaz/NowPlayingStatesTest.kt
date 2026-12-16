@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -33,6 +34,8 @@ import io.github.mzainkh.alfaaz.ui.LyricsPane
 import io.github.mzainkh.alfaaz.ui.NowPlayingUi
 import io.github.mzainkh.alfaaz.ui.PlayerPanel
 import io.github.mzainkh.alfaaz.ui.TapGate
+import io.github.mzainkh.alfaaz.ui.TimingControls
+import io.github.mzainkh.alfaaz.ui.TrackHeader
 import io.github.mzainkh.alfaaz.ui.waveAmplitude
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
@@ -79,8 +82,20 @@ class NowPlayingStatesTest {
         override fun skipToPrevious() {}
         override fun seekTo(positionMs: Long) {}
     }
+    private var refreshes = 0
+    private var searches = 0
+    private var timings = 0
+    private val nudges = mutableListOf<Long>()
+    private var sheet by mutableStateOf(false)
     private val controller = object : LyricsController {
         override val state = MutableStateFlow(LyricsUiState())
+        override fun refresh() {
+            refreshes++
+        }
+
+        override fun nudgeOffset(deltaMs: Long) {
+            nudges += deltaMs
+        }
     }
 
     private fun playback() = TrackPlaybackState(
@@ -105,10 +120,12 @@ class NowPlayingStatesTest {
         activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         activity.get().setContent {
             val state = LyricsUiState(trackKey = "song", title = "Song", artist = "Artist", status = status, activeIndex = 2)
-            val ui = NowPlayingUi(state, { 2 }, playback(), null, controller, commands, TapGate())
+            val ui = NowPlayingUi(state, { 2 }, playback(), null, controller, commands, TapGate(), onSearch = { searches++ }, onTiming = { timings++ })
             ArtTheme(Color(0xFF008080)) {
                 Column(Modifier.fillMaxSize()) {
+                    TrackHeader(ui)
                     LyricsPane(ui, Modifier.weight(1f).fillMaxWidth())
+                    if (sheet) TimingControls(state, controller)
                     PlayerPanel(ui)
                 }
             }
@@ -131,7 +148,12 @@ class NowPlayingStatesTest {
             val shown = labels()
             assertTrue("$name: $shown", listOf("Previous", "Pause", "Next").all { it in shown })
             // Only synced lyrics have timing to adjust.
-            assertEquals(name, name == "synced", "Earlier" in shown && "Later" in shown)
+            assertEquals(name, name == "synced", "Timing +0.0 s" in shown.map(::plain))
+            // The timing buttons wait in the sheet.
+            assertFalse("$name: $shown", "Earlier" in shown || "Later" in shown)
+            // Only lyrics on screen have a source to name.
+            assertEquals(name, name == "synced", "Synced lyrics · LRCLIB" in shown)
+            assertEquals(name, name == "plain", "Unsynced lyrics · LRCLIB" in shown)
             when (name) {
                 "synced", "plain" -> assertTrue("$name: $shown", "Line 3" in shown)
                 // The moving indicator, described for TalkBack, rather than words on screen.
@@ -141,6 +163,43 @@ class NowPlayingStatesTest {
                 "not found" -> assertTrue("$name: $shown", "No lyrics found" in shown)
             }
         }
+    }
+
+    @Test
+    fun aFailedLookupOffersToTryAgain() {
+        status = LyricsStatus.Failed
+        pass()
+        click("Try again")
+        assertEquals(1, refreshes)
+        assertFalse("Search lyrics" in labels())
+    }
+
+    @Test
+    fun noLyricsOffersASearch() {
+        status = LyricsStatus.Ready(Lyrics.NotFound)
+        pass()
+        click("Search lyrics")
+        assertEquals(1, searches)
+        assertFalse("Try again" in labels())
+    }
+
+    @Test
+    fun theTimingChipAsksForTheSheet() {
+        status = statuses.getValue("synced")
+        pass()
+        click(labels().first { plain(it) == "Timing +0.0 s" })
+        assertEquals(1, timings)
+    }
+
+    @Test
+    fun theTimingSheetMovesTheLyricsEarlierAndLater() {
+        status = statuses.getValue("synced")
+        sheet = true
+        pass()
+        click("Earlier")
+        click("Later")
+        click("Later")
+        assertEquals(listOf(-500L, 500L, 500L), nudges)
     }
 
     @Test
@@ -170,8 +229,22 @@ class NowPlayingStatesTest {
         assertEquals(0f, waveAmplitude(playing = false, animationsOn = false))
     }
 
+    /** Without the invisible marks that keep a number left to right. */
+    private fun plain(text: String) = text.filter { Character.getType(it) != Character.FORMAT.toInt() }
+
     private fun root() =
         ((activity.get().findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0) as RootForTest).semanticsOwner.unmergedRootSemanticsNode
+
+    /** Taps the clickable node holding [text], as TalkBack would. */
+    private fun click(text: String) {
+        fun find(node: SemanticsNode): SemanticsNode? =
+            node.takeIf { it.config.getOrNull(SemanticsProperties.Text)?.any { t -> t.text == text } == true }
+                ?: node.children.firstNotNullOfOrNull(::find)
+        val node = generateSequence(requireNotNull(find(root())) { "no \"$text\" on screen" }) { it.parent }
+            .first { SemanticsActions.OnClick in it.config }
+        node.config[SemanticsActions.OnClick].action!!.invoke()
+        pass()
+    }
 
     /** Every text and description on screen. */
     private fun labels(): Set<String> = collect(root()) { node ->
