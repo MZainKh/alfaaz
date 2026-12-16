@@ -73,9 +73,12 @@ flowchart TD
     old -->|yes| show
     old -->|no| miss["Save and show<br/>'not found'"]
     kept -->|yes| show
-    kept -->|no| failed["Show 'failed',<br/>offer Refresh"]
+    kept -->|no| failed["Show 'failed',<br/>offer Try again"]
+    miss -.-> byhand["Search lyrics"]
 ```
 
+- **Search lyrics** (`ui/LyricsSearch.kt`) searches LRCLIB with the user's own words, and the picked result is
+  saved for that song. A pick for a song that has since changed is dropped.
 - In the database, "not found" counts as usable for a day. After that it no longer stops a new request.
 - The short wait is there because players publish a new song's details in stages.
 - `QueryNormalizer` cleans up titles and artists first and cuts them to 300 characters. If nothing matches, the
@@ -112,6 +115,7 @@ The packages group code by topic and are not strict layers: `state/` uses `media
 | Which player is followed | `media/SessionSelector.kt` |
 | Which lyrics are matched | `lyrics/QueryNormalizer.kt`, `lyrics/LrclibClient.kt` |
 | When a line becomes active | `media/LyricsTicker.kt`, `media/PlaybackClock.kt` |
+| Searching for lyrics by hand | `ui/LyricsSearch.kt` |
 | The car card's text | `media/CardModel.kt` |
 | The car card's picture | `media/CardArt.kt` |
 | Who may connect to the car card | `media/CallerValidator.kt` |
