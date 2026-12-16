@@ -36,8 +36,13 @@ class LrclibClient(
 
         val shortTitle = QueryNormalizer.withoutFeaturing(title)
         val shortArtist = QueryNormalizer.withoutFeaturing(artist)
-        if (shortTitle == title && shortArtist == artist) return null
-        return match(shortTitle, shortArtist, duration)
+        if (shortTitle != title || shortArtist != artist) match(shortTitle, shortArtist, duration)?.let { return it }
+
+        // A channel that splits its titles with | is rarely the artist, so each part is asked about by name alone.
+        for (segment in QueryNormalizer.pipeSegments(title, artist)) {
+            best(body { api.search(track = segment) }.orEmpty(), segment, "", duration)?.let { return it }
+        }
+        return null
     }
 
     /** Everything a free-text search finds, synced lyrics first, for the user to choose from. */

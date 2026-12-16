@@ -83,6 +83,30 @@
         "expectArtist": "Glass Animals"
     },
     {
+        "id": "pipe-show-season",
+        "title": "Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
+        "artist": "Coke Studio Pakistan",
+        "durationSec": 239,
+        "expectTitle": "Kana Yaari",
+        "expectArtist": "Kaifi Khalil"
+    },
+    {
+        "id": "pipe-show-pasoori",
+        "title": "Coke Studio | Season 14 | Pasoori | Ali Sethi x Shae Gill",
+        "artist": "Coke Studio Pakistan",
+        "durationSec": 276,
+        "expectTitle": "Pasoori",
+        "expectArtist": "Shae Gill, Ali Sethi"
+    },
+    {
+        "id": "pipe-handle-label",
+        "title": "@AmrDiab - Tamally Maak | Official Music Video - HD Version | عمرو دياب - تملي معاك",
+        "artist": "Mazzika - مزيكا",
+        "durationSec": 260,
+        "expectTitle": "Tamally Maak",
+        "expectArtist": "Amr Diab"
+    },
+    {
         "id": "feat-in-title",
         "title": "Despacito (feat. Daddy Yankee)",
         "artist": "Luis Fonsi",
