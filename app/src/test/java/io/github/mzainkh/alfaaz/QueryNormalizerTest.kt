@@ -183,4 +183,11 @@ class QueryNormalizerTest {
             QueryNormalizer.pipeSegments("Wings - Live and Let Die | Official Video", "Someone"),
         )
     }
+
+    @Test
+    fun severalVersionWordsTogetherAreStillAVersion() {
+        listOf("Slowed + Reverb", "Slowed & Reverb", "Lofi Remix", "Acoustic and Unplugged").forEach {
+            assertEquals(it, listOf("Song"), QueryNormalizer.pipeSegments("Song - $it | Official Video", "Someone"))
+        }
+    }
 }

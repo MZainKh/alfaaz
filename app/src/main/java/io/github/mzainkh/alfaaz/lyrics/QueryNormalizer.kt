@@ -69,9 +69,10 @@ object QueryNormalizer {
     }
 
     // The whole text must read as a version, so "Live Forever" stays a song. A bracketed note may follow.
+    private const val VERSIONS = "(?:unplugged|live|acoustic|remix|reprise|cover|lofi|lo-fi|slowed|reverb)"
     private val versionWord = Regex(
         """^\s*(?:live\s+(?:at|from|in|on)\b.*|""" +
-            """(?:unplugged|live|acoustic|remix|reprise|cover|lofi|lo-fi|slowed|reverb)""" +
+            """$VERSIONS(?:(?:\s*[+&]\s*|\s+and\s+|\s+)$VERSIONS)*""" +
             """(?:\s+(?:version|session|mix|(?:19|20)\d\d))?\s*(?:[(\[].*)?)$""",
         RegexOption.IGNORE_CASE,
     )
