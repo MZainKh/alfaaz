@@ -110,8 +110,7 @@ installs normally. Registration covers releases already published, so nothing ne
     is checked for Urdu's own letters, so Arabic and Persian songs, and English lines, keep their usual font.
   - Interface in English, Urdu and Arabic, laid out right to left for Urdu and Arabic; the car card's
     texts follow too. Android 13 or newer can pick the app's language separately (Settings → Language);
-    older versions follow the phone's language. The Arabic translation is a draft awaiting review by a
-    native speaker.
+    older versions follow the phone's language.
   - Settings slides in from the side. On Android 14 or newer a back swipe previews the way back: Settings
     shrinks and follows the finger with Now Playing beneath; letting go returns, and a cancelled swipe
     springs back.
@@ -347,10 +346,10 @@ A build signed with another key can't update the published app; uninstall that f
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change. To report a song with missing or wrong
-lyrics, or to tell us how Alfaaz worked on your phone or in a car, pick a form under
-[New issue](https://github.com/MZainKh/alfaaz/issues/new/choose). Plans for the next releases are in the
-[roadmap](https://github.com/MZainKh/alfaaz/discussions/42).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+for how the code fits together. To report a song with missing or wrong lyrics, or to tell us how Alfaaz worked on
+your phone or in a car, pick a form under [New issue](https://github.com/MZainKh/alfaaz/issues/new/choose). Plans
+for the next releases are in the [roadmap](https://github.com/MZainKh/alfaaz/discussions/42).
 
 ## License
 
