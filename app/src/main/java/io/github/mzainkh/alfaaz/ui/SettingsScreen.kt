@@ -169,8 +169,11 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, onClearSaved
             PermissionCard()
         }
         Section(R.string.settings_section_lyrics) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageRow()
             SwitchRow(R.drawable.ic_text_fields, R.string.setting_nastaliq, R.string.setting_nastaliq_hint, settings.urduNastaliq)
+        }
+        // The app's language is not a lyrics setting.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Section(R.string.settings_section_general) { LanguageRow() }
         }
         Section(R.string.settings_section_car) {
             SwitchRow(R.drawable.ic_car, R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)

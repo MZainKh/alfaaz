@@ -58,6 +58,7 @@
     <string name="help_safety_title">حفاظت</string>
     <string name="help_safety_body">گاڑی چلاتے ہوئے بول نہ پڑھیں۔ گاڑی کی اسکرین مسافروں یا کھڑی گاڑی کے لیے ہے۔</string>
     <string name="settings_section_lyrics">بول</string>
+    <string name="settings_section_general">عمومی</string>
     <string name="settings_section_car">گاڑی میں</string>
     <string name="settings_section_storage">اسٹوریج</string>
     <string name="settings_section_testing">ٹیسٹنگ</string>
