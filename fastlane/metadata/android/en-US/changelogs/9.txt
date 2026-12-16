@@ -1,0 +1,1 @@
+The first release published on GitHub, as a signed APK. Lyrics on the phone and on Android Auto's media card, an Urdu and Arabic interface, optional Nastaliq for Urdu songs, and colours and a slowly moving background taken from the album art.
