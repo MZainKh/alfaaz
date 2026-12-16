@@ -59,4 +59,9 @@
     <string name="help_car_body">For a build you installed yourself, turn on \"Unknown sources\" in Android Auto\'s developer settings. Then turn on \"Lyrics on media card\" here and pick Alfaaz from the car\'s music apps.</string>
     <string name="help_safety_title">Safety</string>
     <string name="help_safety_body">Don\'t read lyrics while driving. The car screen is for passengers or a parked car.</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_search_lyrics">Search lyrics</string>
+    <string name="action_search">Search</string>
+    <string name="search_hint">Song and artist</string>
+    <string name="search_none">No matches. Try fewer words.</string>
 </resources>

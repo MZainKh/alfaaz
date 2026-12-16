@@ -122,4 +122,33 @@ class LyricsRepositoryTest {
         repository.lyrics(query)
         assertEquals(0, dao.trims)
     }
+
+    @Test
+    fun aPickedResultBecomesTheSongsLyricsAndKeepsItsOffset() = runTest {
+        api.answer = { null }
+        repository.lyrics(query)
+        repository.setOffset(query.cacheKey, 250)
+        val picked = repository.save(query.cacheKey, LrclibTrack(trackName = "Song", syncedLyrics = "[00:02.00]by hand"))
+        assertEquals(250, picked.offsetMs)
+        assertEquals("by hand", (picked.lyrics as Lyrics.Synced).lines.single().text)
+        // Played again later, the pick comes from the cache.
+        val requests = api.requests
+        assertEquals(picked.lyrics, repository.lyrics(query).lyrics)
+        assertEquals(requests, api.requests)
+    }
+
+    @Test
+    fun aPickStartedBeforeAClearIsDropped() = runTest {
+        val stamp = repository.stamp()
+        repository.clear()
+        repository.save(query.cacheKey, LrclibTrack(trackName = "Song", plainLyrics = "by hand"), stamp)
+        assert(dao.rows.isEmpty())
+    }
+
+    @Test
+    fun searchAsksLrclib() = runTest {
+        api.searchAnswer = { listOf(LrclibTrack(trackName = it)) }
+        assertEquals(listOf("Someone Song"), repository.search("Someone Song").map { it.trackName })
+    }
+
 }

@@ -88,4 +88,29 @@ class QueryNormalizerTest {
         assertEquals("Song", QueryNormalizer.title("Two - Song", "Two"))
         assertEquals("Song", QueryNormalizer.title("One - Song", "One"))
     }
+
+    @Test
+    fun skeletonsAgreeAcrossArabicAndLatinSpellings() {
+        listOf(
+            "تملي معاك" to "Tamally maak",
+            "عمرو دياب" to "Amr Diab",
+            "نور العين" to "Nour El Ain",
+            "3 دقات" to "3 Daqat",
+            // Urdu letters: ٹ, ھ, ڑ and ی.
+            "علی سیٹھی" to "Ali Sethi",
+            "پسوڑی" to "Pasoori",
+        ).forEach { (arabic, latin) ->
+            assertEquals("$arabic / $latin", QueryNormalizer.skeleton(latin), QueryNormalizer.skeleton(arabic))
+        }
+        assertEquals("tmlmk", QueryNormalizer.skeleton("تملي معاك"))
+    }
+
+    @Test
+    fun skeletonsOfDifferentTitlesDiffer() {
+        assertTrue(QueryNormalizer.skeleton("تملي معاك") != QueryNormalizer.skeleton("Saaban alaya"))
+        assertTrue(QueryNormalizer.skeleton("نور العين") != QueryNormalizer.skeleton("El Alem Alla"))
+        // Vowel marks and letter case don't count.
+        assertEquals(QueryNormalizer.skeleton("تملي معاك"), QueryNormalizer.skeleton("تَمَلِّي مَعَاكْ"))
+        assertEquals(QueryNormalizer.skeleton("tamally maak"), QueryNormalizer.skeleton("TAMALLY MAAK"))
+    }
 }

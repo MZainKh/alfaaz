@@ -19,6 +19,8 @@ data class LrclibTrack(
     val instrumental: Boolean = false,
     val plainLyrics: String? = null,
     val syncedLyrics: String? = null,
+    val albumName: String? = null,
+    val id: Long? = null,
 )
 
 /** https://lrclib.net/docs. Null query parameters are omitted. */

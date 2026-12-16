@@ -332,6 +332,10 @@
         "status": 404
     },
     {
+        "request": "/api/get?artist_name=عمرو دياب&duration=222&track_name=صعبان عليا",
+        "status": 404
+    },
+    {
         "request": "/api/get?artist_name=عمرو دياب&duration=267&track_name=تملي معاك",
         "status": 404
     },
@@ -497,6 +501,10 @@
     },
     {
         "request": "/api/search?artist_name=عمرو دياب&track_name=تملي معاك",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=عمرو دياب&track_name=صعبان عليا",
         "status": 200
     },
     {
@@ -691,5 +699,9 @@
                 "plain": true
             }
         ]
+    },
+    {
+        "request": "/api/search?q=عمرو دياب صعبان عليا",
+        "status": 200
     }
 ]
