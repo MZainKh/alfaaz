@@ -64,4 +64,9 @@
     <string name="settings_section_car">في السيارة</string>
     <string name="settings_section_storage">التخزين</string>
     <string name="settings_section_testing">الاختبار</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_search_lyrics">ابحث عن كلمات الأغنية</string>
+    <string name="action_search">ابحث</string>
+    <string name="search_hint">اسم الأغنية أو الفنان</string>
+    <string name="search_none">لا توجد نتائج. جرّب كلمات أقل.</string>
 </resources>

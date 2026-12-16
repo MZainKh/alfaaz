@@ -61,4 +61,9 @@
     <string name="settings_section_car">گاڑی میں</string>
     <string name="settings_section_storage">اسٹوریج</string>
     <string name="settings_section_testing">ٹیسٹنگ</string>
+    <string name="action_retry">دوبارہ کوشش کریں</string>
+    <string name="action_search_lyrics">بول تلاش کریں</string>
+    <string name="action_search">تلاش کریں</string>
+    <string name="search_hint">گانا اور گلوکار</string>
+    <string name="search_none">کچھ نہیں ملا۔ کم لفظوں سے تلاش کریں۔</string>
 </resources>

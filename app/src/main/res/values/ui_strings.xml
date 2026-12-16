@@ -63,4 +63,9 @@
     <string name="settings_section_car">In the car</string>
     <string name="settings_section_storage">Storage</string>
     <string name="settings_section_testing">Testing</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_search_lyrics">Search lyrics</string>
+    <string name="action_search">Search</string>
+    <string name="search_hint">Song and artist</string>
+    <string name="search_none">No matches. Try fewer words.</string>
 </resources>
