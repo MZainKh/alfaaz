@@ -135,6 +135,31 @@ class QueryNormalizerTest {
     }
 
     @Test
+    fun skeletonsAgreeAcrossArabicAndLatinSpellings() {
+        listOf(
+            "تملي معاك" to "Tamally maak",
+            "عمرو دياب" to "Amr Diab",
+            "نور العين" to "Nour El Ain",
+            "3 دقات" to "3 Daqat",
+            // Urdu letters: ٹ, ھ, ڑ and ی.
+            "علی سیٹھی" to "Ali Sethi",
+            "پسوڑی" to "Pasoori",
+        ).forEach { (arabic, latin) ->
+            assertEquals("$arabic / $latin", QueryNormalizer.skeleton(latin), QueryNormalizer.skeleton(arabic))
+        }
+        assertEquals("tmlmk", QueryNormalizer.skeleton("تملي معاك"))
+    }
+
+    @Test
+    fun skeletonsOfDifferentTitlesDiffer() {
+        assertTrue(QueryNormalizer.skeleton("تملي معاك") != QueryNormalizer.skeleton("Saaban alaya"))
+        assertTrue(QueryNormalizer.skeleton("نور العين") != QueryNormalizer.skeleton("El Alem Alla"))
+        // Vowel marks and letter case don't count.
+        assertEquals(QueryNormalizer.skeleton("تملي معاك"), QueryNormalizer.skeleton("تَمَلِّي مَعَاكْ"))
+        assertEquals(QueryNormalizer.skeleton("tamally maak"), QueryNormalizer.skeleton("TAMALLY MAAK"))
+    }
+
+    @Test
     fun aVersionAfterTheDashKeepsTheSongBeforeIt() {
         assertEquals(
             listOf("Tum Hi Ho", "Arijit Singh"),
@@ -147,6 +172,15 @@ class QueryNormalizerTest {
         assertEquals(
             listOf("Kana Yaari", "Coke Studio"),
             QueryNormalizer.pipeSegments("Kaifi Khalil - Kana Yaari | Coke Studio", "Someone"),
+        )
+    }
+
+    @Test
+    fun aSongThatStartsWithAVersionWordIsKept() {
+        assertEquals(listOf("Live Forever"), QueryNormalizer.pipeSegments("Oasis - Live Forever | Official Video", "Someone"))
+        assertEquals(
+            listOf("Live and Let Die"),
+            QueryNormalizer.pipeSegments("Wings - Live and Let Die | Official Video", "Someone"),
         )
     }
 }
