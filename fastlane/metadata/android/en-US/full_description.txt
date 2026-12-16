@@ -6,6 +6,7 @@ Alfaaz shows time-synced lyrics for whatever is playing on the phone, such as Sp
 <li>Large lyrics over the blurred album art. The screen takes its colours from the art.</li>
 <li>Tap a line to jump there, when the player allows seeking.</li>
 <li>A per-song timing offset for lyrics that run early or late, and a refresh.</li>
+<li>Search LRCLIB by hand when no lyrics are found or they belong to another song.</li>
 <li>Controls the player: previous, play or pause, next.</li>
 <li>Optional Nastaliq for Urdu songs, the flowing style of Urdu calligraphy.</li>
 <li>Interface in English, Urdu and Arabic, laid out right to left for Urdu and Arabic.</li>
@@ -18,6 +19,7 @@ With <i>Lyrics on media card</i> turned on, the line being sung is drawn over th
 <ul>
 <li>No accounts and no analytics.</li>
 <li>For each new song the app sends the title, artist, album and length to lrclib.net.</li>
+<li>What you type in Search lyrics is sent to lrclib.net as you typed it.</li>
 <li>To show the album art, the app downloads the art link the player provides, over https only.</li>
 <li>Notification access is needed because it is the only way Android lets an app see other apps' media sessions. Notifications are never read.</li>
 <li>Lyrics for the 1,000 most recently fetched songs are cached on the phone and left out of backups. Settings, Clear saved lyrics deletes them.</li>
