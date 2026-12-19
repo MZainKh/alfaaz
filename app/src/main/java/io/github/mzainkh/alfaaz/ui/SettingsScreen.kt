@@ -17,6 +17,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.annotation.StringRes
@@ -355,7 +357,10 @@ private fun DesktopHeadUnitRow() {
         R.drawable.ic_desktop,
         stringResource(R.string.help_dhu_title),
         hint = null,
-        Modifier.toggleable(open, role = Role.Button) { open = it },
+        Modifier
+            .clickable(role = Role.Button) { open = !open }
+            // Not a checkbox: screen readers hear that the row expands and collapses.
+            .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
     ) {
         Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, Modifier.rotate(if (open) 180f else 0f))
     }

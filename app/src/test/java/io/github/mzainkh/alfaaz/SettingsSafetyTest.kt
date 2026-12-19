@@ -87,20 +87,47 @@ class SettingsSafetyTest {
         assertFalse(view.filterTouchesWhenObscured)
     }
 
+    /** Shows the Settings screen and returns the view that draws it. */
+    private fun showSettings(): View {
+        activity.setContent { SettingsScreen(io.github.mzainkh.alfaaz.Settings(activity), hasAccess = true, onBack = {}) }
+        shadowOf(Looper.getMainLooper()).idle()
+        return (activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
+    }
+
+    /** The clickable row titled [title]. A node keeps the state it was read with, so look again after a click. */
+    private fun row(root: View, title: Int): SemanticsNode {
+        fun find(node: SemanticsNode): SemanticsNode? =
+            node.takeIf { it.config.getOrNull(SemanticsProperties.Text)?.any { t -> t.text == activity.getString(title) } == true }
+                ?: node.children.firstNotNullOfOrNull(::find)
+        return generateSequence(find((root as RootForTest).semanticsOwner.unmergedRootSemanticsNode)) { it.parent }
+            .first { SemanticsActions.OnClick in it.config }
+    }
+
+    private fun click(row: SemanticsNode) {
+        row.config[SemanticsActions.OnClick].action!!.invoke()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** TalkBack should say the row expands and collapses, not that it is a checkbox. */
+    @Test
+    fun theHeadUnitRowExpandsAndCollapses() {
+        val root = showSettings()
+        val folded = row(root, R.string.help_dhu_title)
+        assertFalse(SemanticsProperties.ToggleableState in folded.config)
+        assertTrue(SemanticsActions.Expand in folded.config)
+        assertFalse(SemanticsActions.Collapse in folded.config)
+        click(folded)
+        val open = row(root, R.string.help_dhu_title)
+        assertTrue(SemanticsActions.Collapse in open.config)
+        assertFalse(SemanticsActions.Expand in open.config)
+    }
+
     /** A confirmation dialog is its own window, so the screen's filter doesn't cover its buttons. */
     @Test
     fun theClearConfirmationFiltersObscuredTouchesToo() {
-        activity.setContent { SettingsScreen(io.github.mzainkh.alfaaz.Settings(activity), hasAccess = true, onBack = {}) }
-        shadowOf(Looper.getMainLooper()).idle()
-        val root = (activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
+        val root = showSettings()
         assertTrue(root.filterTouchesWhenObscured)
-        fun find(node: SemanticsNode): SemanticsNode? =
-            node.takeIf { it.config.getOrNull(SemanticsProperties.Text)?.any { t -> t.text == activity.getString(R.string.setting_clear) } == true }
-                ?: node.children.firstNotNullOfOrNull(::find)
-        val row = generateSequence(find((root as RootForTest).semanticsOwner.unmergedRootSemanticsNode)) { it.parent }
-            .first { SemanticsActions.OnClick in it.config }
-        row.config[SemanticsActions.OnClick].action!!.invoke()
-        shadowOf(Looper.getMainLooper()).idle()
+        click(row(root, R.string.setting_clear))
         val dialog = ShadowDialog.getLatestDialog()
         assertTrue(dialog.isShowing)
         fun views(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { views(g.getChildAt(it)) } } ?: emptyList())
