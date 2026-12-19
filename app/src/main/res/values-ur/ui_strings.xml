@@ -25,6 +25,7 @@
     <string name="offset_earlier">پہلے</string>
     <string name="offset_later">بعد میں</string>
     <string name="offset_value">%1$s سیکنڈ</string>
+    <string name="offset_chip">ٹائمنگ %1$s</string>
     <string name="separator">" · "</string>
 
     <string name="access_title">نوٹیفکیشن تک رسائی درکار ہے</string>

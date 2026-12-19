@@ -26,6 +26,7 @@
     <string name="offset_later">Later</string>
     <string name="offset_value">%1$s s</string>
     <!-- Joins the parts of one line, such as artist and album. -->
+    <string name="offset_chip">Timing %1$s</string>
     <string name="separator">" · "</string>
 
     <string name="access_title">Notification access needed</string>
