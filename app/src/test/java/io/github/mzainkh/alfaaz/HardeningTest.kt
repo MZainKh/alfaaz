@@ -439,4 +439,12 @@ class CardServiceStartTest {
         assertNull(service.onGetRoot("some.app", 10_020, null))
         assertNull(service.onGetRoot("com.google.android.projection.gearhead", 10_021, null))
     }
+
+    /** The service is exported, so any app can start it: a start must not keep Alfaaz running or come back. */
+    @Test
+    fun aStartIsNotStickyAndStopsAgain() {
+        val service = org.robolectric.Robolectric.setupService(io.github.mzainkh.alfaaz.media.LyricsCardService::class.java)
+        assertEquals(android.app.Service.START_NOT_STICKY, service.onStartCommand(null, 0, 1))
+        assertTrue(org.robolectric.Shadows.shadowOf(service).isStoppedBySelf)
+    }
 }
