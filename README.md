@@ -97,7 +97,8 @@ installs normally. Registration covers releases already published, so nothing ne
 - Fetches synced lyrics, falls back to plain lyrics, and caches both. "Not found" is retried after a day.
 - When a lookup fails, **Try again** asks once more. When no lyrics are found, or they belong to another song,
   **Search lyrics** (also in the ⋮ menu) searches LRCLIB with words you can edit. The result you pick stays
-  with that song: **Refresh** fetches the same LRCLIB entry again for any fixes, and only another pick changes it.
+  with that song, marked "Picked by you": **Refresh** fetches the same LRCLIB entry again for any fixes, and only
+  another pick changes it.
 - Shows the album art, artist and album the player reports, and controls the player: previous, play or
   pause, next.
 - Phone: large lyrics over the blurred album art, as in a music player's lyrics view.

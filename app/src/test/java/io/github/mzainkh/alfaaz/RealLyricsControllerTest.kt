@@ -225,6 +225,7 @@ class RealLyricsControllerTest {
         runCurrent()
         val lyrics = (controller.state.value.status as LyricsStatus.Ready).lyrics as Lyrics.Synced
         assertEquals("by hand", lyrics.lines.single().text)
+        assertTrue((controller.state.value.status as LyricsStatus.Ready).picked)
     }
 
     @Test

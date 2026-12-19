@@ -166,6 +166,17 @@ class LyricsRepositoryTest {
     }
 
     @Test
+    fun storedLyricsSayWhetherTheUserPickedThem() = runTest {
+        api.answer = { LrclibTrack(trackName = it, syncedLyrics = "[00:01.00]$it", id = 7) }
+        assertFalse(repository.lyrics(query).picked)
+        assertTrue(repository.save(query.cacheKey, LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]by hand", id = 42)).picked)
+        // Read back from the cache, and after a refresh fetches the record again.
+        assertTrue(repository.lyrics(query).picked)
+        api.recordAnswer = { LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]again", id = it) }
+        assertTrue(repository.lyrics(query, refresh = true).picked)
+    }
+
+    @Test
     fun aPickStartedBeforeAClearIsDropped() = runTest {
         val stamp = repository.stamp()
         repository.clear()

@@ -13,7 +13,7 @@ const val MAX_CACHED_SONGS = 1000
 /** Timing corrections kept; the least recently changed go first. */
 const val MAX_SAVED_OFFSETS = 1000
 
-data class StoredLyrics(val lyrics: Lyrics, val offsetMs: Long)
+data class StoredLyrics(val lyrics: Lyrics, val offsetMs: Long, val picked: Boolean = false)
 
 class LyricsRepository(
     private val client: LrclibClient,
@@ -116,5 +116,6 @@ class LyricsRepository(
     private suspend fun stored(entity: LyricsEntity) = StoredLyrics(
         LrcParser.toLyrics(entity.synced, entity.plain, entity.instrumental),
         dao.offset(entity.trackKey) ?: 0,
+        entity.picked,
     )
 }

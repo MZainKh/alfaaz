@@ -11,6 +11,7 @@
     <string name="status_unsynced">Unsynced lyrics, see phone</string>
     <string name="status_synced">Synced lyrics</string>
     <string name="status_plain">Unsynced lyrics</string>
+    <string name="source_picked">Picked by you</string>
 
     <string name="action_refresh">Refresh</string>
     <string name="action_play">Play</string>
