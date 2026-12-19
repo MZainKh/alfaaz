@@ -37,9 +37,13 @@ class FakeApi : LrclibApi {
 class FakeDao : LyricsDao {
     val rows = mutableMapOf<String, LyricsEntity>()
 
+    /** Writes fail, as they do when the phone's storage is full. */
+    var full = false
+
     override suspend fun find(trackKey: String) = rows[trackKey]
 
     override suspend fun upsert(entity: LyricsEntity) {
+        check(!full) { "disk full" }
         rows[entity.trackKey] = entity
     }
 
@@ -51,6 +55,7 @@ class FakeDao : LyricsDao {
     private val changed = mutableMapOf<String, Long>()
 
     override suspend fun upsertOffset(entity: OffsetEntity) {
+        check(!full) { "disk full" }
         offsets[entity.trackKey] = entity.offsetMs
         changed[entity.trackKey] = entity.changedAt
     }
