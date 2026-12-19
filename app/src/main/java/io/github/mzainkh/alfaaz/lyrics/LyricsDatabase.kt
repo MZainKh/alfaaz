@@ -1,5 +1,6 @@
 package io.github.mzainkh.alfaaz.lyrics
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -21,11 +22,16 @@ data class LyricsEntity(
     val fetchedAt: Long,
 )
 
-/** The user's timing correction for a song. Kept apart from the cache, so evicting lyrics never loses it. */
+/**
+ * The user's timing correction for a song. Kept apart from the cache, so evicting lyrics never loses it. It has
+ * its own limit instead, by [changedAt], since the rows also record which songs were played.
+ */
 @Entity(tableName = "offsets")
 data class OffsetEntity(
     @PrimaryKey val trackKey: String,
     val offsetMs: Long,
+    // Rows from version 2 have no time, so they count as the oldest.
+    @ColumnInfo(defaultValue = "0") val changedAt: Long,
 )
 
 @Dao
@@ -44,6 +50,13 @@ interface LyricsDao {
 
     @Query("DELETE FROM offsets WHERE trackKey = :trackKey")
     suspend fun deleteOffset(trackKey: String)
+
+    @Query("SELECT COUNT(*) FROM offsets")
+    suspend fun countOffsets(): Int
+
+    /** Keeps the [keep] most recently changed offsets. */
+    @Query("DELETE FROM offsets WHERE trackKey NOT IN (SELECT trackKey FROM offsets ORDER BY changedAt DESC LIMIT :keep)")
+    suspend fun trimOffsets(keep: Int)
 
     @Query("SELECT COUNT(*) FROM lyrics")
     suspend fun count(): Int
@@ -65,7 +78,7 @@ interface LyricsDao {
     }
 }
 
-@Database(entities = [LyricsEntity::class, OffsetEntity::class], version = 2, exportSchema = true)
+@Database(entities = [LyricsEntity::class, OffsetEntity::class], version = 3, exportSchema = true)
 abstract class LyricsDatabase : RoomDatabase() {
     abstract fun lyrics(): LyricsDao
 }
@@ -82,5 +95,12 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("INSERT INTO lyrics_new SELECT trackKey, synced, plain, instrumental, fetchedAt FROM lyrics")
         db.execSQL("DROP TABLE lyrics")
         db.execSQL("ALTER TABLE lyrics_new RENAME TO lyrics")
+    }
+}
+
+/** Version 3 records when each offset changed, so the table can be kept to a limit. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE offsets ADD COLUMN `changedAt` INTEGER NOT NULL DEFAULT 0")
     }
 }

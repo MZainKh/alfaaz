@@ -160,6 +160,38 @@ class QueryNormalizerTest {
     }
 
     @Test
+    fun aVersionAfterTheDashKeepsTheSongBeforeIt() {
+        assertEquals(
+            listOf("Tum Hi Ho", "Arijit Singh"),
+            QueryNormalizer.pipeSegments("Tum Hi Ho - Unplugged | Arijit Singh", "Someone"),
+        )
+        assertEquals(
+            listOf("Pasoori", "Ali Sethi"),
+            QueryNormalizer.pipeSegments("Pasoori - Live at Lahore | Ali Sethi", "Someone"),
+        )
+        assertEquals(
+            listOf("Kana Yaari", "Coke Studio"),
+            QueryNormalizer.pipeSegments("Kaifi Khalil - Kana Yaari | Coke Studio", "Someone"),
+        )
+    }
+
+    @Test
+    fun aSongThatStartsWithAVersionWordIsKept() {
+        assertEquals(listOf("Live Forever"), QueryNormalizer.pipeSegments("Oasis - Live Forever | Official Video", "Someone"))
+        assertEquals(
+            listOf("Live and Let Die"),
+            QueryNormalizer.pipeSegments("Wings - Live and Let Die | Official Video", "Someone"),
+        )
+    }
+
+    @Test
+    fun severalVersionWordsTogetherAreStillAVersion() {
+        listOf("Slowed + Reverb", "Slowed & Reverb", "Lofi Remix", "Acoustic and Unplugged").forEach {
+            assertEquals(it, listOf("Song"), QueryNormalizer.pipeSegments("Song - $it | Official Video", "Someone"))
+        }
+    }
+
+    @Test
     fun arabiziDigitsReadAsTheLettersTheyStandFor() {
         assertEquals(QueryNormalizer.skeleton("معاك"), QueryNormalizer.skeleton("Ma3ak"))
         assertEquals(QueryNormalizer.skeleton("حبيبي"), QueryNormalizer.skeleton("7abibi"))
