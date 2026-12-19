@@ -34,20 +34,21 @@ import io.github.mzainkh.alfaaz.AppGraph
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private enum class Page { NOW_PLAYING, SETTINGS }
+private enum class Page { WELCOME, NOW_PLAYING, SETTINGS }
 
 /** Rounded corners on Settings while a back swipe shrinks it, as Android's own back preview has. */
 private val PREVIEW_CORNER = 28.dp
 
 /**
- * Now playing, with settings one tap away. Without notification access the app opens on settings.
+ * Now playing, with settings one tap away. Without notification access the app opens on a welcome page that
+ * explains it, and moves on once it is on.
  * Settings slides in from the end of the line. A back swipe shrinks it and lets Now Playing show beneath;
  * letting go goes back, and cancelling springs it back.
  */
 @Composable
 fun MainScreen(graph: AppGraph) {
     val hasAccess = rememberNotificationAccess()
-    var page by rememberSaveable { mutableStateOf(if (hasAccess) Page.NOW_PLAYING else Page.SETTINGS) }
+    var page by rememberSaveable { mutableStateOf(if (hasAccess) Page.NOW_PLAYING else Page.WELCOME) }
     val pages = remember { SeekableTransitionState(page) }
     // How far a back swipe has gone (0 while there is none), and from which side.
     val swipe = remember { Animatable(0f) }
@@ -56,6 +57,10 @@ fun MainScreen(graph: AppGraph) {
     val leaving = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val motion = MaterialTheme.motionScheme
+
+    LaunchedEffect(hasAccess) {
+        if (hasAccess && page == Page.WELCOME) page = Page.NOW_PLAYING
+    }
 
     // A tap, or the end of a swipe, moves the pages to where they should be.
     LaunchedEffect(page) {
@@ -99,13 +104,14 @@ fun MainScreen(graph: AppGraph) {
                 // Now Playing waits underneath; Settings moves with the finger and is drawn on top.
                 (EnterTransition.None togetherWith ExitTransition.KeepUntilTransitionsFinished).apply { targetContentZIndex = -1f }
             } else {
-                val sign = slideSign(toSettings = targetState == Page.SETTINGS, rtl = rtl)
+                val sign = slideSign(toSettings = targetState == Page.SETTINGS || initialState == Page.WELCOME, rtl = rtl)
                 (slideInHorizontally(motion.defaultSpatialSpec()) { it * sign / 4 } + fadeIn(motion.defaultEffectsSpec()))
                     .togetherWith(slideOutHorizontally(motion.defaultSpatialSpec()) { -it * sign / 4 } + fadeOut(motion.defaultEffectsSpec()))
             }
         },
     ) { shown ->
         when (shown) {
+            Page.WELCOME -> WelcomeScreen(onLater = { page = Page.NOW_PLAYING })
             Page.NOW_PLAYING -> NowPlayingScreen(graph, hasAccess, onSettings = { page = Page.SETTINGS })
             Page.SETTINGS -> Box(
                 Modifier.fillMaxSize().graphicsLayer {
