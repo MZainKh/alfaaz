@@ -82,7 +82,11 @@ flowchart TD
 - In the database, "not found" counts as usable for a day. After that it no longer stops a new request.
 - The short wait is there because players publish a new song's details in stages.
 - `QueryNormalizer` cleans up titles and artists first and cuts them to 300 characters. If nothing matches, the
-  search is repeated without featured artists.
+  search is repeated without featured artists. A title split with `|`, as labels and shows write them, is then
+  searched part by part.
+- A result needs about the same length (3 seconds either way) and the same title. A title that only contains the
+  other also needs the same artist, and a part of a split title needs its artist or album named in the rest of the
+  title or by the channel (`NamesIn`). Nothing is asked about videos over an hour, the longest song LRCLIB accepts.
 - LRCLIB asks clients to send one request at a time, so `LyricsRepository` queues them. Replies over 2 MB are
   refused.
 - Saving keeps the 1,000 most recently fetched songs. Timing offsets live in their own table, so dropping a

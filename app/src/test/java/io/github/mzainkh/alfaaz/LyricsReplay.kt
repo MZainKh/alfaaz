@@ -37,6 +37,7 @@ data class SavedTrack(
     val instrumental: Boolean = false,
     val synced: Boolean = false,
     val plain: Boolean = false,
+    val album: String? = null,
 ) {
     /** What the client is served: the saved facts with stand-in words. */
     fun served() = LrclibTrack(
@@ -46,6 +47,7 @@ data class SavedTrack(
         instrumental,
         plainLyrics = "first stand-in line\nsecond stand-in line".takeIf { plain },
         syncedLyrics = "[00:01.00] first stand-in line\n[00:05.00] second stand-in line".takeIf { synced },
+        albumName = album,
     )
 
     companion object {
@@ -56,6 +58,7 @@ data class SavedTrack(
             track.instrumental,
             synced = !track.syncedLyrics.isNullOrBlank(),
             plain = !track.plainLyrics.isNullOrBlank(),
+            album = track.albumName,
         )
     }
 }

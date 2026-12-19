@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.QueueDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -154,7 +155,7 @@ class LrclibClientTest {
         reply("{}", 404)
         reply("[]")
         reply("[]")
-        reply("[${track(synced = "[00:01.00]found")}]")
+        reply("[" + named("Song", "Singer", 200, "[00:01.00]found") + "]")
         assertEquals("[00:01.00]found", client.find(pipe)?.syncedLyrics)
         repeat(3) { server.takeRequest() }
         val url = server.takeRequest().requestUrl!!
@@ -173,8 +174,8 @@ class LrclibClientTest {
         assertEquals(5, server.requestCount)
     }
 
-    private fun named(name: String, artist: String, duration: Int, synced: String) =
-        """{"trackName":"$name","artistName":"$artist","duration":$duration,"instrumental":false,""" +
+    private fun named(name: String, artist: String, duration: Int, synced: String, album: String = "") =
+        """{"trackName":"$name","artistName":"$artist","albumName":"$album","duration":$duration,"instrumental":false,""" +
             """"syncedLyrics":"$synced","plainLyrics":"p"}"""
 
     /** A miss on /api/get, then [candidates] from the first search, and nothing from a second one if it's asked. */
@@ -241,6 +242,55 @@ class LrclibClientTest {
         reply("[]")
         assertNull(client.find(query.copy(title = "Show | تملي معاك | Singer", artist = "Show Channel")))
         assertEquals(5, server.requestCount)
+    }
+
+    @Test
+    fun aSimilarTitleCountsOnlyForTheSameArtist() = runTest {
+        val home = TrackQuery("Home", "Someone", null, 240)
+        searchFinds(named("Home Again", "Another Band", 241, "[00:01.00]another song"))
+        assertNull(client.find(home))
+
+        searchFinds(named("Home Again", "Someone & Friend", 241, "[00:01.00]same artist"), secondSearch = false)
+        assertEquals("[00:01.00]same artist", client.find(home)?.syncedLyrics)
+    }
+
+    @Test
+    fun aLengthMayDifferByThreeSecondsAndNoMore() = runTest {
+        searchFinds(named("Song", "Someone", 203, "[00:01.00]close"), secondSearch = false)
+        assertEquals("[00:01.00]close", client.find(query)?.syncedLyrics)
+        searchFinds(named("Song", "Someone", 204, "[00:01.00]another recording"))
+        assertNull(client.find(query))
+    }
+
+    @Test
+    fun anEqualTitleMayNameTheArtistDifferently() = runTest {
+        searchFinds(named("Song", "Some One Official", 200, "[00:01.00]right"), secondSearch = false)
+        assertEquals("[00:01.00]right", client.find(query)?.syncedLyrics)
+    }
+
+    @Test
+    fun aPipeSegmentNeedsItsArtistOrAlbumNamedBesideIt() = runTest {
+        suspend fun finds(title: String, artist: String, album: String = ""): Boolean {
+            server.dispatcher = QueueDispatcher()
+            reply("{}", 404)
+            repeat(2) { reply("[]") }
+            repeat(3) { reply("[" + named("Song", artist, 200, "[00:01.00]a", album) + "]") }
+            return client.find(query.copy(title = title, artist = "A Channel")) != null
+        }
+        listOf("Another Singer", "Morn", "A", "Song", "").forEach {
+            assertEquals(it, false, finds("Song | Morning Routine | Day 12", it, album = "Song"))
+        }
+        assertEquals(true, finds("Song | Film | The Singer, Second Singer", "Second Singer feat. Unknown"))
+        assertEquals(true, finds("Song | @TheSinger", "The Singer"))
+        assertEquals(true, finds("Song | علي سيتي", "Ali Seti"))
+        assertEquals(true, finds("Song | Live Session", "A Channel"))
+        assertEquals(true, finds("Song | The Film | An Actor", "Another Singer", album = "The Film (Original Soundtrack)"))
+    }
+
+    @Test
+    fun aVideoLongerThanAnySongAsksNothing() = runTest {
+        assertNull(client.find(query.copy(durationSec = 3_601)))
+        assertEquals(0, server.requestCount)
     }
 
     @Test

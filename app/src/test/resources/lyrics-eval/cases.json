@@ -107,6 +107,30 @@
         "expectArtist": "Amr Diab"
     },
     {
+        "id": "pipe-film-label",
+        "title": "Tera Ban Jaunga | Kabir Singh | Shahid K, Kiara A, Sandeep V | Tulsi Kumar, Akhil Sachdeva",
+        "artist": "T-Series",
+        "durationSec": 236,
+        "expectTitle": "Tera Ban Jaunga",
+        "expectArtist": "Akhil Sachdeva"
+    },
+    {
+        "id": "pipe-film-composer",
+        "title": "Apna Bana Le - Full Audio | Bhediya | Varun Dhawan, Kriti Sanon| Sachin-Jigar,Arijit Singh,Amitabh B",
+        "artist": "Zee Music Company",
+        "durationSec": 261,
+        "expectTitle": "Apna Bana Le",
+        "expectArtist": "Arijit Singh"
+    },
+    {
+        "id": "pipe-film-no-singer",
+        "title": "Raabta | Agent Vinod | Saif Ali Khan",
+        "artist": "T-Series",
+        "durationSec": 243,
+        "expectTitle": "Raabta",
+        "expectArtist": "Arijit Singh"
+    },
+    {
         "id": "feat-in-title",
         "title": "Despacito (feat. Daddy Yankee)",
         "artist": "Luis Fonsi",
@@ -271,5 +295,47 @@
         "title": "Zzqx Lantern Placeholder Song 9138",
         "artist": "The Placeholder Quartet",
         "durationSec": 181
+    },
+    {
+        "id": "none-other-length",
+        "title": "Someone Like You (Live at the Royal Albert Hall)",
+        "artist": "Adele",
+        "durationSec": 365
+    },
+    {
+        "id": "none-advert",
+        "title": "Blinding Lights (Official Video)",
+        "artist": "The Weeknd",
+        "durationSec": 36
+    },
+    {
+        "id": "none-vlog",
+        "title": "Perfect | Morning Routine | Day 12",
+        "artist": "The Allotment Hour",
+        "durationSec": 263
+    },
+    {
+        "id": "none-house-tour",
+        "title": "Home | House Tour | Day 12",
+        "artist": "The Allotment Hour",
+        "durationSec": 240
+    },
+    {
+        "id": "none-news",
+        "title": "Headlines | Evening News | 18 December",
+        "artist": "The Placeholder Channel",
+        "durationSec": 236
+    },
+    {
+        "id": "none-hour-loop",
+        "title": "Blinding Lights | 1 Hour Loop",
+        "artist": "The Allotment Hour",
+        "durationSec": 3605
+    },
+    {
+        "id": "none-sleep-sounds",
+        "title": "Rain | 10 Hours of Sleep Sounds",
+        "artist": "The Allotment Hour",
+        "durationSec": 36000
     }
 ]

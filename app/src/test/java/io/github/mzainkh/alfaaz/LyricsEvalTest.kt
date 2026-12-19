@@ -127,7 +127,8 @@ class LyricsEvalTest {
         val unwanted = cases.filter { it.expectTitle == null }
         val rightlyEmpty = unwanted.count { outcomes[it.id] == Outcome.NONE }
         val headline = "Right synced lyrics: $found of ${wanted.size} (${found * 100 / maxOf(wanted.size, 1)}%). " +
-            "Rightly nothing: $rightlyEmpty of ${unwanted.size}."
+            "Rightly nothing: $rightlyEmpty of ${unwanted.size}. " +
+            "Wrong lyrics: ${outcomes.values.count { it == Outcome.WRONG }} of ${cases.size}."
         val rows = cases.joinToString("\n") { case ->
             val before = if (kind == "live") "" else " ${baseline[case.id] ?: "new"} |"
             "| ${case.id} | ${outcomes.getValue(case.id).label} |$before"

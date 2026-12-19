@@ -12,7 +12,9 @@ private const val DURATION_TOLERANCE_SEC = 3
 private const val MIN_SKELETON = 3
 private const val DEFAULT_RETRY_AFTER_SEC = 5L
 private const val MAX_RETRY_AFTER_SEC = 60L
-private val VALID_DURATION_SEC = 1L..3600L
+
+/** The longest length LRCLIB accepts, so a longer video can't be one of its songs. */
+private const val MAX_DURATION_SEC = 3600L
 
 data class TrackQuery(val title: String, val artist: String, val album: String?, val durationSec: Long?) {
     val cacheKey: String = QueryNormalizer.artist(artist).let { name ->
@@ -27,9 +29,10 @@ class LrclibClient(
 ) {
     /** The best match, or null when LRCLIB has none. Throws [IOException] if it cannot be asked. */
     suspend fun find(query: TrackQuery): LrclibTrack? {
+        val duration = query.durationSec?.takeIf { it > 0 }
+        if (duration != null && duration > MAX_DURATION_SEC) return null
         val artist = QueryNormalizer.artist(query.artist)
         val title = QueryNormalizer.title(query.title, artist)
-        val duration = query.durationSec?.takeIf { it in VALID_DURATION_SEC }
         val album = query.album?.take(QueryNormalizer.MAX_LENGTH)
         body { api.get(title, artist, album, duration) }?.let { return it }
         match(title, artist, duration)?.let { return it }
@@ -39,8 +42,10 @@ class LrclibClient(
         if (shortTitle != title || shortArtist != artist) match(shortTitle, shortArtist, duration)?.let { return it }
 
         // A channel that splits its titles with | is rarely the artist, so each part is asked about by name alone.
+        // That finds every song of the name, so the artist or album must be named beside it or by the channel.
         for (segment in QueryNormalizer.pipeSegments(title, artist)) {
-            best(body { api.search(track = segment) }.orEmpty(), segment, "", duration)?.let { return it }
+            val named = NamesIn("${title.replace(segment, "|")} | $artist")
+            best(body { api.search(track = segment) }.orEmpty(), segment, "", duration, named)?.let { return it }
         }
         return null
     }
@@ -56,8 +61,18 @@ class LrclibClient(
         best(body { api.search(track = title, artist = artist) }.orEmpty(), title, artist, duration)
             ?: best(body { api.search(q = "$artist $title") }.orEmpty(), title, artist, duration)
 
-    /** Same title and about the same length; synced lyrics win, then the closest duration. */
-    private fun best(results: List<LrclibTrack>, title: String, artist: String, duration: Long?): LrclibTrack? {
+    /**
+     * Same title and about the same length; synced lyrics win, then the closest duration. If [named] is given, the
+     * artist or album must be in it. Otherwise an equal title is enough, since a label may be reported as the
+     * artist, but a title that only contains the other needs the same [artist] too.
+     */
+    private fun best(
+        results: List<LrclibTrack>,
+        title: String,
+        artist: String,
+        duration: Long?,
+        named: NamesIn? = null,
+    ): LrclibTrack? {
         val wanted = title.lowercase()
         // A live recording may be listed without saying where it was, but another venue is another song.
         val unnamedVenue = QueryNormalizer.withoutVenue(wanted)
@@ -66,7 +81,13 @@ class LrclibClient(
         return results
             .filter {
                 val name = QueryNormalizer.title(it.trackName).lowercase()
-                val sameTitle = name.isNotEmpty() && (name in wanted || wanted in name || name == unnamedVenue)
+                val equal = name == wanted || name == unnamedVenue
+                val sameTitle = name.isNotEmpty() && (equal || name in wanted || wanted in name) &&
+                    if (named != null) {
+                        named.artist(it.artistName) || named.album(it.albumName.orEmpty())
+                    } else {
+                        equal || sameArtist(it.artistName, artist)
+                    }
                 (sameTitle || sameSongInAnotherScript(it, title, artist)) && distance(it) <= DURATION_TOLERANCE_SEC
             }
             .minWithOrNull(compareBy<LrclibTrack> { it.syncedLyrics.isNullOrBlank() }.thenBy(::distance))

@@ -220,10 +220,11 @@ Keep the project outside folders synced by iCloud Drive or similar services. The
 Every pull request runs one GitHub check, `checks`: unit tests with two evals, lint, a debug build and the
 shrunk (R8) release build. Changes reach `main` only through a pull request that passes it.
 
-- **Lyrics matching.** About 30 songs, written the way players report them, are looked up against saved
-  LRCLIB replies. Each song's outcome must match `app/src/test/resources/lyrics-eval/baseline.txt`. When a
+- **Lyrics matching.** About 45 titles, written the way players report them, are looked up against saved
+  LRCLIB replies. Some are adverts, vlogs or long loops that should find nothing, so lyrics of the wrong song
+  are counted too. Each outcome must match `app/src/test/resources/lyrics-eval/baseline.txt`. When a
   change in outcome is intended, replace that file with the text the failure prints. The saved replies hold
-  titles, artists and lengths, never lyrics.
+  titles, artists, albums and lengths, never lyrics.
 - **Car card legibility.** The car card is drawn for sample covers and invented lines with Android's own
   graphics (Robolectric), and its contrast, text placement, right-to-left reading and glyphs are checked.
   The first run downloads Android runtime files of several hundred megabytes.
