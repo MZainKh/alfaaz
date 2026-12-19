@@ -22,6 +22,10 @@
     <string name="action_back">رجوع</string>
     <string name="settings_title">الإعدادات</string>
     <string name="album_art">صورة الألبوم</string>
+    <string name="line_current">السطر الحالي</string>
+    <string name="line_play_from">التشغيل من هذا السطر</string>
+    <string name="line_pause">توقف في الغناء</string>
+    <string name="song_position">موضع التشغيل في الأغنية</string>
     <string name="offset_earlier">تقديم</string>
     <string name="offset_later">تأخير</string>
     <string name="offset_value">%1$s ث</string>
