@@ -1,5 +1,6 @@
 package io.github.mzainkh.alfaaz.lyrics
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -83,8 +84,15 @@ class LyricsRepository(
         dao.clear()
     }
 
+    /** A write that fails, as when storage is full, is dropped: the lyrics and timing still work until the app closes. */
     private suspend fun write(stamp: Long, block: suspend () -> Unit) = writes.withLock {
-        if (stamp == generation) block()
+        if (stamp != generation) return@withLock
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
     }
 
     private fun LyricsEntity.isMiss() = synced == null && plain == null && !instrumental
