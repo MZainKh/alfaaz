@@ -55,12 +55,27 @@ object QueryNormalizer {
         // The channel is often the show, so a part that names it is not the song.
         val channel = words(artist.take(MAX_LENGTH))
         return title.split('|')
-            .map { it.replace(handle, "").split(dashSeparator).last().let(::title) }
+            .map { songPart(it.replace(handle, "")).let(::title) }
             .filter { it.isNotBlank() && !pipeNoise.matches(it) && !channel.containsAll(words(it)) }
             .distinct()
             .take(MAX_PIPE_SEGMENTS)
     }
 
+    /** "Artist - Song" gives the song, but "Song - Unplugged" gives the song too, not the version. */
+    private fun songPart(text: String): String {
+        val parts = text.split(dashSeparator)
+        val last = parts.last()
+        return if (parts.size > 1 && versionWord.containsMatchIn(last)) parts[parts.size - 2] else last
+    }
+
+    // The whole text must read as a version, so "Live Forever" stays a song. A bracketed note may follow.
+    private const val VERSIONS = "(?:unplugged|live|acoustic|remix|reprise|cover|lofi|lo-fi|slowed|reverb)"
+    private val versionWord = Regex(
+        """^\s*(?:live\s+(?:at|from|in|on)\b.*|""" +
+            """$VERSIONS(?:(?:\s*[+&]\s*|\s+and\s+|\s+)$VERSIONS)*""" +
+            """(?:\s+(?:version|session|mix|(?:19|20)\d\d))?\s*(?:[(\[].*)?)$""",
+        RegexOption.IGNORE_CASE,
+    )
     private const val MAX_PIPE_SEGMENTS = 3
     private val handle = Regex("""^\s*@\S+""")
     private val dashSeparator = Regex("""(?:^|\s)[-–—]\s+""")

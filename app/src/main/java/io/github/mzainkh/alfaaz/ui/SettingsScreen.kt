@@ -6,6 +6,21 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -155,34 +170,39 @@ private fun SettingsContent(settings: Settings, hasAccess: Boolean, onClearSaved
         } else {
             PermissionCard()
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageRow()
-        SwitchRow(R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)
-        SwitchRow(R.string.setting_nastaliq, R.string.setting_nastaliq_hint, settings.urduNastaliq)
-        ClearSavedRow(onClearSaved)
-        if (BuildConfig.DEBUG) {
-            SwitchRow(R.string.setting_demo, R.string.setting_demo_hint, settings.demoMode)
+        Section(R.string.settings_section_lyrics) {
+            SwitchRow(R.drawable.ic_text_fields, R.string.setting_nastaliq, R.string.setting_nastaliq_hint, settings.urduNastaliq)
+        }
+        // The app's language is not a lyrics setting.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Section(R.string.settings_section_general) { LanguageRow() }
+        }
+        Section(R.string.settings_section_car) {
+            SwitchRow(R.drawable.ic_car, R.string.setting_card, R.string.setting_card_hint, settings.lyricsCard, cardWarning)
         }
         SelectionContainer {
             Column {
-                Help(R.string.help_dhu_title, R.string.help_dhu_body, R.string.help_dhu_command)
                 Help(R.string.help_car_title, R.string.help_car_body)
                 Help(R.string.help_safety_title, R.string.help_safety_body)
             }
+        }
+        Section(R.string.settings_section_storage) { ClearSavedRow(onClearSaved) }
+        Section(R.string.settings_section_testing) {
+            if (BuildConfig.DEBUG) SwitchRow(R.drawable.ic_play, R.string.setting_demo, R.string.setting_demo_hint, settings.demoMode)
+            DesktopHeadUnitRow()
         }
     }
 }
 
 /** A setting switch. With a [warning], turning it on first asks the user to confirm. */
 @Composable
-private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, flag: Settings.Flag, warning: Warning? = null) {
+private fun SwitchRow(@DrawableRes icon: Int, @StringRes title: Int, @StringRes hint: Int, flag: Settings.Flag, warning: Warning? = null) {
     val checked by flag.state.collectAsStateWithLifecycle()
     var asking by rememberSaveable { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
-        }
-        Switch(checked = checked, onCheckedChange = { on -> if (on && warning != null) asking = true else flag.set(on) })
+    val change = { on: Boolean -> if (on && warning != null) asking = true else flag.set(on) }
+    // The whole row toggles, so the touch target is the full width, not just the switch.
+    SettingRow(icon, stringResource(title), stringResource(hint), Modifier.toggleable(checked, role = Role.Switch, onValueChange = change)) {
+        Switch(checked = checked, onCheckedChange = null)
     }
     if (asking && warning != null) {
         AlertDialog(
@@ -210,18 +230,13 @@ private fun ClearSavedRow(onClear: () -> Job) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var cleared by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clickable { asking = true }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Text(stringResource(R.string.setting_clear), style = MaterialTheme.typography.titleSmall)
-        Text(
-            stringResource(if (cleared) R.string.setting_clear_done else R.string.setting_clear_hint),
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
+    SettingRow(
+        R.drawable.ic_delete,
+        stringResource(R.string.setting_clear),
+        stringResource(if (cleared) R.string.setting_clear_done else R.string.setting_clear_hint),
+        Modifier.clickable { asking = true },
+        titleColor = MaterialTheme.colorScheme.error,
+    )
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },
@@ -256,25 +271,22 @@ private fun LanguageRow() {
     val context = LocalContext.current
     val chosen = context.getSystemService(LocaleManager::class.java).applicationLocales
     val current = if (chosen.isEmpty) stringResource(R.string.language_system) else chosen[0].let { it.getDisplayName(it) }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clickable {
-                val uri = "package:${context.packageName}".toUri()
-                context.openFirst(Intent(SystemSettings.ACTION_APP_LOCALE_SETTINGS, uri), context.appDetails())
-            }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Text(stringResource(R.string.setting_language), style = MaterialTheme.typography.titleSmall)
-        Text(current, style = MaterialTheme.typography.bodySmall)
-    }
+    SettingRow(
+        R.drawable.ic_translate,
+        stringResource(R.string.setting_language),
+        current,
+        Modifier.clickable {
+            val uri = "package:${context.packageName}".toUri()
+            context.openFirst(Intent(SystemSettings.ACTION_APP_LOCALE_SETTINGS, uri), context.appDetails())
+        },
+    )
 }
 
 /** A help section. A [command] is shown as code, left to right in every language. */
 @Composable
-private fun Help(@StringRes title: Int, @StringRes body: Int, @StringRes command: Int? = null) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+private fun Help(@StringRes title: Int?, @StringRes body: Int, @StringRes command: Int? = null) {
+    Column(Modifier.padding(horizontal = 28.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (title != null) Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
         if (command != null) {
             Text(
@@ -284,5 +296,75 @@ private fun Help(@StringRes title: Int, @StringRes body: Int, @StringRes command
                 textAlign = TextAlign.Left,
             )
         }
+    }
+}
+
+/** A heading, then its rows on one rounded surface. */
+@Composable
+private fun Section(@StringRes title: Int, rows: @Composable ColumnScope.() -> Unit) {
+    Text(
+        stringResource(title),
+        Modifier.padding(start = 28.dp, end = 28.dp, top = 20.dp, bottom = 8.dp).semantics { heading() },
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) { Column(content = rows) }
+}
+
+/** One row of a [Section]: an icon, a title with a line below it, and an optional control at the end. */
+@Composable
+private fun SettingRow(
+    @DrawableRes icon: Int,
+    title: String,
+    hint: String?,
+    modifier: Modifier = Modifier,
+    titleColor: Color = Color.Unspecified,
+    trailing: @Composable () -> Unit = {},
+) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier
+                .size(40.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium)
+                .padding(8.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor)
+            if (hint != null) {
+                Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        trailing()
+    }
+}
+
+/** The Desktop Head Unit steps are long and only for testing, so they stay folded until asked for. */
+@Composable
+private fun DesktopHeadUnitRow() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    SettingRow(
+        R.drawable.ic_desktop,
+        stringResource(R.string.help_dhu_title),
+        hint = null,
+        Modifier
+            .clickable(role = Role.Button) { open = !open }
+            // Not a checkbox: screen readers hear that the row expands and collapses.
+            .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
+    ) {
+        Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, Modifier.rotate(if (open) 180f else 0f))
+    }
+    AnimatedVisibility(open) {
+        SelectionContainer { Help(null, R.string.help_dhu_body, R.string.help_dhu_command) }
     }
 }

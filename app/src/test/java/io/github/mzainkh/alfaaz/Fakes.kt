@@ -51,13 +51,24 @@ class FakeDao : LyricsDao {
 
     override suspend fun offset(trackKey: String) = offsets[trackKey]
 
+    /** When each offset was last changed, as the real table's `changedAt`. */
+    private val changed = mutableMapOf<String, Long>()
+
     override suspend fun upsertOffset(entity: OffsetEntity) {
         check(!full) { "disk full" }
         offsets[entity.trackKey] = entity.offsetMs
+        changed[entity.trackKey] = entity.changedAt
     }
 
     override suspend fun deleteOffset(trackKey: String) {
         offsets.remove(trackKey)
+        changed.remove(trackKey)
+    }
+
+    override suspend fun countOffsets() = offsets.size
+
+    override suspend fun trimOffsets(keep: Int) {
+        offsets.keys.sortedByDescending { changed[it] }.drop(keep).forEach { offsets.remove(it); changed.remove(it) }
     }
 
     var trims = 0
@@ -71,5 +82,8 @@ class FakeDao : LyricsDao {
 
     override suspend fun deleteLyrics() = rows.clear()
 
-    override suspend fun deleteOffsets() = offsets.clear()
+    override suspend fun deleteOffsets() {
+        offsets.clear()
+        changed.clear()
+    }
 }
