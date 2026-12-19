@@ -190,4 +190,24 @@ class QueryNormalizerTest {
             assertEquals(it, listOf("Song"), QueryNormalizer.pipeSegments("Song - $it | Official Video", "Someone"))
         }
     }
+
+    @Test
+    fun arabiziDigitsReadAsTheLettersTheyStandFor() {
+        assertEquals(QueryNormalizer.skeleton("معاك"), QueryNormalizer.skeleton("Ma3ak"))
+        assertEquals(QueryNormalizer.skeleton("حبيبي"), QueryNormalizer.skeleton("7abibi"))
+        assertEquals(QueryNormalizer.skeleton("خليني"), QueryNormalizer.skeleton("5aleeni"))
+        assertEquals(QueryNormalizer.skeleton("سأل"), QueryNormalizer.skeleton("sa2al"))
+    }
+
+    @Test
+    fun aNumberAgainstAnArabicWordStaysANumber() {
+        assertEquals(QueryNormalizer.skeleton("3 دقات"), QueryNormalizer.skeleton("3دقات"))
+        assertEquals(QueryNormalizer.skeleton("3 Daqat"), QueryNormalizer.skeleton("3دقات"))
+    }
+
+    @Test
+    fun aNumberOnItsOwnStaysANumber() {
+        assertEquals("sng2", QueryNormalizer.skeleton("Song 2"))
+        assertEquals("l37", QueryNormalizer.skeleton("Love 37"))
+    }
 }
