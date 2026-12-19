@@ -119,6 +119,8 @@ installs normally. Registration covers releases already published, so nothing ne
   - Tap a line to jump there (when the player allows seeking).
   - While synced lyrics play, the controls fade after a few seconds; tap to bring them back. They stay when
     playback is paused, when the lyrics are not synced and with TalkBack on.
+  - With TalkBack, the current line is announced as such, long pauses are named, and the progress bar can be
+    moved like a slider.
   - A per-song timing offset and a refresh are at hand. Turned sideways, or on a tablet, the cover and
     controls sit beside the lyrics.
 - Car: lyrics on Android Auto's media card, beside the map or in its full *Now playing* view. The line being

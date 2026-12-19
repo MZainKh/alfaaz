@@ -22,6 +22,11 @@
     <string name="action_back">Back</string>
     <string name="settings_title">Settings</string>
     <string name="album_art">Album art</string>
+    <!-- Read out by TalkBack, not shown on screen. -->
+    <string name="line_current">Current line</string>
+    <string name="line_play_from">Play from this line</string>
+    <string name="line_pause">Pause in the singing</string>
+    <string name="song_position">Song position</string>
     <string name="offset_earlier">Earlier</string>
     <string name="offset_later">Later</string>
     <string name="offset_value">%1$s s</string>
