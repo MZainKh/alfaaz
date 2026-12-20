@@ -563,7 +563,8 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
     val percent by remember(track) { derivedStateOf { if (duration > 0) (track.positionAt(now) * 100 / duration).toInt().coerceIn(0, 100) else 0 } }
     val spoken = Modifier.clearAndSetSemantics {
         contentDescription = label
-        progressBarRangeInfo = ProgressBarRangeInfo(percent / 100f, 0f..1f)
+        // A live stream has no length to be partway through.
+        progressBarRangeInfo = if (duration > 0) ProgressBarRangeInfo(percent / 100f, 0f..1f) else ProgressBarRangeInfo.Indeterminate
         if (canSeek) {
             setProgress { target ->
                 commands.seekTo((target.coerceIn(0f, 1f) * duration).toLong())
