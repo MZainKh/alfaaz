@@ -54,18 +54,25 @@ object QueryNormalizer {
         if ('|' !in title) return emptyList()
         // The channel is often the show, so a part that names it is not the song.
         val channel = words(artist.take(MAX_LENGTH))
-        return title.split('|')
-            .map { songPart(it.replace(handle, "")).let(::title) }
+        val parts = title.split('|').map { songParts(it.replace(handle, "")) }
+        // Second guesses go last, so they cost a request only when nothing else matched.
+        return (parts.map { it.first() } + parts.flatMap { it.drop(1) })
+            .map(::title)
             .filter { it.isNotBlank() && !pipeNoise.matches(it) && !channel.containsAll(words(it)) }
             .distinct()
             .take(MAX_PIPE_SEGMENTS)
     }
 
-    /** "Artist - Song" gives the song, but "Song - Unplugged" gives the song too, not the version. */
-    private fun songPart(text: String): String {
+    /**
+     * "Artist - Song" gives the song, but "Song - Unplugged" gives the song too, not the version. "A - Live in B"
+     * can be either, so it gives both, likeliest first.
+     */
+    private fun songParts(text: String): List<String> {
         val parts = text.split(dashSeparator)
         val last = parts.last()
-        return if (parts.size > 1 && versionWord.containsMatchIn(last)) parts[parts.size - 2] else last
+        if (parts.size == 1 || !versionWord.containsMatchIn(last)) return listOf(last)
+        val before = parts[parts.size - 2]
+        return if (parts.size == 2 && venueOrSong.containsMatchIn(last)) listOf(before, last) else listOf(before)
     }
 
     // The whole text must read as a version, so "Live Forever" stays a song. A bracketed note may follow.
@@ -76,6 +83,7 @@ object QueryNormalizer {
             """(?:\s+(?:version|session|mix|(?:19|20)\d\d))?\s*(?:[(\[].*)?)$""",
         RegexOption.IGNORE_CASE,
     )
+    private val venueOrSong = Regex("""^\s*live\s+(?:in|on)\b""", RegexOption.IGNORE_CASE)
     private const val MAX_PIPE_SEGMENTS = 3
     private val handle = Regex("""^\s*@\S+""")
     private val dashSeparator = Regex("""(?:^|\s)[-–—]\s+""")
