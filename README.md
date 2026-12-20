@@ -218,8 +218,8 @@ Keep the project outside folders synced by iCloud Drive or similar services. The
 
 ## Checks
 
-Every pull request runs one GitHub check, `checks`: unit tests with two evals, lint, a debug build and the
-shrunk (R8) release build. Changes reach `main` only through a pull request that passes it.
+Changes reach `main` only through a pull request that passes three GitHub checks: `checks`, `CodeQL` and
+`zizmor`. The first runs the unit tests with two evals, lint, a debug build and the shrunk (R8) release build.
 
 - **Lyrics matching.** About 30 songs, written the way players report them, are looked up against saved
   LRCLIB replies. Each song's outcome must match `app/src/test/resources/lyrics-eval/baseline.txt`. When a
@@ -231,9 +231,9 @@ shrunk (R8) release build. Changes reach `main` only through a pull request that
 - **Live report.** Once a week GitHub asks the real LRCLIB for the same songs and reports the hit rate. It
   never blocks a change.
 
-Two security scans also run on every pull request and on `main`: CodeQL looks for security problems in the
-code, and zizmor audits the GitHub workflows. OpenSSF Scorecard rates the repository's security practices
-each week and after every change to `main`. None of them blocks a merge; only `checks` does.
+The other two are security scans, which also run on `main`: CodeQL looks for security problems in the code, and
+zizmor audits the GitHub workflows. OpenSSF Scorecard rates the repository's security practices each week and
+after every change to `main`, and doesn't block a merge.
 
 The tests run on JDK 17. To refresh the saved replies:
 

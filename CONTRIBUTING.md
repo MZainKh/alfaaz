@@ -9,7 +9,7 @@ report security problems as [SECURITY.md](SECURITY.md) describes, not in a publi
 - **Collaborators** have write access: push your branches to this repository directly, no fork needed.
 - **Everyone else:** fork the repository and open a pull request from your fork.
 - `main` is protected. Nobody pushes to it directly; every change goes through a pull request that passes
-  `checks` and is approved by a reviewer (see [How a change gets in](#how-a-change-gets-in)).
+  its checks and is approved by a reviewer (see [How a change gets in](#how-a-change-gets-in)).
 
 ## Your first contribution
 
@@ -27,7 +27,7 @@ report security problems as [SECURITY.md](SECURITY.md) describes, not in a publi
    larger, open an issue first so we can agree on the approach before you spend time on it.
 4. **Keep your fork current** before you branch: `git fetch upstream && git switch -c fix/my-change upstream/main`.
 5. **Open the pull request** from your fork's branch into `MZainKh/alfaaz` `main`. GitHub holds the
-   `checks` run of a first-time contributor until the maintainer approves it, so it may show as waiting for a
+   checks of a first-time contributor until the maintainer approves them, so they may show as waiting for a
    while.
 
 ## How a change gets in
@@ -43,8 +43,8 @@ report security problems as [SECURITY.md](SECURITY.md) describes, not in a publi
    ```
 5. **Open a pull request** into `main`. Link the issue (`Closes #12`), say what changed and how you
    tested it, and add screenshots for anything visible.
-6. **The `checks` run must pass.** It runs the unit tests, lint, and the debug and release builds. CodeQL and
-   the workflow audit run too and report what they find, but only `checks` blocks a merge.
+6. **Three checks must pass.** `checks` runs the unit tests, lint, and the debug and release builds. `CodeQL`
+   scans the code for security problems, and `zizmor` audits the GitHub workflows.
 7. **A reviewer approves, then the maintainer merges.** The approval must come from someone with write access
    other than the author. New commits pushed after an approval need a fresh one. If `main` has moved on since
    you branched, update your branch (GitHub's **Update branch** button, or a rebase) before it can merge.
