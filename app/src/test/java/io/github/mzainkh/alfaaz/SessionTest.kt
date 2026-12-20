@@ -7,14 +7,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SessionTest {
-    private data class Session(val pkg: String, val playing: Boolean = false)
+    private data class Session(val pkg: String, val playing: Boolean = false, val song: Boolean = true)
 
     private val spotify = "com.spotify.music"
     private val youTubeMusic = "com.google.android.apps.youtube.music"
     private val other = "some.player"
 
     private fun select(vararg sessions: Session, previous: Session? = null) =
-        SessionSelector.select(sessions.toList(), previous, { it.pkg }, { it.playing })
+        SessionSelector.select(sessions.toList(), previous, { it.pkg }, { it.playing }, { it.song })
 
     @Test
     fun aPlayingSessionBeatsAPausedPreferredOne() {
@@ -36,8 +36,20 @@ class SessionTest {
     }
 
     @Test
-    fun ignoresPausedSessionsOfOtherApps() {
-        assertNull(select(Session(other)))
+    fun followsTheFirstPausedSongOfAnotherAppWhenNoPreferredAppHasASession() {
+        val video = Session("some.browser", song = false)
+        val first = Session(other)
+        assertEquals(first, select(video, first, Session("another.player")))
+    }
+
+    @Test
+    fun aPausedPreferredAppBeatsAPausedSongInAnotherApp() {
+        assertEquals(youTubeMusic, select(Session(other), Session(youTubeMusic))?.pkg)
+    }
+
+    @Test
+    fun ignoresPausedSessionsOfOtherAppsWithoutASong() {
+        assertNull(select(Session(other, song = false)))
         assertNull(select())
     }
 
