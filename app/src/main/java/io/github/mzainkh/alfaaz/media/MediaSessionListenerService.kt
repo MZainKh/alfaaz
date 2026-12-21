@@ -27,6 +27,7 @@ class MediaSessionListenerService : NotificationListenerService() {
     private inner class Watched(val controller: MediaController) : MediaController.Callback() {
         var metadata: MediaMetadata? = controller.metadata
         var state: PlaybackState? = controller.playbackState
+        val isPlaying get() = state?.state == PlaybackState.STATE_PLAYING
 
         override fun onMetadataChanged(metadata: MediaMetadata?) {
             if (BuildConfig.DEBUG) {
@@ -54,7 +55,9 @@ class MediaSessionListenerService : NotificationListenerService() {
 
     /** In the system's order: most relevant first. */
     private val watched = LinkedHashMap<MediaSession.Token, Watched>()
-    private var selected: MediaSession.Token? = null
+
+    /** Kept while paused. A paused session that never played here is a guess, so it isn't remembered. */
+    private var lastPlayed: MediaSession.Token? = null
     private val onSessionsChanged = MediaSessionManager.OnActiveSessionsChangedListener { watch(it.orEmpty()) }
 
     /** Commands are binder calls to the player: run them in order, off the main thread. */
@@ -129,11 +132,12 @@ class MediaSessionListenerService : NotificationListenerService() {
         val all = watched.values.toList()
         val choice = SessionSelector.select(
             sessions = all,
-            previous = all.firstOrNull { it.controller.sessionToken == selected },
+            previous = all.firstOrNull { it.controller.sessionToken == lastPlayed },
             packageName = { it.controller.packageName },
-            isPlaying = { it.state?.state == PlaybackState.STATE_PLAYING },
+            isPlaying = { it.isPlaying },
+            isSong = { it.metadata?.isSong() == true },
         )
-        selected = choice?.controller?.sessionToken
+        if (choice?.isPlaying == true) lastPlayed = choice.controller.sessionToken
         controls = choice?.controller?.transportControls
         val track = choice?.trackState()
         NowPlayingRepository.publish(track, track?.let { choice.metadata?.artRequest(it.query.cacheKey, choice.controller.packageName) })
@@ -162,20 +166,23 @@ class MediaSessionListenerService : NotificationListenerService() {
         "${width}x$height@${System.identityHashCode(this)}"
     }
 
+    private val MediaMetadata.title: String? get() = getString(MediaMetadata.METADATA_KEY_TITLE)
+    private val MediaMetadata.artist: String?
+        get() = getString(MediaMetadata.METADATA_KEY_ARTIST) ?: getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+
+    private fun MediaMetadata.isSong() =
+        TrackFilter.isSong(getString(MediaMetadata.METADATA_KEY_MEDIA_ID), title, artist)
+
     private fun Watched.trackState(): TrackPlaybackState? {
-        val data = metadata ?: return null
-        val title = data.getString(MediaMetadata.METADATA_KEY_TITLE)
-        val artist = data.getString(MediaMetadata.METADATA_KEY_ARTIST)
-            ?: data.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
-        if (!TrackFilter.isSong(data.getString(MediaMetadata.METADATA_KEY_MEDIA_ID), title, artist)) return null
+        val data = metadata?.takeIf { it.isSong() } ?: return null
         val playback = state
         return TrackPlaybackState(
             packageName = controller.packageName,
-            title = title!!,
-            artist = artist!!,
+            title = data.title!!,
+            artist = data.artist!!,
             album = data.getString(MediaMetadata.METADATA_KEY_ALBUM)?.ifBlank { null },
             durationMs = data.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0),
-            isPlaying = playback?.state == PlaybackState.STATE_PLAYING,
+            isPlaying = isPlaying,
             positionMs = playback?.position?.coerceAtLeast(0) ?: 0,
             // Some players never set the update time.
             updateElapsedMs = playback?.lastPositionUpdateTime?.takeIf { it > 0 } ?: SystemClock.elapsedRealtime(),

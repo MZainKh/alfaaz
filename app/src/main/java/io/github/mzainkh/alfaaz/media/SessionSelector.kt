@@ -8,13 +8,21 @@ object SessionSelector {
         sessions.filter { packageName(it) != ownPackage }
 
     /**
-     * A playing session wins, Spotify then YouTube Music first. With nothing playing, the previous
-     * choice stays; failing that, a paused session of a preferred app.
+     * A playing session wins, Spotify then YouTube Music first. With nothing playing, [previous] stays;
+     * failing that, a song in a preferred app, then the first song in any other. [sessions] are in the
+     * system's order, most relevant first.
      */
-    fun <T> select(sessions: List<T>, previous: T?, packageName: (T) -> String, isPlaying: (T) -> Boolean): T? {
+    fun <T> select(
+        sessions: List<T>,
+        previous: T?,
+        packageName: (T) -> String,
+        isPlaying: (T) -> Boolean,
+        isSong: (T) -> Boolean,
+    ): T? {
         fun rank(session: T) = preferred.indexOf(packageName(session)).let { if (it < 0) preferred.size else it }
         return sessions.filter(isPlaying).minByOrNull(::rank)
             ?: previous?.takeIf { it in sessions }
-            ?: sessions.filter { packageName(it) in preferred }.minByOrNull(::rank)
+            ?: sessions.filter { packageName(it) in preferred && isSong(it) }.minByOrNull(::rank)
+            ?: sessions.firstOrNull(isSong)
     }
 }
