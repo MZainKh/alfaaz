@@ -3,11 +3,17 @@
 package io.github.mzainkh.alfaaz
 
 import io.github.mzainkh.alfaaz.lyrics.LrclibClient
+import io.github.mzainkh.alfaaz.lyrics.LrclibTrack
+import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.media.TrackPlaybackState
 import io.github.mzainkh.alfaaz.state.LyricsStatus
 import io.github.mzainkh.alfaaz.state.RealLyricsController
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -16,6 +22,7 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RealLyricsControllerTest {
@@ -85,6 +92,32 @@ class RealLyricsControllerTest {
         controller.resetOffset()
         runCurrent()
         assertEquals(0, controller.state.value.offsetMs)
+    }
+
+    @Test
+    fun lyricsThatCannotBeSavedAreStillShown() = runTest {
+        dao.full = true
+        val controller = controller()
+        play()
+        advanceTimeBy(500)
+        assertTrue(controller.state.value.status.toString(), controller.state.value.status is LyricsStatus.Ready)
+    }
+
+    @Test
+    fun aTimingChangeThatCannotBeSavedStillAppliesAndCrashesNothing() = runTest {
+        val crashes = mutableListOf<Throwable>()
+        // Like AppGraph's scope: a failed child reaches the uncaught exception handler, which ends the app.
+        val appScope = CoroutineScope(backgroundScope.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, e -> crashes += e })
+        val controller = RealLyricsController(player, repository, appScope) { currentTime }
+        backgroundScope.launch { controller.state.collect {} }
+        play()
+        advanceTimeBy(500)
+        dao.full = true
+        controller.nudgeOffset(500)
+        runCurrent()
+        assertEquals(500, controller.state.value.offsetMs)
+        assertEquals(emptyList<Throwable>(), crashes)
+        appScope.cancel()
     }
 
     @Test
@@ -180,4 +213,39 @@ class RealLyricsControllerTest {
         advanceTimeBy(5_000)
         assertEquals(0, api.requests)
     }
+
+    @Test
+    fun aPickReplacesNoLyrics() = runTest {
+        api.answer = { null }
+        val controller = controller()
+        play()
+        advanceTimeBy(500)
+        assertEquals(LyricsStatus.Ready(Lyrics.NotFound), controller.state.value.status)
+        controller.pick(controller.state.value.trackKey!!, LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]by hand"))
+        runCurrent()
+        val lyrics = (controller.state.value.status as LyricsStatus.Ready).lyrics as Lyrics.Synced
+        assertEquals("by hand", lyrics.lines.single().text)
+    }
+
+    @Test
+    fun aPickForASongNoLongerPlayingIsIgnored() = runTest {
+        api.answer = { null }
+        val controller = controller()
+        play("First")
+        advanceTimeBy(500)
+        val first = controller.state.value.trackKey!!
+        play("Second")
+        advanceTimeBy(500)
+        controller.pick(first, LrclibTrack(trackName = "First", plainLyrics = "by hand"))
+        runCurrent()
+        assertEquals(LyricsStatus.Ready(Lyrics.NotFound), controller.state.value.status)
+        assert(dao.rows[first]?.plain == null)
+    }
+
+    @Test
+    fun searchAsksLrclib() = runTest {
+        api.searchAnswer = { listOf(LrclibTrack(trackName = "Found")) }
+        assertEquals("Found", controller().search("Someone Song").single().trackName)
+    }
+
 }

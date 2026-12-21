@@ -25,16 +25,25 @@ class FakeApi : LrclibApi {
         return answer(track)?.let { Response.success(it) } ?: Response.error(404, "".toResponseBody())
     }
 
-    override suspend fun search(track: String?, artist: String?, q: String?) =
-        Response.success(emptyList<LrclibTrack>())
+    /** What a free-text search finds; track and artist searches find nothing. */
+    var searchAnswer: (String) -> List<LrclibTrack> = { emptyList() }
+
+    override suspend fun search(track: String?, artist: String?, q: String?): Response<List<LrclibTrack>> {
+        if (offline) throw IOException("offline")
+        return Response.success(q?.let(searchAnswer).orEmpty())
+    }
 }
 
 class FakeDao : LyricsDao {
     val rows = mutableMapOf<String, LyricsEntity>()
 
+    /** Writes fail, as they do when the phone's storage is full. */
+    var full = false
+
     override suspend fun find(trackKey: String) = rows[trackKey]
 
     override suspend fun upsert(entity: LyricsEntity) {
+        check(!full) { "disk full" }
         rows[entity.trackKey] = entity
     }
 
@@ -42,12 +51,24 @@ class FakeDao : LyricsDao {
 
     override suspend fun offset(trackKey: String) = offsets[trackKey]
 
+    /** When each offset was last changed, as the real table's `changedAt`. */
+    private val changed = mutableMapOf<String, Long>()
+
     override suspend fun upsertOffset(entity: OffsetEntity) {
+        check(!full) { "disk full" }
         offsets[entity.trackKey] = entity.offsetMs
+        changed[entity.trackKey] = entity.changedAt
     }
 
     override suspend fun deleteOffset(trackKey: String) {
         offsets.remove(trackKey)
+        changed.remove(trackKey)
+    }
+
+    override suspend fun countOffsets() = offsets.size
+
+    override suspend fun trimOffsets(keep: Int) {
+        offsets.keys.sortedByDescending { changed[it] }.drop(keep).forEach { offsets.remove(it); changed.remove(it) }
     }
 
     var trims = 0
@@ -61,5 +82,8 @@ class FakeDao : LyricsDao {
 
     override suspend fun deleteLyrics() = rows.clear()
 
-    override suspend fun deleteOffsets() = offsets.clear()
+    override suspend fun deleteOffsets() {
+        offsets.clear()
+        changed.clear()
+    }
 }

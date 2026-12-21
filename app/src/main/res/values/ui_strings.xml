@@ -22,10 +22,16 @@
     <string name="action_back">Back</string>
     <string name="settings_title">Settings</string>
     <string name="album_art">Album art</string>
+    <!-- Read out by TalkBack, not shown on screen. -->
+    <string name="line_current">Current line</string>
+    <string name="line_play_from">Play from this line</string>
+    <string name="line_pause">Pause in the singing</string>
+    <string name="song_position">Song position</string>
     <string name="offset_earlier">Earlier</string>
     <string name="offset_later">Later</string>
     <string name="offset_value">%1$s s</string>
     <!-- Joins the parts of one line, such as artist and album. -->
+    <string name="offset_chip">Timing %1$s</string>
     <string name="separator">" · "</string>
 
     <string name="access_title">Notification access needed</string>
@@ -59,4 +65,14 @@
     <string name="help_car_body">For a build you installed yourself, turn on \"Unknown sources\" in Android Auto\'s developer settings. Then turn on \"Lyrics on media card\" here and pick Alfaaz from the car\'s music apps.</string>
     <string name="help_safety_title">Safety</string>
     <string name="help_safety_body">Don\'t read lyrics while driving. The car screen is for passengers or a parked car.</string>
+    <string name="settings_section_lyrics">Lyrics</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_car">In the car</string>
+    <string name="settings_section_storage">Storage</string>
+    <string name="settings_section_testing">Testing</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_search_lyrics">Search lyrics</string>
+    <string name="action_search">Search</string>
+    <string name="search_hint">Song and artist</string>
+    <string name="search_none">No matches. Try fewer words.</string>
 </resources>

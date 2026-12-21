@@ -1,5 +1,6 @@
 package io.github.mzainkh.alfaaz.lyrics
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -8,6 +9,9 @@ private const val MISS_TTL_MS = 24 * 60 * 60 * 1000L
 
 /** Songs kept in the cache; the least recently fetched go first. */
 const val MAX_CACHED_SONGS = 1000
+
+/** Timing corrections kept; the least recently changed go first. */
+const val MAX_SAVED_OFFSETS = 1000
 
 data class StoredLyrics(val lyrics: Lyrics, val offsetMs: Long)
 
@@ -48,8 +52,18 @@ class LyricsRepository(
         }
         if (found == null && kept != null) return stored(kept)
 
+        return store(query.cacheKey, found, stamp)
+    }
+
+    /** Free-text search, for the user to pick from. Throws [IOException] when LRCLIB can't be asked. */
+    suspend fun search(text: String): List<LrclibTrack> = network.withLock { client.search(text) }
+
+    /** Keeps [track], picked by the user, as the lyrics of [trackKey], until a refresh finds others. */
+    suspend fun save(trackKey: String, track: LrclibTrack, stamp: Long = stamp()): StoredLyrics = store(trackKey, track, stamp)
+
+    private suspend fun store(trackKey: String, found: LrclibTrack?, stamp: Long): StoredLyrics {
         val entity = LyricsEntity(
-            trackKey = query.cacheKey,
+            trackKey = trackKey,
             synced = found?.syncedLyrics,
             plain = found?.plainLyrics,
             instrumental = found?.instrumental == true,
@@ -64,7 +78,12 @@ class LyricsRepository(
     }
 
     suspend fun setOffset(trackKey: String, offsetMs: Long, stamp: Long = stamp()) = write(stamp) {
-        if (offsetMs == 0L) dao.deleteOffset(trackKey) else dao.upsertOffset(OffsetEntity(trackKey, offsetMs))
+        if (offsetMs == 0L) {
+            dao.deleteOffset(trackKey)
+        } else {
+            dao.upsertOffset(OffsetEntity(trackKey, offsetMs, changedAt = now()))
+            if (dao.countOffsets() > MAX_SAVED_OFFSETS) dao.trimOffsets(MAX_SAVED_OFFSETS)
+        }
     }
 
     /** Forgets every song: cached lyrics and timing corrections. */
@@ -73,8 +92,15 @@ class LyricsRepository(
         dao.clear()
     }
 
+    /** A write that fails, as when storage is full, is dropped: the lyrics and timing still work until the app closes. */
     private suspend fun write(stamp: Long, block: suspend () -> Unit) = writes.withLock {
-        if (stamp == generation) block()
+        if (stamp != generation) return@withLock
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
     }
 
     private fun LyricsEntity.isMiss() = synced == null && plain == null && !instrumental

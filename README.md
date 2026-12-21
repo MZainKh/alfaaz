@@ -7,6 +7,14 @@ Music or any other active media session. Lyrics come from [LRCLIB](https://lrcli
 
 **Safety:** do not read lyrics while driving. The lyrics on the car screen are for passengers or a parked car.
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="240" alt="Now Playing: the line being sung in large white text over the blurred album art, with the play controls below">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="240" alt="An Urdu song in Nastaliq, the flowing style of Urdu calligraphy">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="240" alt="The interface in Arabic, laid out right to left">
+</p>
+
+*Screenshots from a debug build's demo mode, which plays placeholder songs.*
+
 ## Install
 
 Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules for car apps don't allow (see
@@ -28,7 +36,8 @@ Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules fo
      anyway**.
 4. **Open Alfaaz** and tap **Open settings**. Switch **Alfaaz** on in the notification access list and confirm.
    Android only shows other apps' media sessions to apps with this access; Alfaaz never reads your
-   notifications.
+   notifications. If taps on Alfaaz's Settings screen do nothing, pause any screen filter or blue-light app
+   (such as Twilight): Alfaaz ignores taps there while another app draws over it, mostly on Android 8 to 11.
 5. **If the switch is greyed out or says *Restricted setting*** (Android 13 or newer, for apps installed from a
    file): go to Settings → Apps → Alfaaz, tap ⋮ at the top right, choose **Allow restricted settings**, and
    repeat step 4. The ⋮ entry appears only after you have tried the switch once.
@@ -86,6 +95,9 @@ installs normally. Registration covers releases already published, so nothing ne
 
 - Detects the current track and follows play, pause and seek without polling.
 - Fetches synced lyrics, falls back to plain lyrics, and caches both. "Not found" is retried after a day.
+- When a lookup fails, **Try again** asks once more. When no lyrics are found, or they belong to another song,
+  **Search lyrics** (also in the ⋮ menu) searches LRCLIB with words you can edit. The result you pick is kept
+  for that song until a **Refresh** finds others.
 - Shows the album art, artist and album the player reports, and controls the player: previous, play or
   pause, next.
 - Phone: large lyrics over the blurred album art, as in a music player's lyrics view.
@@ -98,8 +110,7 @@ installs normally. Registration covers releases already published, so nothing ne
     is checked for Urdu's own letters, so Arabic and Persian songs, and English lines, keep their usual font.
   - Interface in English, Urdu and Arabic, laid out right to left for Urdu and Arabic; the car card's
     texts follow too. Android 13 or newer can pick the app's language separately (Settings → Language);
-    older versions follow the phone's language. The Arabic translation is a draft awaiting review by a
-    native speaker.
+    older versions follow the phone's language.
   - Settings slides in from the side. On Android 14 or newer a back swipe previews the way back: Settings
     shrinks and follows the finger with Now Playing beneath; letting go returns, and a cancelled swipe
     springs back.
@@ -108,6 +119,8 @@ installs normally. Registration covers releases already published, so nothing ne
   - Tap a line to jump there (when the player allows seeking).
   - While synced lyrics play, the controls fade after a few seconds; tap to bring them back. They stay when
     playback is paused, when the lyrics are not synced and with TalkBack on.
+  - With TalkBack, the current line is announced as such, long pauses are named, and the progress bar can be
+    moved like a slider.
   - A per-song timing offset and a refresh are at hand. Turned sideways, or on a tablet, the cover and
     controls sit beside the lyrics.
 - Car: lyrics on Android Auto's media card, beside the map or in its full *Now playing* view. The line being
@@ -166,8 +179,11 @@ answers only Android Auto and refuses everyone else.
 
 For each new song the app sends the title, artist, album and length to `lrclib.net`, identifying itself by
 app name and version. Lyrics for the 1,000 most recently fetched songs are cached on the phone. Timing
-adjustments are kept until you clear them; **Settings → Clear saved lyrics** deletes both. The cache is left out of backups and phone-to-phone
-transfers. There are no accounts and no analytics.
+adjustments are kept separately, for the 1,000 songs you adjusted most recently, so one outlasts its song's
+cached lyrics. **Settings → Clear saved lyrics** deletes both. Neither is included in backups or
+phone-to-phone transfers. There are no accounts and no analytics.
+
+A search you type in **Search lyrics** is sent to `lrclib.net` as you typed it.
 
 Album art comes from the player. When the player offers only a web link to the image, the app downloads it
 from that link, which is the player's own image server. The app also asks Android to see which installed
@@ -333,10 +349,10 @@ A build signed with another key can't update the published app; uninstall that f
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change. To report a song with missing or wrong
-lyrics, or to tell us how Alfaaz worked on your phone or in a car, pick a form under
-[New issue](https://github.com/MZainKh/alfaaz/issues/new/choose). Plans for the next releases are in the
-[roadmap](https://github.com/MZainKh/alfaaz/discussions/42).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+for how the code fits together. To report a song with missing or wrong lyrics, or to tell us how Alfaaz worked on
+your phone or in a car, pick a form under [New issue](https://github.com/MZainKh/alfaaz/issues/new/choose). Plans
+for the next releases are in the [roadmap](https://github.com/MZainKh/alfaaz/discussions/42).
 
 ## License
 
