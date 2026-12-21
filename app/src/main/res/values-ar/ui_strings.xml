@@ -32,6 +32,20 @@
     <string name="offset_chip">التوقيت %1$s</string>
     <string name="separator">" · "</string>
 
+    <string name="welcome_title">شاهد كلمات ما تستمع إليه</string>
+    <string name="welcome_intro">يتابع تطبيق ألفاظ الموسيقى في تطبيقاتك الأخرى. لا يُطلع Android على ما يتم تشغيله إلا التطبيقات التي لديها إذن الوصول إلى الإشعارات.</string>
+    <string name="welcome_uses_title">ما يستخدمه تطبيق ألفاظ</string>
+    <string name="welcome_uses">عنوان الأغنية والفنان والألبوم والمدة والغلاف وموضع التشغيل. ويمكنه أيضًا التشغيل والإيقاف المؤقت والتخطي والانتقال داخل الأغنية، ولكن فقط عندما تطلب ذلك، على الهاتف أو في السيارة.</string>
+    <string name="welcome_never_title">ما لا يفعله أبدًا</string>
+    <string name="welcome_never">قراءة إشعاراتك أو الرد عليها أو إزالتها، أو تغيير إعداداتك. يحذّر Android من كل ذلك لأن مفتاحًا واحدًا يشمل كل شيء.</string>
+    <string name="welcome_online_title">ما يرسله</string>
+    <string name="welcome_online">يُرسَل العنوان والفنان والألبوم والمدة إلى lrclib.net للعثور على الكلمات، وكذلك أي نص تكتبه في البحث. ويُنزَّل الغلاف من الرابط الذي يعطيه المشغّل، وغالبًا ما يكون على خادم آخر. لا حسابات ولا تتبّع.</string>
+    <string name="welcome_steps_title">تفعيل الإذن</string>
+    <string name="welcome_steps">1. اضغط على \"فتح الإعدادات\" أدناه.\n2. اختر تطبيق ألفاظ وفعّله وأكّد.\n3. ارجع إلى هنا.</string>
+    <string name="welcome_blocked_title">هل المفتاح محظور أو باهت؟</string>
+    <string name="welcome_blocked">قد يفعل Android ذلك مع التطبيقات المثبّتة من ملف. جرّب المفتاح مرة أولًا، ثم:\n1. افتح معلومات التطبيق.\n2. اضغط على ⋮ واختر \"Allow restricted settings\".\n3. جرّب المفتاح مرة أخرى.</string>
+    <string name="welcome_later">ليس الآن</string>
+
     <string name="access_title">يلزم الوصول إلى الإشعارات</string>
     <string name="access_body">لا يُطلع Android أي تطبيق على ما تشغّله التطبيقات الأخرى إلا إذا كان لديه إذن الوصول إلى الإشعارات. لا يقرأ تطبيق ألفاظ إشعاراتك أبدًا.</string>
     <string name="access_open">فتح الإعدادات</string>

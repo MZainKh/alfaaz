@@ -32,6 +32,20 @@
     <string name="offset_chip">ٹائمنگ %1$s</string>
     <string name="separator">" · "</string>
 
+    <string name="welcome_title">جو سن رہے ہیں، اس کے بول دیکھیں</string>
+    <string name="welcome_intro">الفاظ آپ کی دوسری ایپس میں چلنے والی موسیقی کے ساتھ چلتی ہے۔ اینڈرائیڈ یہ معلومات صرف ان ایپس کو دیتا ہے جنہیں نوٹیفکیشن تک رسائی ہو۔</string>
+    <string name="welcome_uses_title">الفاظ کیا استعمال کرتی ہے</string>
+    <string name="welcome_uses">گانے کا نام، فنکار، البم، دورانیہ، تصویر اور موجودہ مقام۔ یہ گانا چلا، روک، بدل اور آگے پیچھے بھی کر سکتی ہے، مگر صرف آپ کے کہنے پر، فون پر یا گاڑی میں۔</string>
+    <string name="welcome_never_title">الفاظ کیا کبھی نہیں کرتی</string>
+    <string name="welcome_never">آپ کے نوٹیفکیشن پڑھنا، ان کا جواب دینا یا انہیں ہٹانا، یا آپ کی ترتیبات بدلنا۔ اینڈرائیڈ ان سب سے خبردار کرتا ہے کیونکہ ایک ہی سوئچ سب کچھ کھول دیتا ہے۔</string>
+    <string name="welcome_online_title">الفاظ کیا بھیجتی ہے</string>
+    <string name="welcome_online">بول ڈھونڈنے کے لیے گانے کا نام، فنکار، البم اور دورانیہ lrclib.net کو بھیجے جاتے ہیں، اور تلاش میں آپ جو لکھیں وہ بھی۔ تصویر اس لنک سے ڈاؤن لوڈ ہوتی ہے جو پلیئر دیتا ہے، جو اکثر کسی اور سرور پر ہوتا ہے۔ نہ کوئی اکاؤنٹ ہے، نہ کوئی ٹریکنگ۔</string>
+    <string name="welcome_steps_title">اسے آن کریں</string>
+    <string name="welcome_steps">1. نیچے \"ترتیبات کھولیں\" دبائیں۔\n2. الفاظ کو چنیں، آن کریں اور تصدیق کریں۔\n3. یہاں واپس آئیں۔</string>
+    <string name="welcome_blocked_title">سوئچ بند ہے یا دھندلا ہے؟</string>
+    <string name="welcome_blocked">فائل سے انسٹال کی گئی ایپس کے ساتھ اینڈرائیڈ ایسا کر سکتا ہے۔ پہلے ایک بار سوئچ دبائیں، پھر:\n1. ایپ کی معلومات کھولیں۔\n2. ⋮ دبائیں اور \"Allow restricted settings\" منتخب کریں۔\n3. سوئچ دوبارہ دبائیں۔</string>
+    <string name="welcome_later">ابھی نہیں</string>
+
     <string name="access_title">نوٹیفکیشن تک رسائی درکار ہے</string>
     <string name="access_body">اینڈرائیڈ کسی ایپ کو دوسری ایپس میں چلنے والی چیز تبھی دکھاتا ہے جب اسے نوٹیفکیشن تک رسائی ہو۔ الفاظ آپ کے نوٹیفکیشن کبھی نہیں پڑھتی۔</string>
     <string name="access_open">ترتیبات کھولیں</string>

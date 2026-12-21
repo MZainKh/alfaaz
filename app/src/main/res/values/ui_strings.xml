@@ -34,6 +34,21 @@
     <string name="offset_chip">Timing %1$s</string>
     <string name="separator">" · "</string>
 
+    <!-- First open, until notification access is on. -->
+    <string name="welcome_title">See the lyrics to what you\'re playing</string>
+    <string name="welcome_intro">Alfaaz follows the music in your other apps. Android only shares what\'s playing with apps that have notification access.</string>
+    <string name="welcome_uses_title">What Alfaaz uses</string>
+    <string name="welcome_uses">The song\'s title, artist, album, length, cover and position. It can also play, pause, skip and seek, but only when you ask, on the phone or in the car.</string>
+    <string name="welcome_never_title">What it never does</string>
+    <string name="welcome_never">Read, answer or dismiss your notifications, or change your settings. Android warns about all of these because one switch covers everything.</string>
+    <string name="welcome_online_title">What it sends</string>
+    <string name="welcome_online">The title, artist, album and length go to lrclib.net to find the lyrics, and so does anything you type into a search. The cover is downloaded from the link your player gives, which is often another server. There are no accounts and no tracking.</string>
+    <string name="welcome_steps_title">Turn it on</string>
+    <string name="welcome_steps">1. Tap \"Open settings\" below.\n2. Choose Alfaaz, switch it on and confirm.\n3. Come back here.</string>
+    <string name="welcome_blocked_title">Switch blocked or greyed out?</string>
+    <string name="welcome_blocked">Android can do this to apps installed from a file. Try the switch once first, then:\n1. Open App info.\n2. Tap ⋮ and choose \"Allow restricted settings\".\n3. Try the switch again.</string>
+    <string name="welcome_later">Not now</string>
+
     <string name="access_title">Notification access needed</string>
     <string name="access_body">Android only shows an app what other apps are playing if it has notification access. Alfaaz never reads your notifications.</string>
     <string name="access_open">Open settings</string>

@@ -34,7 +34,8 @@ Alfaaz is not on Google Play: its car card shows lyrics, which Google's rules fo
      and turn it back on afterwards.
    - If Play Protect shows a warning about an app it hasn't seen before, choose **More details → Install
      anyway**.
-4. **Open Alfaaz** and tap **Open settings**. Switch **Alfaaz** on in the notification access list and confirm.
+4. **Open Alfaaz.** It explains why it needs notification access. Tap **Open settings**, switch **Alfaaz** on
+   in the notification access list, confirm, and come back.
    Android only shows other apps' media sessions to apps with this access; Alfaaz never reads your
    notifications. If taps on Alfaaz's Settings screen do nothing, pause any screen filter or blue-light app
    (such as Twilight): Alfaaz ignores taps there while another app draws over it, mostly on Android 8 to 11.
@@ -258,9 +259,9 @@ one; turn the car card on in only one of them.
    ./gradlew installDebug
    ```
 
-3. Open Alfaaz. It starts on **Settings** until it has notification access: tap **Open settings** and allow
-   it. If Android 13 or newer blocks the
-   switch, open the app's *App info*, tap ⋮, choose **Allow restricted settings** and try again.
+3. Open Alfaaz. Until it has notification access it starts on a page that explains why: tap **Open settings**
+   and allow it. If Android 13 or newer blocks the switch, open the app's *App info*, tap ⋮, choose
+   **Allow restricted settings** and try again.
 
    If it stays blocked, grant the same access to your own development install from the computer (use
    `disallow_listener` to revoke it):

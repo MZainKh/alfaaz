@@ -101,6 +101,16 @@ internal fun Context.openFirst(vararg intents: Intent): Boolean = intents.any {
 
 private fun Context.appDetails() = Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())
 
+/** Android's list of apps with notification access. */
+internal fun Context.openAccessSettings() {
+    openFirst(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS), appDetails(), Intent(SystemSettings.ACTION_SETTINGS))
+}
+
+/** Where Android keeps "Allow restricted settings". */
+internal fun Context.openAppInfo() {
+    openFirst(appDetails(), Intent(SystemSettings.ACTION_SETTINGS))
+}
+
 /**
  * While shown, taps that pass under another app's window are dropped, so an overlay can't trick the user into
  * turning on the car card or clearing saved songs. It covers the window it is called in, so each dialog calls it
@@ -123,22 +133,10 @@ fun PermissionCard() {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.access_body))
-            Button(
-                onClick = {
-                    context.openFirst(
-                        Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
-                        context.appDetails(),
-                        Intent(SystemSettings.ACTION_SETTINGS),
-                    )
-                },
-            ) {
-                Text(stringResource(R.string.access_open))
-            }
+            Button(onClick = context::openAccessSettings) { Text(stringResource(R.string.access_open)) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 Text(stringResource(R.string.access_restricted), style = MaterialTheme.typography.bodySmall)
-                TextButton(
-                    onClick = { context.openFirst(context.appDetails(), Intent(SystemSettings.ACTION_SETTINGS)) },
-                ) { Text(stringResource(R.string.access_app_info)) }
+                TextButton(onClick = context::openAppInfo) { Text(stringResource(R.string.access_app_info)) }
             }
         }
     }
