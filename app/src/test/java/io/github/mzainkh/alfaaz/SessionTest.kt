@@ -47,6 +47,13 @@ class SessionTest {
         assertEquals(youTubeMusic, select(Session(other), Session(youTubeMusic))?.pkg)
     }
 
+    /** A preferred app with no song loaded, or an advert, would show "Nothing playing" over a song that is there. */
+    @Test
+    fun aPausedSongInAnotherAppBeatsAPreferredAppWithoutOne() {
+        assertEquals(other, select(Session(youTubeMusic, song = false), Session(other))?.pkg)
+        assertEquals(youTubeMusic, select(Session(spotify, song = false), Session(youTubeMusic))?.pkg)
+    }
+
     @Test
     fun ignoresPausedSessionsOfOtherAppsWithoutASong() {
         assertNull(select(Session(other, song = false)))
