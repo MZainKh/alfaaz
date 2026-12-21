@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The foreground in one colour, for themed icons; the system tints it. Source:
+     design/icon/ic_launcher_monochrome.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M24.5,57.5C31.6,37.5 45.7,32.8 57.5,44.6C65.8,52.8 72.9,56.4 83.5,50.5C76.4,70.5 62.3,75.2 50.5,63.4C42.2,55.2 35.1,51.6 24.5,57.5Z" />
+</vector>
