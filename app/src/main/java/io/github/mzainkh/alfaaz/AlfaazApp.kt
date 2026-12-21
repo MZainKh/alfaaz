@@ -9,6 +9,7 @@ import io.github.mzainkh.alfaaz.lyrics.LyricsDatabase
 import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.lyrics.MIGRATION_1_2
 import io.github.mzainkh.alfaaz.lyrics.MIGRATION_2_3
+import io.github.mzainkh.alfaaz.lyrics.MIGRATION_3_4
 import io.github.mzainkh.alfaaz.lyrics.httpClient
 import io.github.mzainkh.alfaaz.lyrics.lrclibApi
 import io.github.mzainkh.alfaaz.media.Artwork
@@ -43,7 +44,7 @@ class AppGraph(context: Context) {
 
     private val database = Room.databaseBuilder(context, LyricsDatabase::class.java, "lyrics.db")
         // Cached lyrics and the user's timing corrections. Upgrades migrate; only a downgrade starts afresh.
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
         .build()
     private val repository = LyricsRepository(LrclibClient(lrclibApi(USER_AGENT, http = http)), database.lyrics())

@@ -388,15 +388,23 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
 /** Where the lyrics on screen came from. */
 @Composable
 private fun SourceLine(state: LyricsUiState) {
-    val lyrics = (state.status as? LyricsStatus.Ready)?.lyrics
-    if (lyrics !is Lyrics.Synced && lyrics !is Lyrics.Plain) return
+    val text = sourceText(state) ?: return
     Text(
-        stringResource(state.status.label()) + stringResource(R.string.separator) + "LRCLIB",
+        text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
+}
+
+/** "Synced lyrics · Picked by you · LRCLIB", or null without lyrics on screen to name a source for. */
+@Composable
+private fun sourceText(state: LyricsUiState): String? {
+    val ready = state.status as? LyricsStatus.Ready ?: return null
+    if (ready.lyrics !is Lyrics.Synced && ready.lyrics !is Lyrics.Plain) return null
+    val picked = if (ready.picked) stringResource(R.string.source_picked) else null
+    return listOfNotNull(stringResource(ready.label()), picked, "LRCLIB").joinToString(stringResource(R.string.separator))
 }
 
 @Composable
@@ -435,7 +443,8 @@ private fun TrackText(ui: NowPlayingUi) {
         // Reads in the interface's direction, so a Latin player name doesn't flip an Urdu or Arabic line.
         val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr
         Text(
-            listOf(app.name, stringResource(ui.state.status.label())).joinToString(stringResource(R.string.separator)),
+            listOf(app.name, sourceText(ui.state) ?: stringResource(ui.state.status.label()))
+                .joinToString(stringResource(R.string.separator)),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium.copy(textDirection = direction),
             maxLines = 1,

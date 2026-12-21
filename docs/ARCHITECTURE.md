@@ -78,7 +78,8 @@ flowchart TD
 ```
 
 - **Search lyrics** (`ui/LyricsSearch.kt`) searches LRCLIB with the user's own words, and the picked result is
-  saved for that song. A pick for a song that has since changed is dropped.
+  saved for that song and marked as picked. Refresh then fetches the same LRCLIB record again by its id instead
+  of matching anew, and both headers say "Picked by you". A pick for a song that has since changed is dropped.
 - In the database, "not found" counts as usable for a day. After that it no longer stops a new request.
 - The short wait is there because players publish a new song's details in stages.
 - `QueryNormalizer` cleans up titles and artists first and cuts them to 300 characters. If nothing matches, the
@@ -89,8 +90,9 @@ flowchart TD
   title or by the channel (`NamesIn`). Nothing is asked about videos over an hour, the longest song LRCLIB accepts.
 - LRCLIB asks clients to send one request at a time, so `LyricsRepository` queues them. Replies over 2 MB are
   refused.
-- Saving keeps the 1,000 most recently fetched songs. Timing offsets live in their own table, so dropping a
-  song's lyrics never loses its offset.
+- Saving keeps the 1,000 most recently fetched songs, and picked songs are the last to go. Timing offsets live
+  in their own table, so dropping a song's lyrics never loses its offset. That table keeps at most 1,000
+  offsets too, dropping the ones changed longest ago.
 - **Settings → Clear saved lyrics** deletes both tables. A save that started before the clear is dropped, so
   it cannot bring a song back.
 

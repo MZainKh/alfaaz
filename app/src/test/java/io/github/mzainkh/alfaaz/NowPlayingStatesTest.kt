@@ -93,6 +93,7 @@ class NowPlayingStatesTest {
     private var timings = 0
     private val nudges = mutableListOf<Long>()
     private var sheet by mutableStateOf(false)
+    private var large by mutableStateOf(false)
     private val controller = object : LyricsController {
         override val state = MutableStateFlow(LyricsUiState())
         override fun refresh() {
@@ -129,7 +130,7 @@ class NowPlayingStatesTest {
             val ui = NowPlayingUi(state, { 2 }, playback(), null, controller, commands, TapGate(), onSearch = { searches++ }, onTiming = { timings++ })
             ArtTheme(Color(0xFF008080)) {
                 Column(Modifier.fillMaxSize()) {
-                    TrackHeader(ui)
+                    TrackHeader(ui, large = large)
                     LyricsPane(ui, Modifier.weight(1f).fillMaxWidth())
                     if (sheet) TimingControls(state, controller)
                     PlayerPanel(ui)
@@ -168,6 +169,20 @@ class NowPlayingStatesTest {
                 "instrumental" -> assertTrue("$name: $shown", "Instrumental" in shown)
                 "not found" -> assertTrue("$name: $shown", "No lyrics found" in shown)
             }
+        }
+    }
+
+    @Test
+    fun bothHeadersNameLrclibAndSayWhenTheUserPickedTheLyrics() {
+        val lines = List(8) { LyricLine(it * 2_000L, "Line $it") }
+        for (big in listOf(false, true)) {
+            large = big
+            status = LyricsStatus.Ready(Lyrics.Synced(lines))
+            pass()
+            assertTrue("large=$big: ${labels()}", labels().any { it.endsWith("Synced lyrics · LRCLIB") })
+            status = LyricsStatus.Ready(Lyrics.Synced(lines), picked = true)
+            pass()
+            assertTrue("large=$big: ${labels()}", labels().any { it.endsWith("Synced lyrics · Picked by you · LRCLIB") })
         }
     }
 

@@ -11,6 +11,7 @@
     <string name="status_unsynced">كلمات غير متزامنة، راجع الهاتف</string>
     <string name="status_synced">كلمات متزامنة</string>
     <string name="status_plain">كلمات غير متزامنة</string>
+    <string name="source_picked">من اختيارك</string>
 
     <string name="action_refresh">تحديث</string>
     <string name="action_play">تشغيل</string>

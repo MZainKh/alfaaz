@@ -8,7 +8,8 @@ sealed interface LyricsStatus {
     data object Idle : LyricsStatus
     data object Loading : LyricsStatus
     data object Failed : LyricsStatus
-    data class Ready(val lyrics: Lyrics) : LyricsStatus
+    /** [picked]: chosen by the user in Search lyrics rather than matched. */
+    data class Ready(val lyrics: Lyrics, val picked: Boolean = false) : LyricsStatus
 }
 
 data class LyricsUiState(

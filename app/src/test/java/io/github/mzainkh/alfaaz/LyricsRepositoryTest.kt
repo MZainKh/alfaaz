@@ -166,11 +166,22 @@ class LyricsRepositoryTest {
     }
 
     @Test
+    fun storedLyricsSayWhetherTheUserPickedThem() = runTest {
+        api.answer = { LrclibTrack(trackName = it, syncedLyrics = "[00:01.00]$it", id = 7) }
+        assertFalse(repository.lyrics(query).picked)
+        assertTrue(repository.save(query.cacheKey, LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]by hand", id = 42)).picked)
+        // Read back from the cache, and after a refresh fetches the record again.
+        assertTrue(repository.lyrics(query).picked)
+        api.recordAnswer = { LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]again", id = it) }
+        assertTrue(repository.lyrics(query, refresh = true).picked)
+    }
+
+    @Test
     fun aPickStartedBeforeAClearIsDropped() = runTest {
         val stamp = repository.stamp()
         repository.clear()
         repository.save(query.cacheKey, LrclibTrack(trackName = "Song", plainLyrics = "by hand"), stamp)
-        assert(dao.rows.isEmpty())
+        assertTrue(dao.rows.isEmpty())
     }
 
     @Test
@@ -179,4 +190,43 @@ class LyricsRepositoryTest {
         assertEquals(listOf("Someone Song"), repository.search("Someone Song").map { it.trackName })
     }
 
+    @Test
+    fun aMatchKeepsTheIdOfItsLrclibRecord() = runTest {
+        api.answer = { LrclibTrack(trackName = it, syncedLyrics = "[00:01.00]$it", id = 7) }
+        repository.lyrics(query)
+        assertEquals(7L, dao.rows.getValue(query.cacheKey).lrclibId)
+        assertFalse(dao.rows.getValue(query.cacheKey).picked)
+    }
+
+    @Test
+    fun refreshFetchesAPickedRecordAgainInsteadOfMatching() = runTest {
+        repository.save(query.cacheKey, LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]by hand", id = 42))
+        api.recordAnswer = { LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]fixed on LRCLIB", id = it) }
+        val refreshed = repository.lyrics(query, refresh = true)
+        assertEquals("fixed on LRCLIB", (refreshed.lyrics as Lyrics.Synced).lines.single().text)
+        assertEquals(listOf(42L), api.recordRequests)
+        assertEquals(0, api.requests)
+        val row = dao.rows.getValue(query.cacheKey)
+        assertTrue(row.picked)
+        assertEquals(42L, row.lrclibId)
+    }
+
+    @Test
+    fun aPickStaysWhenItsRecordIsGoneOrUnreachable() = runTest {
+        repository.save(query.cacheKey, LrclibTrack(trackName = "Song", syncedLyrics = "[00:01.00]by hand", id = 42))
+        api.recordAnswer = { null }
+        assertEquals("by hand", (repository.lyrics(query, refresh = true).lyrics as Lyrics.Synced).lines.single().text)
+        api.offline = true
+        assertEquals("by hand", (repository.lyrics(query, refresh = true).lyrics as Lyrics.Synced).lines.single().text)
+        assertTrue(dao.rows.getValue(query.cacheKey).picked)
+        assertEquals(0, api.requests)
+    }
+
+    @Test
+    fun aPickWithoutAnIdIsKeptWithoutAsking() = runTest {
+        repository.save(query.cacheKey, LrclibTrack(trackName = "Song", plainLyrics = "by hand"))
+        assertEquals(Lyrics.Plain(listOf("by hand")), repository.lyrics(query, refresh = true).lyrics)
+        assertEquals(0, api.requests)
+        assertTrue(api.recordRequests.isEmpty())
+    }
 }

@@ -135,7 +135,7 @@ class RealLyricsController(
 
     /** Network, HTTP, database and parsing failures all end the same way: null, then offer Refresh. */
     private suspend fun attempt(key: String, read: suspend () -> StoredLyrics?): Loaded? = try {
-        read()?.let { Loaded(key, LyricsStatus.Ready(it.lyrics), it.offsetMs).also(::remember) }
+        read()?.let { Loaded(key, LyricsStatus.Ready(it.lyrics, it.picked), it.offsetMs).also(::remember) }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

@@ -8,6 +8,7 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
 
@@ -32,6 +33,9 @@ interface LrclibApi {
         @Query("album_name") album: String?,
         @Query("duration") durationSec: Long?,
     ): Response<LrclibTrack>
+
+    @GET("api/get/{id}")
+    suspend fun record(@Path("id") id: Long): Response<LrclibTrack>
 
     @GET("api/search")
     suspend fun search(
