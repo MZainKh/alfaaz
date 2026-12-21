@@ -1,37 +1,35 @@
 # App icon
 
 The source of Alfaaz's adaptive icon. Each SVG here is one layer on Android's 108 × 108 dp grid, and each has a
-vector drawable twin in `app/src/main/res/drawable/` with the same shapes and colours.
+vector drawable twin in `app/src/main/res/drawable/` with the same shape and colour.
 
 | Layer | SVG | Drawable |
 |---|---|---|
-| Background: oxblood, lighter at the top left | `ic_launcher_background.svg` | `ic_launcher_background.xml` |
-| Foreground: the name, الفاظ, with its dots in gold | `ic_launcher_foreground.svg` | `ic_launcher_foreground.xml` |
-| Monochrome: the foreground in one colour, for themed icons | `ic_launcher_monochrome.svg` | `ic_launcher_monochrome.xml` |
+| Background: flat teal | `ic_launcher_background.svg` | `ic_launcher_background.xml` |
+| Foreground: the pen wave, in white | `ic_launcher_foreground.svg` | `ic_launcher_foreground.xml` |
+| Monochrome: the same shape, for themed icons | `ic_launcher_monochrome.svg` | `ic_launcher_monochrome.xml` |
 
 ## The mark
 
-The name is set in [Aref Ruqaa](https://github.com/alif-type/aref-ruqaa) Bold and kept as outlines, so no font
-ships with the icon. Aref Ruqaa is under the SIL Open Font License 1.1; its licence is in
-`app/src/main/assets/licenses/ArefRuqaa-OFL.txt`. The mark is about 57 dp wide and reaches at most 31 dp from the
-centre, inside the 66 dp circle that every launcher mask shows.
+One wavy stroke, thick in the middle and pointed at both ends like a stroke from a reed pen. It stands for the
+line being sung, the way the app's progress bar does, and points at Arabic and Urdu script without spelling a
+word, so it still reads at the 24 px size of the Android Auto media card.
 
-The two dots are gold because, in the app, the line being sung is the one that lights up.
+The shape is drawn by hand, looks the same turned upside down, and needs no font. It is about 59 dp wide and
+reaches at most 29.7 dp from the centre, inside the 66 dp circle that every launcher mask shows.
 
 ## Colours
 
 | Name | Hex | Use |
 |---|---|---|
-| Oxblood light | `#8A1C2B` | Gradient top |
-| Oxblood deep | `#4A0B15` | Gradient bottom |
-| Cream | `#F6EEDC` | The letters |
-| Gold | `#F2C14E` | The dots, on dark grounds only |
+| Teal | `#0B7468` | The background |
+| White | `#FFFFFF` | The stroke |
 
-Cream on the oxblood measures about 10.5:1 contrast, and gold about 7.2:1. On a light ground gold measures under
-2:1, so there the whole mark is one colour.
+White on the teal measures about 5.7:1 contrast. The teal against a black car screen measures about 3.7:1, so
+the icon's edge still shows there.
 
 ## Changing the icon
 
-Edit the SVGs, then carry the same path data and colours into the drawables. Android Studio's *Vector Asset* tool
-imports an SVG, but it drops the background's gradient, so keep the `<gradient>` in `ic_launcher_background.xml`
-by hand. Android Auto caches app icons: reconnect the head unit after reinstalling before judging a change.
+Edit the SVGs, then carry the same path data and colours into the drawables. Android Studio's *Vector Asset*
+tool imports an SVG. Android Auto caches app icons: reconnect the head unit after reinstalling before judging a
+change.
