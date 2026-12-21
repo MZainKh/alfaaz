@@ -1,80 +1,93 @@
-# Proposal: would a backend or AI help Alfaaz?
+# Proposal: lyrics across scripts, and whether a backend or AI would help
 
-This is a proposal for discussion. Nothing in it is built, and it changes no code.
+This is the plan for the [v0.11.0 milestone](https://github.com/MZainKh/alfaaz/milestone/3), "Lyrics across
+scripts". It runs in four phases. Each phase has an issue, and a later phase starts only when the one before it
+has numbers to show.
 
-## The problem worth solving
+## The problem
 
-Lyrics are often listed under a Latin spelling while the player reports the title in Arabic or Urdu script.
-The matcher added in #54 bridges some of this, but it can only compare results that a search returns.
+Players often report a song's title in Arabic or Urdu script while LRCLIB lists its lyrics under a Latin
+spelling. The matcher from #54 bridges some of this, but it can only compare the results a search returns. If
+the search in the player's script finds nothing, there is nothing to compare.
 
 On 16 December 2026 I searched LRCLIB for 14 Arabic and Urdu songs, once in each script. The native-script
 search returned no synced lyrics for any of the six Urdu songs, or for some of the Arabic ones. The Latin
-search found synced results for all six Urdu songs. The native spellings were my own drafts and have not been
-checked against what a player reports, so treat this as a lead to measure rather than a result.
+search found synced results for all six Urdu songs. The native spellings were my own drafts, not titles as a
+player reports them, so this is a lead to measure rather than a result. Phase 1 measures it properly.
 
-## Options
+## Rules for the whole milestone
 
-| Option | What it could add | Cost | What it changes |
-|---|---|---|---|
-| Android's built-in transliteration | Search again with a Latin spelling | Free | Nothing new is sent anywhere except one more LRCLIB search |
-| AI romanisation | A better guess at the common Latin spelling | Free on device, paid per call in the cloud | New data flows, see below |
-| Supabase | Share hand-picked results between users | Free tier, paid above it | A backend to run, and users' picks leave the phone |
-| Vercel | A public page of matching results | Free tier, paid above it | Nothing in the app |
-| Publishing to LRCLIB | Let users give missing lyrics back | Free | The app would send lyrics, not only searches |
+- No server of ours in v0.11.0.
+- No lyric text is sent anywhere.
+- Publishing to LRCLIB is out of scope.
+- Any cloud AI stays out of the main build and the F-Droid build.
 
-### 1. Android's built-in transliteration
+## Phase 1: measure (#81)
 
-[`Transliterator`](https://developer.android.com/guide/topics/resources/internationalization) converts text
-between scripts with no new dependency and no model download. It exists from Android 10 (API 29), and the app
-supports Android 8, so older phones would keep today's behaviour.
+Add Arabic and Urdu cases to the replay eval from #78, in `app/src/test/resources/lyrics-eval/`, with titles
+and artists exactly as YouTube, YouTube Music and Spotify report them. Like `recordings.json`, the cases hold
+names, lengths and the synced or plain flags only, never lyric text. A native reader checks each script's
+titles before the baseline is recorded.
+
+The pull request reports a baseline for each script. This phase changes no app code, so it can start before
+the v0.10.0 release candidate.
+
+## Phase 2: Android's transliteration (#82)
+
+On Android 10 (API 29) and up,
+[`android.icu.text.Transliterator`](https://developer.android.com/reference/android/icu/text/Transliterator)
+turns an Arabic or Urdu title into Latin letters, with no new dependency and no model download. The client
+uses that spelling for one extra LRCLIB search, and a result still has to pass the existing consonant and
+artist check. The transliteration sits behind a small interface, so the matcher stays testable on the JVM.
+Android 8 and 9 keep today's behaviour.
 
 The open question is quality. Arabic and Urdu are usually written without short vowels, so the output may not
-resemble the spellings LRCLIB uses, such as "Pasoori". This is untested. The lyrics eval can measure it.
+look like the spellings LRCLIB uses, such as "Pasoori". We keep the change only if the eval finds more synced
+lyrics with no new wrong matches, and the pull request shows the numbers before and after. This phase starts
+after v0.10.0 ships.
 
-### 2. AI romanisation
+## Phases 3 and 4: research only
 
-A language model can guess the spelling people actually use, which is where it would beat a fixed rule.
+Nothing in these phases is built until phase 2's numbers are in. Anything that comes of them is opt-in and
+lives in its own build flavour.
 
-- **On the phone (Gemini Nano through ML Kit):** works only on
+### Phase 3: AI romanisation (#83)
+
+A language model can guess the spelling people actually use, which is where it could beat a fixed rule.
+
+- **On the phone, with Gemini Nano through ML Kit.** It works only on
   [supported devices](https://developers.google.com/ml-kit/genai), and ML Kit
   [sends usage and diagnostic data to Google](https://developers.google.com/ml-kit/android-data-disclosure).
   The [Prompt API does not work with an unlocked bootloader](https://developers.google.com/ml-kit/genai/prompt/android/get-started).
   Arabic and Urdu support has not been checked.
-- **In the cloud (for example behind a Vercel function):** works on every phone, and the API key stays on the
-  server. Song titles would go to a server we run and to a model provider, and cloud models are normally charged per call.
+- **In the cloud.** It works on every phone, but song titles would go to a model provider, and cloud models
+  are normally charged per call. Under the rules above, this could never be part of the main or F-Droid build.
 
-### 3. Supabase
+### Phase 4: sharing picks through Supabase (#84)
 
 When someone fixes a wrong match with **Search lyrics**, only their phone remembers it. A shared table of
 picks would help the next person with the same song. It would need an opt-in, protection against bad entries
-and someone to look after it. Free projects are [paused after a week of low activity](https://supabase.com/pricing).
+and someone to look after it, and free Supabase projects are
+[paused after a week of low activity](https://supabase.com/pricing). The research should also cover how the
+README's privacy section would change and what it would cost past the free tier.
 
-### 4. Vercel
+## Constraints behind the rules
 
-It could host a page showing how often the eval finds the right lyrics, and how that changes per release.
-GitHub Pages can already do this from this repository, so Vercel adds little unless a cloud function is needed.
-
-### 5. Publishing to LRCLIB
-
-LRCLIB has a [publish endpoint](https://lrclib.net/docs#publish-a-new-lyrics) that needs no account, only a
-proof-of-work token. It is marked experimental. It gives community corrections without any server of ours, but
-it covers missing or bad lyrics, not the script problem, and it raises the question of who has the right to
-upload a song's words.
-
-## Constraints
-
-- The README promises no accounts and no analytics, and says which data is sent and where. Options 2, 3 and 5
+- The README promises no accounts and no analytics, and says which data is sent and where. Phases 3 and 4
   would change that section.
 - F-Droid [does not accept proprietary analytics or Google Play Services](https://f-droid.org/en/docs/Inclusion_Policy/).
   A separate build flavour is its suggested way to keep such features out of the main build.
 - ML Kit's on-device translation [may not be used in apps for cars](https://developers.google.com/ml-kit/language/translation/translation-terms)
-  without Google's permission. That rules out translating lyrics for the Android Auto card that way.
+  without Google's permission. That rules out translating lyrics that way for the Android Auto card.
 - A server of ours calling LRCLIB would share
   [one app-wide rate limit](https://lrclib.net/docs#implementation-requirements-rate-limiting) across all
   users. Today each phone has its own.
 
-## Recommendation
+## Left out of this plan
 
-1. Add Arabic and Urdu cases to the lyrics eval, with titles exactly as players report them.
-2. Try option 1 and keep it only if the eval improves without new wrong matches.
-3. Look at AI or a backend again only if the numbers still show a gap, and then as an opt-in build flavour.
+- **Publishing to LRCLIB.** LRCLIB has an experimental
+  [publish endpoint](https://lrclib.net/docs#publish-a-new-lyrics) that needs only a proof-of-work token. It
+  would help with missing or bad lyrics, not with the script problem, and it raises the question of who has
+  the right to upload a song's words.
+- **Vercel.** A page of eval results per release can be built with GitHub Pages from this repository, and a
+  cloud function would break the rule against a server of ours.
