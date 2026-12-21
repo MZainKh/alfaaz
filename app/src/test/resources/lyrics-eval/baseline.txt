@@ -4,6 +4,7 @@ year-remaster synced
 plain-recent synced
 official-video-tag synced
 artist-in-title synced
+label-dash none
 topic-channel synced
 vevo-channel synced
 square-tag synced
@@ -11,6 +12,9 @@ pipe-tag synced
 pipe-show-season synced
 pipe-show-pasoori synced
 pipe-handle-label synced
+pipe-film-label synced
+pipe-film-composer synced
+pipe-film-no-singer synced
 feat-in-title synced
 feat-uptown synced
 feat-no-brackets synced
@@ -32,3 +36,10 @@ arabic-three none
 arabic-latin-listing none
 none-podcast none
 none-invented none
+none-other-length none
+none-advert wrong
+none-vlog none
+none-house-tour none
+none-news none
+none-hour-loop none
+none-sleep-sounds none

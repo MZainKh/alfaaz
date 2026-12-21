@@ -69,6 +69,10 @@
         "status": 404
     },
     {
+        "request": "/api/get?artist_name=Adele&duration=365&track_name=Someone Like You (Live at the Royal Albert Hall)",
+        "status": 404
+    },
+    {
         "request": "/api/get?artist_name=Ali Sethi, Shae Gill&duration=224&track_name=Pasoori",
         "status": 200,
         "tracks": [
@@ -106,6 +110,10 @@
                 "plain": true
             }
         ]
+    },
+    {
+        "request": "/api/get?artist_name=Atlantic Records&duration=263&track_name=Ed Sheeran - Perfect",
+        "status": 404
     },
     {
         "request": "/api/get?artist_name=Coke Studio Pakistan&duration=239&track_name=Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
@@ -319,11 +327,49 @@
         ]
     },
     {
+        "request": "/api/get?artist_name=T-Series&duration=236&track_name=Tera Ban Jaunga | Kabir Singh | Shahid K, Kiara A, Sandeep V | Tulsi Kumar, Akhil Sachdeva",
+        "status": 404
+    },
+    {
+        "request": "/api/get?artist_name=T-Series&duration=243&track_name=Raabta | Agent Vinod | Saif Ali Khan",
+        "status": 404
+    },
+    {
+        "request": "/api/get?artist_name=The Allotment Hour&duration=240&track_name=Home | House Tour | Day 12",
+        "status": 404
+    },
+    {
+        "request": "/api/get?artist_name=The Allotment Hour&duration=263&track_name=Perfect | Morning Routine | Day 12",
+        "status": 404
+    },
+    {
         "request": "/api/get?artist_name=The Allotment Hour&duration=3120&track_name=Episode 214: A long interview about gardening",
         "status": 404
     },
     {
+        "request": "/api/get?artist_name=The Placeholder Channel&duration=236&track_name=Headlines | Evening News | 18 December",
+        "status": 404
+    },
+    {
         "request": "/api/get?artist_name=The Placeholder Quartet&duration=181&track_name=Zzqx Lantern Placeholder Song 9138",
+        "status": 404
+    },
+    {
+        "request": "/api/get?artist_name=The Weeknd&duration=36&track_name=Blinding Lights",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Blinding Lights",
+                "artistName": "The Weeknd",
+                "duration": 34.0,
+                "synced": true,
+                "plain": true,
+                "album": "After Hours"
+            }
+        ]
+    },
+    {
+        "request": "/api/get?artist_name=Zee Music Company&duration=261&track_name=Apna Bana Le - Full Audio | Bhediya | Varun Dhawan, Kriti Sanon| Sachin-Jigar,Arijit Singh,Amitabh B",
         "status": 404
     },
     {
@@ -353,6 +399,10 @@
     },
     {
         "request": "/api/search?artist_name=Adele&track_name=Someone Like You (Live at the Royal Albert Hall)",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=Atlantic Records&track_name=Ed Sheeran - Perfect",
         "status": 200
     },
     {
@@ -512,11 +562,35 @@
         ]
     },
     {
+        "request": "/api/search?artist_name=T-Series&track_name=Raabta | Agent Vinod | Saif Ali Khan",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=T-Series&track_name=Tera Ban Jaunga | Kabir Singh | Shahid K, Kiara A, Sandeep V | Tulsi Kumar, Akhil Sachdeva",
+        "status": 200
+    },
+    {
         "request": "/api/search?artist_name=The Allotment Hour&track_name=Episode 214: A long interview about gardening",
         "status": 200
     },
     {
+        "request": "/api/search?artist_name=The Allotment Hour&track_name=Home | House Tour | Day 12",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=The Allotment Hour&track_name=Perfect | Morning Routine | Day 12",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=The Placeholder Channel&track_name=Headlines | Evening News | 18 December",
+        "status": 200
+    },
+    {
         "request": "/api/search?artist_name=The Placeholder Quartet&track_name=Zzqx Lantern Placeholder Song 9138",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=Zee Music Company&track_name=Apna Bana Le - Full Audio | Bhediya | Varun Dhawan, Kriti Sanon| Sachin-Jigar,Arijit Singh,Amitabh B",
         "status": 200
     },
     {
@@ -657,6 +731,10 @@
         ]
     },
     {
+        "request": "/api/search?q=Atlantic Records Ed Sheeran - Perfect",
+        "status": 200
+    },
+    {
         "request": "/api/search?q=Coke Studio Pakistan Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
         "status": 200,
         "tracks": [
@@ -678,11 +756,35 @@
         "status": 200
     },
     {
+        "request": "/api/search?q=T-Series Raabta | Agent Vinod | Saif Ali Khan",
+        "status": 200
+    },
+    {
+        "request": "/api/search?q=T-Series Tera Ban Jaunga | Kabir Singh | Shahid K, Kiara A, Sandeep V | Tulsi Kumar, Akhil Sachdeva",
+        "status": 200
+    },
+    {
         "request": "/api/search?q=The Allotment Hour Episode 214: A long interview about gardening",
         "status": 200
     },
     {
+        "request": "/api/search?q=The Allotment Hour Home | House Tour | Day 12",
+        "status": 200
+    },
+    {
+        "request": "/api/search?q=The Allotment Hour Perfect | Morning Routine | Day 12",
+        "status": 200
+    },
+    {
+        "request": "/api/search?q=The Placeholder Channel Headlines | Evening News | 18 December",
+        "status": 200
+    },
+    {
         "request": "/api/search?q=The Placeholder Quartet Zzqx Lantern Placeholder Song 9138",
+        "status": 200
+    },
+    {
+        "request": "/api/search?q=Zee Music Company Apna Bana Le - Full Audio | Bhediya | Varun Dhawan, Kriti Sanon| Sachin-Jigar,Arijit Singh,Amitabh B",
         "status": 200
     },
     {
@@ -750,6 +852,1413 @@
         "status": 200
     },
     {
+        "request": "/api/search?track_name=18 December",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "18 December Day",
+                "artistName": "Willie Nelson",
+                "duration": 137.746875,
+                "synced": true,
+                "plain": true,
+                "album": "Nashville Was the Roughest Cd 7"
+            },
+            {
+                "trackName": "18 December Day",
+                "artistName": "Willie Nelson",
+                "duration": 137.1065,
+                "synced": true,
+                "plain": true,
+                "album": "The very best of Willie Nelson"
+            },
+            {
+                "trackName": "18 December (feat. Emtee) [Bonus Tra",
+                "artistName": "Sjava",
+                "duration": 269.035102,
+                "synced": true,
+                "plain": true,
+                "album": "Isina Muva (Gold Deluxe)"
+            },
+            {
+                "trackName": "Captain Bobby Stout (live at Munich, 18 December 2014)",
+                "artistName": "Manfred Mann’s Earth Band",
+                "duration": 539.0,
+                "plain": true,
+                "album": "Bootleg Archives, Volumes 6–10"
+            },
+            {
+                "trackName": "In Shreds (Live, Gallery Club, Manchester, 18 December 1982)",
+                "artistName": "The Chameleons",
+                "duration": 235.176,
+                "plain": true,
+                "album": "Elevated Living: Live In Manchester, London & Spain"
+            },
+            {
+                "trackName": "Second Skin - Live, Gallery Club, Manchester, 18 December 1982",
+                "artistName": "The Chameleons",
+                "duration": 299.0,
+                "plain": true,
+                "album": "Live At The Gallery Club, Manchester, 1982"
+            },
+            {
+                "trackName": "In Shreds - Live, Gallery Club, Manchester, 18 December 1982",
+                "artistName": "The Chameleons",
+                "duration": 235.0,
+                "plain": true,
+                "album": "Live At The Gallery Club, Manchester, 1982"
+            },
+            {
+                "trackName": "Do Wah Diddy Diddy (live at Munich, 18 December 2014)",
+                "artistName": "Manfred Mann’s Earth Band",
+                "duration": 259.0,
+                "synced": true,
+                "plain": true,
+                "album": "Bootleg Archives, Volumes 6–10"
+            },
+            {
+                "trackName": "Sad Song (Live at Manchester Academy, Manchester, England, 18 December 1994)",
+                "artistName": "Oasis",
+                "duration": 269.0,
+                "synced": true,
+                "plain": true,
+                "album": "Definitely Maybe"
+            },
+            {
+                "trackName": "Cigarettes & Alcohol (Live at Manchester Academy, Manchester, England, 18 December 1994)",
+                "artistName": "Oasis",
+                "duration": 238.0,
+                "synced": true,
+                "plain": true,
+                "album": "Definitely Maybe"
+            },
+            {
+                "trackName": "Take Me Away (Live at Manchester Academy, Manchester, England, 18 December 1994)",
+                "artistName": "Oasis",
+                "duration": 255.0,
+                "synced": true,
+                "plain": true,
+                "album": "Definitely Maybe"
+            },
+            {
+                "trackName": "The Number of the Beast (live at Westfalenhallen, Dortmund, 18 December 1983)",
+                "artistName": "Iron Maiden",
+                "duration": 299.0,
+                "synced": true,
+                "plain": true,
+                "album": "The First Ten Years"
+            },
+            {
+                "trackName": "Things I Wish I'd Said - Live, Gallery Club, Manchester, 18 December 1982",
+                "artistName": "The Chameleons",
+                "duration": 346.0,
+                "synced": true,
+                "plain": true,
+                "album": "Elevated Living: Live In Manchester, London & Spain"
+            },
+            {
+                "trackName": "Running Through My Back Brain (Messages) - Live, Lewisham Odeon, 18 December 1980",
+                "artistName": "Hawkwind",
+                "duration": 383.0,
+                "synced": true,
+                "plain": true,
+                "album": "Levitation"
+            },
+            {
+                "trackName": "As High as You Can Go - Live, Gallery Club, Manchester, 18 December 1982",
+                "artistName": "The Chameleons",
+                "duration": 204.0,
+                "synced": true,
+                "plain": true,
+                "album": "Elevated Living: Live In Manchester, London & Spain"
+            },
+            {
+                "trackName": "As High as You Can Go - Live, Gallery Club, Manchester, 18 December 1982",
+                "artistName": "The Chameleons",
+                "duration": 204.0,
+                "synced": true,
+                "plain": true,
+                "album": "Live At The Gallery Club, Manchester, 1982"
+            },
+            {
+                "trackName": "D'yer Wanna Be a Spaceman? (Live at Manchester Academy, Manchester, England, 18 December 1994)",
+                "artistName": "Oasis",
+                "duration": 166.0,
+                "synced": true,
+                "plain": true,
+                "album": "Definitely Maybe"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Bhediya",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Thumkeshwari (From \"Bhediya\")",
+                "artistName": "Sachin-Jigar feat. Rashmeet Kaur & Ash King",
+                "duration": 163.0,
+                "synced": true,
+                "plain": true,
+                "album": "Thumkeshwari (From \"Bhediya\") - Single"
+            },
+            {
+                "trackName": "Thumkeshwari (From \"Bhediya - Tamil\")",
+                "artistName": "Sachin-Jigar",
+                "duration": 163.0,
+                "plain": true,
+                "album": "Thumkeshwari - Tamil (From \"Bhediya - Tamil\")"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh, Sachin-Jigar & Amitabh Bhattacharya",
+                "duration": 204.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le (From \"Bhediya\") - Single"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh feat. Sachin-Jigar",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le (From \"Bhediya\") - Single"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh, Sachin-Jigar",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le (From \"Bhediya\")"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Sachin-Jigar",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le"
+            },
+            {
+                "trackName": "Thumkeshwari - Tamil - From \"Bhediya - Tamil\"",
+                "artistName": "Sachin-Jigar",
+                "duration": 163.0,
+                "plain": true,
+                "album": "Bhediya - Tamil (Original Motion Picture Soundtrack)"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh",
+                "duration": 180.0,
+                "synced": true,
+                "plain": true,
+                "album": "null"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh,Sachin-Jigar",
+                "duration": 261.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh, Sachin-Jigar & Amitabh Bhattacharya",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le (From \"Bhediya\") - Single"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Sachin-Jigar"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh & Sachin-Jigar",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "4:22"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh, Sachin-Jigar & Amitabh Bhattacharya",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Sachin-Jigar Essentials"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh",
+                "duration": 261.0,
+                "synced": true,
+                "plain": true,
+                "album": "Apna Bana Le (From \"Bhediya\")"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "null"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "Arijit Singh"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh",
+                "duration": 262.0,
+                "synced": true,
+                "plain": true,
+                "album": "{name: Apna Bana Le, endpoint: {browseId: MPREb_wUAroHNgfyv, browseEndpointContextSupportedConfigs: {browseEndpointContextMusicConfig: {pageType: MUSIC_PAGE_TYPE_ALBUM}}}}"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh, Sachin-Jigar",
+                "duration": 259.0,
+                "synced": true,
+                "plain": true,
+                "album": "1B plays"
+            },
+            {
+                "trackName": "Apna Bana Le (From \"Bhediya\")",
+                "artistName": "Arijit Singh, Sachin-Jigar",
+                "duration": 263.0,
+                "synced": true,
+                "plain": true,
+                "album": "1B plays"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Day 12",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Day 12",
+                "artistName": "Chris Mazuera",
+                "duration": 123.0,
+                "instrumental": true,
+                "album": "Dozing"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Chris Mazuera",
+                "duration": 123.0,
+                "instrumental": true,
+                "album": "ChilledCow"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Hans Zimmer",
+                "duration": 348.7232,
+                "instrumental": true,
+                "album": "Crimson Tide: Music From the Original Motion Picture"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Hans Zimmer",
+                "duration": 348.7378749,
+                "instrumental": true,
+                "album": "Crimson Tide (expanded)"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Hans Zimmer",
+                "duration": 353.0,
+                "instrumental": true,
+                "album": "Crimson Tide: Music From the Original Motion Picture"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Mazuera, Chris",
+                "duration": 123.0,
+                "instrumental": true,
+                "album": "Dozing"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Japanese Breakfast",
+                "duration": 83.0,
+                "synced": true,
+                "plain": true,
+                "album": "June"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Hans Zimmer",
+                "duration": 348.0,
+                "instrumental": true,
+                "album": "Crimson Tide (Expanded Score)"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Zimmer, Hans",
+                "duration": 348.0,
+                "instrumental": true,
+                "album": "Crimson Tide"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Hans Zimmer",
+                "duration": 348.0,
+                "instrumental": true,
+                "album": "Crimson Tide"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Hans Zimmer",
+                "duration": 342.0,
+                "instrumental": true,
+                "album": "Crimson Tide: Music From the Original Motion Picture"
+            },
+            {
+                "trackName": "DAY 12",
+                "artistName": "Ta‐ku",
+                "duration": 128.0,
+                "instrumental": true,
+                "album": "50 Days for Dilla (Vol. 1)"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Ta-ku",
+                "duration": 128.0,
+                "instrumental": true,
+                "album": "50 Days For Dilla (Volume 1)"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Ta-Ku",
+                "duration": 128.0,
+                "instrumental": true,
+                "album": "50 Days for Dilla, Vol. 1"
+            },
+            {
+                "trackName": "Day 12",
+                "artistName": "Ta-ku",
+                "duration": 128.0,
+                "instrumental": true,
+                "album": "50 Days for Dilla"
+            },
+            {
+                "trackName": "Wonderful Day (12″ mix)",
+                "artistName": "Prince",
+                "duration": 454.0,
+                "synced": true,
+                "plain": true,
+                "album": "Sign o’ the Times [2020 SDE]"
+            },
+            {
+                "trackName": "Wonderful Day (12\" Mix)",
+                "artistName": "Prince",
+                "duration": 454.0,
+                "synced": true,
+                "plain": true,
+                "album": "Sign \"☮︎\" the Times (Super Deluxe)"
+            },
+            {
+                "trackName": "Hard Day (12\" Remix)",
+                "artistName": "George Michael",
+                "duration": 389.0,
+                "synced": true,
+                "plain": true,
+                "album": "Single"
+            },
+            {
+                "trackName": "Fantastic Day (12' Version)",
+                "artistName": "Haircut 100",
+                "duration": 257.0,
+                "synced": true,
+                "plain": true,
+                "album": "Twelve Inch Eighties: Hold Me Now [CD1]"
+            },
+            {
+                "trackName": "Green Day -12- Haushinka",
+                "artistName": "Green Day",
+                "duration": 205.0,
+                "synced": true,
+                "plain": true,
+                "album": "Green Day"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Evening News",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Evening News",
+                "artistName": "LAUNDRY DAY",
+                "duration": 327.0,
+                "synced": true,
+                "plain": true,
+                "album": "HOMESICK"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "CeeLo Green",
+                "duration": 252.0,
+                "plain": true,
+                "album": "The Closet Freak: The Best of Cee-Lo Green the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee Lo Green feat. Chazzie & Sir Cognac The Conversation",
+                "duration": 252.0,
+                "plain": true,
+                "album": "Closet Freak: The Best Of Cee-Lo Green The Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Lord Creator",
+                "duration": 145.0,
+                "synced": true,
+                "plain": true,
+                "album": "Studio One Singles"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "CeeLo Green featuring Chazzie & Sir Cognac the Conversation",
+                "duration": 252.0,
+                "plain": true,
+                "album": "Cee-Lo Green… Is the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Lord Creator",
+                "duration": 151.0,
+                "synced": true,
+                "plain": true,
+                "album": "Don't Stay out Late - Greatest Hits"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee‐Lo Green",
+                "duration": 250.362875,
+                "plain": true,
+                "album": "The Closet Freak: The Best of Cee-Lo Green the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee-Lo Green feat. Chazzie & Sir Cognac the Conversation",
+                "duration": 250.0,
+                "plain": true,
+                "album": "The Closet Freak: The Best of Cee-Lo Green the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee‐Lo Green",
+                "duration": 248.87898,
+                "plain": true,
+                "album": "Cee‐Lo Green… Is the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee‐Lo Green",
+                "duration": 252.213333,
+                "plain": true,
+                "album": "Cee‐Lo Green… Is the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "David Rovics",
+                "duration": 132.0,
+                "synced": true,
+                "plain": true,
+                "album": "Songs For Mahmud"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Lo",
+                "duration": 265.0,
+                "synced": true,
+                "plain": true,
+                "album": "The Malaysian Invasion"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee-Lo Green/Chazzle/Sir Cognac The Conversation",
+                "duration": 252.0,
+                "plain": true,
+                "album": "Cee-Lo Green... Is The Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Lo",
+                "duration": 265.0,
+                "synced": true,
+                "plain": true,
+                "album": "‘I & II’ - Days Without Dawn & Firefighter Double Album"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Lord Creator",
+                "duration": 151.0,
+                "synced": true,
+                "plain": true,
+                "album": "Total Reggae: Classic Ska"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee-Lo Green\u0000Chazzie\u0000Sir Cognac the Conversation",
+                "duration": 252.0,
+                "plain": true,
+                "album": "Cee‐Lo Green… Is the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee‐Lo Green",
+                "duration": 252.813061,
+                "plain": true,
+                "album": "Cee-Lo Green… Is the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "CeeLo Green feat. Chazzie & Sir Cognac the Conversation",
+                "duration": 250.0,
+                "plain": true,
+                "album": "The Closet Freak: The Best of Cee-Lo Green the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee-Lo Green",
+                "duration": 248.87898,
+                "plain": true,
+                "album": "Cee‐Lo Green… Is the Soul Machine"
+            },
+            {
+                "trackName": "Evening News",
+                "artistName": "Cee Lo Green",
+                "duration": 252.261587,
+                "plain": true,
+                "album": "Cee-Lo Green... Is The Soul Machine"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Full Audio",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Normalcy [Full Audio]",
+                "artistName": "Gigi Perez",
+                "duration": 339.0,
+                "synced": true,
+                "plain": true,
+                "album": "Best of Gigi Perez"
+            },
+            {
+                "trackName": "Neverender—CVBZ (full audio)",
+                "artistName": "CVBZ",
+                "duration": 195.0,
+                "synced": true,
+                "plain": true,
+                "album": "CVBZ"
+            },
+            {
+                "trackName": "Diving Bell (Full Audio)",
+                "artistName": "Starset",
+                "duration": 338.0,
+                "synced": true,
+                "plain": true,
+                "album": "Divisions"
+            },
+            {
+                "trackName": "BIGBANG - 맨정신 (SOBER) (Full Audio)",
+                "artistName": "Elo Soo",
+                "duration": 238.0,
+                "synced": true,
+                "plain": true,
+                "album": "Elo Soo Videos"
+            },
+            {
+                "trackName": "BIGBANG - 맨정신 (SOBER) (Full Audio)",
+                "artistName": "Elo Soo",
+                "duration": 238.0,
+                "synced": true,
+                "plain": true,
+                "album": "Elo Soo"
+            },
+            {
+                "trackName": "Gigi Perez - Normalcy [Full Audio]",
+                "artistName": "Gigi Perez",
+                "duration": 338.0,
+                "synced": true,
+                "plain": true,
+                "album": "Gigi Perez Videos"
+            },
+            {
+                "trackName": "Dewaani - Ruban Buttar (Full Audio)",
+                "artistName": "Ruban Buttar",
+                "duration": 176.0,
+                "synced": true,
+                "plain": true,
+                "album": "Ruban Buttar Videos"
+            },
+            {
+                "trackName": "Christina Grimmie - Wrecking Ball (Full Audio)",
+                "artistName": "bmthhannah",
+                "duration": 207.0,
+                "synced": true,
+                "plain": true,
+                "album": "bmthhannah Songs"
+            },
+            {
+                "trackName": "-BRISAS DEL VALLE- PASTOR LOPEZ (FULL AUDIO)",
+                "artistName": "EDISONG",
+                "duration": 155.0,
+                "synced": true,
+                "plain": true,
+                "album": "EDISONG Videos"
+            },
+            {
+                "trackName": "Terasing Dalam Sepi - SLAM (Official Full Audio)",
+                "artistName": "MVM MUSIC",
+                "duration": 320.0,
+                "synced": true,
+                "plain": true,
+                "album": "MVM MUSIC Videos"
+            },
+            {
+                "trackName": "WE LIKE 2 PARTY (Full Audio) D",
+                "artistName": "BIGBANG",
+                "duration": 196.0,
+                "synced": true,
+                "plain": true,
+                "album": "LoudTronix"
+            },
+            {
+                "trackName": "Ahista Ahista - Kazinama & Musarrat Nazir Full Audio Song",
+                "artistName": "Musarrat Nazir",
+                "duration": 176.0,
+                "synced": true,
+                "plain": true,
+                "album": "Ahista Ahista"
+            },
+            {
+                "trackName": "Baapu ( Full Audio ) | Harvy Sandhu | New Punjabi Songs 2019",
+                "artistName": "Harvy Sandhu",
+                "duration": 233.0,
+                "synced": true,
+                "plain": true,
+                "album": "Harvy Sandhu"
+            },
+            {
+                "trackName": "Rabb Wangu - Jass Manak (Full Audio Song) Punjabi Song | Geet MP3",
+                "artistName": "Geet MP3",
+                "duration": 204.0,
+                "synced": true,
+                "plain": true,
+                "album": "Geet MP3"
+            },
+            {
+                "trackName": "Zindagi (Full Audio Song) | Akhil |Maninder Kailey | Desi Routz | Speed Records",
+                "artistName": "Akhil",
+                "duration": 279.0,
+                "synced": true,
+                "plain": true,
+                "album": "null"
+            },
+            {
+                "trackName": "Tera Main Intezaar (Full Audio): Armaan Malik | Amaal Mallik, Kunaal Vermaa",
+                "artistName": "T-Series",
+                "duration": 231.0,
+                "synced": true,
+                "plain": true,
+                "album": "T-Series"
+            },
+            {
+                "trackName": "Gigi Perez - Sailor Song (First Draft 4.29.24) [Full Audio]",
+                "artistName": "Gigi Perez",
+                "duration": 223.0,
+                "synced": true,
+                "plain": true,
+                "album": "Gigi Perez Videos"
+            },
+            {
+                "trackName": "Cash Cobain - She Know (Megan Good) (Correct Pitch and Speed, Full Audio)",
+                "artistName": "Vídeo",
+                "duration": 76.0,
+                "plain": true,
+                "album": "Vídeo Songs"
+            },
+            {
+                "trackName": "Ariana Grande Almost Is Never Enough ft. Nathan Sykes (Full Audio & Lyrics)",
+                "artistName": "moonlitfuls",
+                "duration": 326.0,
+                "synced": true,
+                "plain": true,
+                "album": "moonlitfuls Videos"
+            },
+            {
+                "trackName": "Feelingaa (Full Audio) | Kay Vee Singh | TikTok Song | Latest new punjabi songs 2019",
+                "artistName": "Kay vee Singh",
+                "duration": 169.0,
+                "plain": true,
+                "album": "Kay vee Singh"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Headlines",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Juno Awards 2012"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "DJ Premier feat. Westside Gunn, Conway & Benny",
+                "duration": 208.0,
+                "synced": true,
+                "plain": true,
+                "album": "Headlines"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Billboard Hot 100 12-24-2011"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 206.0,
+                "synced": true,
+                "plain": true,
+                "album": "Take Care"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "The Living End",
+                "duration": 189.0,
+                "plain": true,
+                "album": "Hellbound / It's For Your Own Good"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "The Living End",
+                "duration": 189.0,
+                "plain": true,
+                "album": "Hellbound"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "The Verve Pipe",
+                "duration": 224.0,
+                "synced": true,
+                "plain": true,
+                "album": "The Verve Pipe"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 244.0,
+                "synced": true,
+                "plain": true,
+                "album": "Take Care"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Billboard Top 100 Songs of 2012"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Take Care [Digital Deluxe Version]"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Midnight Star",
+                "duration": 472.0,
+                "synced": true,
+                "plain": true,
+                "album": "Now That’s What I Call Music 7"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Take Care [Explicit]"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Guerrilla Warfare",
+                "duration": 179.0,
+                "plain": true,
+                "album": "C O N S U M E"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Islands",
+                "duration": 185.0,
+                "synced": true,
+                "plain": true,
+                "album": "And That's Why Dolphins Lost Their Legs"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Indigo",
+                "duration": 140.0,
+                "synced": true,
+                "plain": true,
+                "album": "Breaking Point."
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Alphaville",
+                "duration": 251.0,
+                "synced": true,
+                "plain": true,
+                "album": "Romeos"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Fischer-Z",
+                "duration": 205.0,
+                "synced": true,
+                "plain": true,
+                "album": "Collection"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Party In The Jungle: DJ Fresh Oman, Aug 2023 (DJ Mix)"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Drake",
+                "duration": 206.0,
+                "synced": true,
+                "plain": true,
+                "album": "Take Care (Deluxe Edition)"
+            },
+            {
+                "trackName": "Headlines",
+                "artistName": "Fischer-Z",
+                "duration": 205.0,
+                "synced": true,
+                "plain": true,
+                "album": "Word Salad"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Home",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Home Home Home",
+                "artistName": "Ken Boothe & Stranger",
+                "duration": 149.0,
+                "plain": true,
+                "album": "Skatalites & Friends at Randy's"
+            },
+            {
+                "trackName": "Home, Home, Home",
+                "artistName": "Derrick Harriott",
+                "duration": 185.469388,
+                "instrumental": true,
+                "album": "Derrick Harriott Rock Steady Party"
+            },
+            {
+                "trackName": "Home, Home, Home",
+                "artistName": "Derrick Harriott",
+                "duration": 186.0,
+                "instrumental": true,
+                "album": "Rock Steady Party"
+            },
+            {
+                "trackName": "Home, Home, Home",
+                "artistName": "Derrick Harriott",
+                "duration": 195.0,
+                "instrumental": true,
+                "album": "The Sensational Derrick Harriott Sings Jamaican Rock Steady-Reggae"
+            },
+            {
+                "trackName": "Home, Home, Home",
+                "artistName": "Derrick Harriott",
+                "duration": 185.0,
+                "synced": true,
+                "plain": true,
+                "album": "Sings Jamaican Rocksteady-Reggae"
+            },
+            {
+                "trackName": "HOME HOME",
+                "artistName": "JUSTHIS",
+                "duration": 294.0,
+                "synced": true,
+                "plain": true,
+                "album": "LIT"
+            },
+            {
+                "trackName": "Home-Home",
+                "artistName": "陈洁仪",
+                "duration": 380.773333,
+                "synced": true,
+                "plain": true,
+                "album": "想像空间"
+            },
+            {
+                "trackName": "Home;Home",
+                "artistName": "Edward Sharpe & The Magnetic Zeros",
+                "duration": 306.32,
+                "synced": true,
+                "plain": true,
+                "album": "Up From Below;Up From Below"
+            },
+            {
+                "trackName": "Home : Home",
+                "artistName": "Dare",
+                "duration": 284.8653059,
+                "synced": true,
+                "plain": true,
+                "album": "Sacred Ground"
+            },
+            {
+                "trackName": "Home/Home",
+                "artistName": "陈洁仪",
+                "duration": 380.773333,
+                "synced": true,
+                "plain": true,
+                "album": "想象空间LIVE   CD2 [香港首版]"
+            },
+            {
+                "trackName": "Home (Home)",
+                "artistName": "Jeong Eun Ji",
+                "duration": 204.0,
+                "synced": true,
+                "plain": true,
+                "album": "Dream (Dream)"
+            },
+            {
+                "trackName": "Home, Home",
+                "artistName": "His His",
+                "duration": 181.0,
+                "synced": true,
+                "plain": true,
+                "album": "Garden Songs"
+            },
+            {
+                "trackName": "02 Home, Home, Home",
+                "artistName": "Derrick Harriott",
+                "duration": 185.521633,
+                "instrumental": true,
+                "album": "derrick harriott's rock steady party"
+            },
+            {
+                "trackName": "Home Sick Home",
+                "artistName": "Zero Absolu",
+                "duration": 232.0,
+                "synced": true,
+                "plain": true,
+                "album": "Autømn"
+            },
+            {
+                "trackName": "Home Sweet Home",
+                "artistName": "Kool G Rap & DJ Polo",
+                "duration": 158.0,
+                "plain": true,
+                "album": "Live and Let Die"
+            },
+            {
+                "trackName": "Home Sick Home",
+                "artistName": "Faith No More",
+                "duration": 119.0,
+                "synced": true,
+                "plain": true,
+                "album": "Album of the Year (Australian Edition)"
+            },
+            {
+                "trackName": "Home Sweet Home",
+                "artistName": "Mötley Crüe",
+                "duration": 247.0,
+                "synced": true,
+                "plain": true,
+                "album": "Live: Entertainment or Death"
+            },
+            {
+                "trackName": "Home Sweet Home",
+                "artistName": "Mötley Crüe",
+                "duration": 241.0,
+                "synced": true,
+                "plain": true,
+                "album": "US Rock (Hi-Res Masters)"
+            },
+            {
+                "trackName": "Home Sweet Home",
+                "artistName": "Split Enz",
+                "duration": 223.0,
+                "plain": true,
+                "album": "The Beginning Of The Enz"
+            },
+            {
+                "trackName": "Home Sweet Home",
+                "artistName": "Matt Andersen",
+                "duration": 251.0,
+                "synced": true,
+                "plain": true,
+                "album": "Coal Mining Blues"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=House Tour",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "House Tour (House Tour)",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "Man’s Best Friend"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Mark Mothersbaugh",
+                "duration": 103.0,
+                "instrumental": true,
+                "album": "The LEGO® Movie 2: The Second Part (Original Motion Picture Score)"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Mark Mothersbaugh",
+                "duration": 103.0,
+                "instrumental": true,
+                "album": "The LEGO® Movie 2: Original Motion Picture Score"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Mark Mothersbaugh",
+                "duration": 103.0,
+                "instrumental": true,
+                "album": "The LEGO® Movie 2: The Second Part [OST]"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Carpenter Sabrina",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "Man’s Best Friend"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "12 to 12"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "Man 19s Best Friend"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "UK Top 40 Singles Chart"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Video, Sabrina Carpenter",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "null"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Mark Mothersbaugh",
+                "duration": 32.0,
+                "instrumental": true,
+                "album": "The Croods: A New Age"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 215.0,
+                "synced": true,
+                "plain": true,
+                "album": "Man’s Best Friend"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "Man’s Best Friend (Alternate Cover)"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 215.0,
+                "synced": true,
+                "plain": true,
+                "album": "Unknown"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 215.0,
+                "synced": true,
+                "plain": true,
+                "album": "Sabrina Carpenter Videos"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 29.0,
+                "synced": true,
+                "plain": true,
+                "album": "Man’s Best Friend"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Volker Bertelmann",
+                "duration": 66.0,
+                "instrumental": true,
+                "album": "Jules: Original Score"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 170.0,
+                "synced": true,
+                "plain": true,
+                "album": "Unknown"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.0,
+                "synced": true,
+                "plain": true,
+                "album": "i'm at the club"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.221042,
+                "synced": true,
+                "plain": true,
+                "album": "Man’s Best Friend [Explicit]"
+            },
+            {
+                "trackName": "House Tour",
+                "artistName": "Sabrina Carpenter",
+                "duration": 169.247347,
+                "synced": true,
+                "plain": true,
+                "album": "Man’s Best Friend"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Morning Routine",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Colours in the Street",
+                "duration": 163.0,
+                "synced": true,
+                "plain": true,
+                "album": "Let's Talk"
+            },
+            {
+                "trackName": "MORNING ROUTINE",
+                "artistName": "milli",
+                "duration": 142.0,
+                "synced": true,
+                "plain": true,
+                "album": "MORNING ROUTINE"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Gooseworx & Evan Alderete",
+                "duration": 35.0,
+                "instrumental": true,
+                "album": "The Amazing Digital Circus Episode 3 & 4 (Original Webseries Soundtrack)"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Kris Bowers",
+                "duration": 99.0,
+                "instrumental": true,
+                "album": "GOAT: Original Motion Picture Score"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Mauvaise Bouche",
+                "duration": 168.0,
+                "synced": true,
+                "plain": true,
+                "album": "Morning Routine"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Sushi Soucy",
+                "duration": 125.0,
+                "plain": true,
+                "album": "Rockabye (Original Cast Recording)"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Lovarran",
+                "duration": 156.0,
+                "synced": true,
+                "plain": true,
+                "album": "Morning Routine"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Lo-Fi Luke",
+                "duration": 156.0,
+                "instrumental": true,
+                "album": "Autumn Vibes"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Andrew Lockington",
+                "duration": 73.613061,
+                "instrumental": true,
+                "album": "Journey To The Center Of The Earth (Original Motion Picture Score)"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Sushi Soucy, January Eyler",
+                "duration": 125.0,
+                "plain": true,
+                "album": "Rockabye (Original Cast Recording)"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Lovarran",
+                "duration": 156.0,
+                "synced": true,
+                "plain": true,
+                "album": "Cascade"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "CoComelon",
+                "duration": 156.0,
+                "synced": true,
+                "plain": true,
+                "album": "Start the Day with JJ"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Latteo, D'aria",
+                "duration": 457.0,
+                "plain": true,
+                "album": "Morning Routine"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Autumn Orange",
+                "duration": 191.0,
+                "instrumental": true,
+                "album": "Cobalt Blues"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "Latteo",
+                "duration": 456.0,
+                "plain": true,
+                "album": "Morning Routine"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "John Powell",
+                "duration": 143.0,
+                "instrumental": true,
+                "album": "Rio"
+            },
+            {
+                "trackName": "Morning Routine",
+                "artistName": "John Powell",
+                "duration": 143.0,
+                "instrumental": true,
+                "album": "Rio: Original Motion Picture Score"
+            },
+            {
+                "trackName": "Opening (Morning Routine)",
+                "artistName": "Matt Smith",
+                "duration": 212.0,
+                "synced": true,
+                "plain": true,
+                "album": "American Psycho (Original London Cast Recording)"
+            },
+            {
+                "trackName": "Monday Morning Routine",
+                "artistName": "Breakfast For Brunch",
+                "duration": 159.0,
+                "instrumental": true,
+                "album": "LoFi"
+            },
+            {
+                "trackName": "Monday Morning Routine",
+                "artistName": "Breakfast For Brunch",
+                "duration": 159.195669,
+                "instrumental": true,
+                "album": "Monday Morning Routine"
+            }
+        ]
+    },
+    {
         "request": "/api/search?track_name=Pasoori",
         "status": 200,
         "tracks": [
@@ -758,140 +2267,484 @@
                 "artistName": "Shae Gill, Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Shae Gill"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill, Ali Sethi (Pagalworld.pw)",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori (Pagalworld.pw)"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill • Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill, Ali Sethi",
                 "duration": 276.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill - DholCutz.net",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Ali Sethi, Shae Gill",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Coke Studio (Season 14)"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Ali Sethi & Shae Gill - DholCutz",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Coke Studio (Season 14)"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Ali Seth & Shae Gill",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Shae Gill"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Coke Studio (Season 14)"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill & Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Coke Studio (Season 14)"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill feat. Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori - Single"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill & Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill feat. Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill & Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori - Single"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Shae Gill & Ali Sethi",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": ""
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Ali Sethi and Shae Gill",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Ali Sethi, Shae Gill",
                 "duration": 224.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Coke Studio Pakistan S14"
             },
             {
                 "trackName": "Pasoori",
                 "artistName": "Ali Sethi, Shae Gill, Noah Georgeson",
                 "duration": 206.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Pasoori (Acoustic)"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Perfect",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Perfect, Perfect",
+                "artistName": "East Forest",
+                "duration": 250.986667,
+                "instrumental": true,
+                "album": "Ram Dass"
+            },
+            {
+                "trackName": "Perfect Perfect",
+                "artistName": "Rosie Carney",
+                "duration": 201.0,
+                "synced": true,
+                "plain": true,
+                "album": "Modern Love: Season 2 (Amazon Original Series Soundtrack)"
+            },
+            {
+                "trackName": "Perfect Perfect",
+                "artistName": "Pacific Ocean Wave Sounds",
+                "duration": 138.0,
+                "instrumental": true,
+                "album": "Bliss Ocean FX"
+            },
+            {
+                "trackName": "Perfect Perfect [Instrumental]",
+                "artistName": "East Forest",
+                "duration": 249.201633,
+                "instrumental": true,
+                "album": "Ram Dass - Instrumentals"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Sam Smith",
+                "duration": 232.0,
+                "synced": true,
+                "plain": true,
+                "album": "Gloria (Special Edition)"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Celtic Thunder",
+                "duration": 226.0,
+                "synced": true,
+                "plain": true,
+                "album": "Mythology"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Ed Sheeran",
+                "duration": 280.0,
+                "synced": true,
+                "plain": true,
+                "album": "null"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Goldfinger",
+                "duration": 159.0,
+                "synced": true,
+                "plain": true,
+                "album": "Never Look Back"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Justin Timberlake, Eric Andre, Daveed Diggs, Kid Cudi, Troye Sivan",
+                "duration": 152.0,
+                "synced": true,
+                "plain": true,
+                "album": "TROLLS Band Together (Original Motion Picture Soundtrack)"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Ed Sheeran",
+                "duration": 263.0,
+                "synced": true,
+                "plain": true,
+                "album": "love"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Sonny Fodera feat. Biscits",
+                "duration": 187.0,
+                "plain": true,
+                "album": "Perfect"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Otis Kane",
+                "duration": 175.0,
+                "plain": true,
+                "album": "Purple BLUE"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Ed Sheeran",
+                "duration": 280.0,
+                "synced": true,
+                "plain": true,
+                "album": "÷ (Divide)"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Fairground Attraction",
+                "duration": 206.0,
+                "synced": true,
+                "plain": true,
+                "album": "The Ultimate 80s"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Fairground Attraction",
+                "duration": 214.0,
+                "synced": true,
+                "plain": true,
+                "album": "Top Hits of 1988"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "The Veronicas",
+                "duration": 154.0,
+                "synced": true,
+                "plain": true,
+                "album": "Gothic Summer"
+            },
+            {
+                "trackName": "perfect",
+                "artistName": "eli.",
+                "duration": 163.0,
+                "synced": true,
+                "plain": true,
+                "album": "perfect"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Fairground Attraction",
+                "duration": 217.0,
+                "synced": true,
+                "plain": true,
+                "album": "100 Hits: 80s"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "Sam Smith, Jessie Reyez, Cat Burns",
+                "duration": 232.0,
+                "synced": true,
+                "plain": true,
+                "album": "Perfect"
+            },
+            {
+                "trackName": "Perfect",
+                "artistName": "The Crüxshadows",
+                "duration": 440.0,
+                "synced": true,
+                "plain": true,
+                "album": "[standalone recordings]"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Raabta",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Raabta;raabta",
+                "artistName": "Bhalwaan & Signature By SB",
+                "duration": 149.010998,
+                "plain": true,
+                "album": "Raabta\u001fRaabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Arijit Singh, Pritam, Amitabh Bhattacharya",
+                "duration": 244.0,
+                "synced": true,
+                "plain": true,
+                "album": "Agent Vinod"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Jubin Nautiyal feat. Chirantan Bhatt & Junaid Wasi",
+                "duration": 215.0,
+                "synced": true,
+                "plain": true,
+                "album": "Raabta - Single"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Bhalwaan, Signature By Sb",
+                "duration": 149.0,
+                "plain": true,
+                "album": "Raabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Jubin Nautiyal, Chirantan Bhatt, Junaid Wasi",
+                "duration": 215.0,
+                "synced": true,
+                "plain": true,
+                "album": "Raabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Bhalwaan feat. Signature By SB",
+                "duration": 149.0,
+                "plain": true,
+                "album": "Raabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Arijit Singh feat. Nikhita Gandhi",
+                "duration": 297.0,
+                "synced": true,
+                "plain": true,
+                "album": "Best of Arijit Singh 2017"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Abdul Hannan",
+                "duration": 159.0,
+                "synced": true,
+                "plain": true,
+                "album": "Raabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Abdul Hannan feat. Rovalio",
+                "duration": 159.0,
+                "synced": true,
+                "plain": true,
+                "album": "Raabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Arijit Singh, Nikhita Gandhi",
+                "duration": 297.0,
+                "synced": true,
+                "plain": true,
+                "album": "Raabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Abdul Hannan & Rovalio",
+                "duration": 159.0,
+                "synced": true,
+                "plain": true,
+                "album": "Raabta"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Sonu Nigam",
+                "duration": 331.0,
+                "synced": true,
+                "plain": true,
+                "album": "Sonu Nigam Birthday Special"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Jokhay/Talha Anjum/Hashim Nawaz",
+                "duration": 286.0,
+                "synced": true,
+                "plain": true,
+                "album": "Khana Badosh"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Abdul Hannan, Rovalio",
+                "duration": 159.0,
+                "synced": true,
+                "plain": true,
+                "album": ""
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Arijit Singh",
+                "duration": 244.0,
+                "synced": true,
+                "plain": true,
+                "album": "Arijit Singh"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Pritam",
+                "duration": 244.0,
+                "synced": true,
+                "plain": true,
+                "album": "Agent Vinod"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Arijit Singh",
+                "duration": 299.0,
+                "synced": true,
+                "plain": true,
+                "album": "Soulful Voice, Arijit Singh, Vol. 4"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Sonu Nigam",
+                "duration": 332.0,
+                "synced": true,
+                "plain": true,
+                "album": "Celebrating World Music Day - Best Bollywood of Red Ribbon"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Arijit Singh",
+                "duration": 241.0,
+                "synced": true,
+                "plain": true,
+                "album": "Singles"
+            },
+            {
+                "trackName": "Raabta",
+                "artistName": "Arijit Singh",
+                "duration": 231.0,
+                "synced": true,
+                "plain": true,
+                "album": "Facebook live version"
             }
         ]
     },
@@ -904,140 +2757,326 @@
                 "artistName": "Dakis",
                 "duration": 254.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Taxidi Sto Chrono"
             },
             {
                 "trackName": "Tamally Ma'ak",
                 "artistName": "عمرو دياب",
                 "duration": 260.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "The Best Arabian Nights Album in the World... Ever"
             },
             {
                 "trackName": "Tamally Ma'ak",
                 "artistName": "Amr Diab",
                 "duration": 260.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Mazzika - مزيكا"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 244.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Modern Arabic Hits 2"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 269.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Tamally Maak"
             },
             {
                 "trackName": "Tamally Ma'ak",
                 "artistName": "Amr Diab",
                 "duration": 261.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "null"
             },
             {
                 "trackName": "Tamally maak",
                 "artistName": "عمرو دياب",
                 "duration": 269.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Tamally Maak تملي معاك"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 270.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "The Very Best"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 230.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Buddha-Bar III"
             },
             {
                 "trackName": "Tamally maak",
                 "artistName": "Amr Diab",
                 "duration": 269.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Kasbah"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 279.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "The Very Best of Amr Diab"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 247.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Buddha Bar Iii"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 246.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Love Song's , Slow,"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 322.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Tamally Maak"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 272.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Best Egyptian songs 2000"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 260.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Unknown"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "عمرو دياب",
                 "duration": 270.0,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Greatest Hits (1996 - 2003)"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 243.728312,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Buddha Bar Vol. III (Disc 1)"
             },
             {
                 "trackName": "Tamally Maak",
                 "artistName": "Amr Diab",
                 "duration": 270.230875,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "The Best"
             },
             {
                 "trackName": "Tamally maak",
                 "artistName": "عمرو دياب",
                 "duration": 259.704,
                 "synced": true,
-                "plain": true
+                "plain": true,
+                "album": "Tamally Maak"
+            }
+        ]
+    },
+    {
+        "request": "/api/search?track_name=Tera Ban Jaunga",
+        "status": 200,
+        "tracks": [
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva • Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Tulsi Kumar, Akhil Sachdeva",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Best Of Akhil Sachdeva"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva, Tulsi Kumar",
+                "duration": 256.0,
+                "synced": true,
+                "plain": true,
+                "album": "T-Series"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva feat. Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh (Original Motion Picture Soundtrack)"
+            },
+            {
+                "trackName": "Tera ban jaunga",
+                "artistName": "Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva • Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "795M plays"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Tulsi Kumar, Akhil Sachdeva",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva, Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva & Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh (Original Motion Picture Soundtrack)"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Kumaar, Akhil Sachdeva & Tulsi Kumar",
+                "duration": 256.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Kumaar, Akhil Sachdeva & Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva & Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": ""
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Tulsi Kumar, Akhil Sachdeva",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh (2019)"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva/Tulsi Kumar/Kumaar",
+                "duration": 236.486531,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva,Tulsi Kumar",
+                "duration": 323.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva/Tulsi Kumar",
+                "duration": 224.940408,
+                "synced": true,
+                "plain": true,
+                "album": "Hindi-Mixed 301-700"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva/Tulsi Kumar",
+                "duration": 224.940408,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Tulsi Kumar, Akhil Sachdeva",
+                "duration": 235.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh Movie"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva, Tulsi Kumar",
+                "duration": 236.0,
+                "synced": true,
+                "plain": true,
+                "album": "Hits Of Tulsi Kumar Vol-2"
+            },
+            {
+                "trackName": "Tera Ban Jaunga",
+                "artistName": "Akhil Sachdeva & Tulsi Kumar",
+                "duration": 238.0,
+                "synced": true,
+                "plain": true,
+                "album": "Kabir Singh & Other Hits"
             }
         ]
     }
