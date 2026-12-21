@@ -11,16 +11,23 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonGroupScope
 import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -165,8 +172,11 @@ class NowPlayingUi(
     val nastaliq: Boolean = false,
     /** Opens the lyrics search for this song. */
     val onSearch: () -> Unit = {},
+    /** Opens the sheet that moves the lyrics earlier or later. */
+    val onTiming: () -> Unit = {},
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit) {
     val lyrics = graph.controller.state.collectAsStateWithLifecycle()
@@ -179,9 +189,12 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
     val gate = remember { TapGate() }
     // The song the search sheet was opened for; it closes when another song starts.
     var searchingFor by rememberSearchTarget(state.trackKey)
+    // Held here, above the controls that fade, so the sheet stays open between taps.
+    var timingFor by rememberSearchTarget(state.trackKey)
     val ui = NowPlayingUi(
         state, { lyrics.value.activeIndex }, playback, art, graph.controller, graph.nowPlaying.commands, gate, nastaliq,
         onSearch = { searchingFor = state.trackKey },
+        onTiming = { timingFor = state.trackKey },
     )
 
     // Controls come up on a touch and fade a few seconds later, unless they are needed in view.
@@ -257,6 +270,12 @@ fun NowPlayingScreen(graph: AppGraph, hasAccess: Boolean, onSettings: () -> Unit
         if (searchingFor != null && searchingFor == state.trackKey) {
             LyricsSearchSheet(state, graph.controller, onDismiss = { searchingFor = null })
         }
+        if (timingFor != null && timingFor == state.trackKey) {
+            // No scrim: people watch the lines while they set the timing.
+            ModalBottomSheet(onDismissRequest = { timingFor = null }, scrimColor = Color.Transparent) {
+                TimingControls(state, graph.controller, Modifier.padding(bottom = 24.dp))
+            }
+        }
     }
 }
 
@@ -280,7 +299,7 @@ fun PlayerPanel(ui: NowPlayingUi, modifier: Modifier = Modifier) {
     Column(modifier.padding(bottom = 8.dp)) {
         PlaybackBar(ui.playback, ui.commands)
         Controls(ui.playback, ui.commands)
-        OffsetRow(ui.state, ui.controller)
+        TimingChip(ui)
     }
 }
 
@@ -340,8 +359,9 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
             TrackText(ui)
         }
     } else {
-        Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ArtImage(ui.art, Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)))
+        // Three lines of text in the height the two-line header took, so the lyrics lose no room.
+        Row(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            ArtImage(ui.art, Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -359,9 +379,24 @@ fun TrackHeader(ui: NowPlayingUi, modifier: Modifier = Modifier, large: Boolean 
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                SourceLine(ui.state)
             }
         }
     }
+}
+
+/** Where the lyrics on screen came from. */
+@Composable
+private fun SourceLine(state: LyricsUiState) {
+    val lyrics = (state.status as? LyricsStatus.Ready)?.lyrics
+    if (lyrics !is Lyrics.Synced && lyrics !is Lyrics.Plain) return
+    Text(
+        stringResource(state.status.label()) + stringResource(R.string.separator) + "LRCLIB",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -494,7 +529,8 @@ internal fun waveAmplitude(playing: Boolean, animationsOn: Boolean): Float = if 
 
 /**
  * A bar whose played part waves while music plays. It moves every frame while only the time labels
- * recompose, once a second. A tap anywhere along it seeks there. Kept left to right in every language,
+ * recompose, once a second. A tap anywhere along it seeks there, and screen readers can read and move it like
+ * a slider. Kept left to right in every language,
  * like the buttons below it: Material 3 keeps a media player's controls and progress left to right in
  * right-to-left languages too.
  */
@@ -510,7 +546,8 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
     val accent = MaterialTheme.colorScheme.primary
     val rail = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
     val duration = track.durationMs
-    val seek = if (track.transport.canSeek && duration > 0) {
+    val canSeek = track.transport.canSeek && duration > 0
+    val seek = if (canSeek) {
         Modifier.pointerInput(track) {
             detectTapGestures { tap ->
                 val fraction = (tap.x / size.width).coerceIn(0f, 1f)
@@ -521,9 +558,22 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
         Modifier
     }
     val amplitude = waveAmplitude(track.isPlaying, rememberAnimationsOn())
+    val label = stringResource(R.string.song_position)
+    // In whole percents, so a screen reader isn't told of a new position on every frame.
+    val percent by remember(track) { derivedStateOf { if (duration > 0) (track.positionAt(now) * 100 / duration).toInt().coerceIn(0, 100) else 0 } }
+    val spoken = Modifier.clearAndSetSemantics {
+        contentDescription = label
+        progressBarRangeInfo = ProgressBarRangeInfo(percent / 100f, 0f..1f)
+        if (canSeek) {
+            setProgress { target ->
+                commands.seekTo((target.coerceIn(0f, 1f) * duration).toLong())
+                true
+            }
+        }
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(modifier.padding(horizontal = 24.dp)) {
-            Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).then(seek), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).then(seek).then(spoken), contentAlignment = Alignment.Center) {
                 LinearWavyProgressIndicator(
                     progress = { if (duration > 0) (track.positionAt(now).toFloat() / duration).coerceIn(0f, 1f) else 0f },
                     modifier = Modifier.fillMaxWidth(),
@@ -613,9 +663,21 @@ private fun PlayButton(group: ButtonGroupScope, playing: Boolean, transport: Tra
     }
 }
 
+/** The current offset; a tap opens [TimingControls]. Only synced lyrics have timing to adjust. */
+@Composable
+private fun TimingChip(ui: NowPlayingUi) {
+    if ((ui.state.status as? LyricsStatus.Ready)?.lyrics !is Lyrics.Synced) return
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val offset = stringResource(R.string.offset_value, formatOffset(ui.state.offsetMs))
+        OutlinedButton(onClick = ui.onTiming, modifier = Modifier.heightIn(min = OFFSET_HEIGHT)) {
+            Text(stringResource(R.string.offset_chip, offset), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+    }
+}
+
 /** Earlier, the current offset (tap to reset) and later, joined as one group. Only synced lyrics have timing to adjust. */
 @Composable
-fun OffsetRow(state: LyricsUiState, controller: LyricsController, modifier: Modifier = Modifier) {
+fun TimingControls(state: LyricsUiState, controller: LyricsController, modifier: Modifier = Modifier) {
     if ((state.status as? LyricsStatus.Ready)?.lyrics !is Lyrics.Synced) return
     Row(
         modifier.fillMaxWidth().padding(horizontal = 24.dp),

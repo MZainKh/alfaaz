@@ -22,9 +22,14 @@
     <string name="action_back">واپس</string>
     <string name="settings_title">ترتیبات</string>
     <string name="album_art">البم کی تصویر</string>
+    <string name="line_current">موجودہ سطر</string>
+    <string name="line_play_from">اس سطر سے چلائیں</string>
+    <string name="line_pause">گائیکی میں وقفہ</string>
+    <string name="song_position">گانے میں مقام</string>
     <string name="offset_earlier">پہلے</string>
     <string name="offset_later">بعد میں</string>
     <string name="offset_value">%1$s سیکنڈ</string>
+    <string name="offset_chip">ٹائمنگ %1$s</string>
     <string name="separator">" · "</string>
 
     <string name="access_title">نوٹیفکیشن تک رسائی درکار ہے</string>
@@ -57,6 +62,11 @@
     <string name="help_car_body">اگر یہ بلڈ آپ نے خود انسٹال کی ہے تو اینڈرائیڈ آٹو کی ڈیولپر ترتیبات میں \"Unknown sources\" آن کریں۔ پھر یہاں \"میڈیا کارڈ پر بول\" آن کریں اور گاڑی کی موسیقی کی ایپس میں سے الفاظ چنیں۔</string>
     <string name="help_safety_title">حفاظت</string>
     <string name="help_safety_body">گاڑی چلاتے ہوئے بول نہ پڑھیں۔ گاڑی کی اسکرین مسافروں یا کھڑی گاڑی کے لیے ہے۔</string>
+    <string name="settings_section_lyrics">بول</string>
+    <string name="settings_section_general">عمومی</string>
+    <string name="settings_section_car">گاڑی میں</string>
+    <string name="settings_section_storage">اسٹوریج</string>
+    <string name="settings_section_testing">ٹیسٹنگ</string>
     <string name="action_retry">دوبارہ کوشش کریں</string>
     <string name="action_search_lyrics">بول تلاش کریں</string>
     <string name="action_search">تلاش کریں</string>

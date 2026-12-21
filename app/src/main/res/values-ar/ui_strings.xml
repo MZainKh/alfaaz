@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Arabic. A draft that still needs a native speaker's review.
-    Android Auto's developer settings are English only, so their labels stay in English.
--->
+<!-- Arabic. Android Auto's developer settings are English only, so their labels stay in English. -->
 <resources>
     <string name="card_item">الكلمات</string>
 
@@ -25,9 +22,14 @@
     <string name="action_back">رجوع</string>
     <string name="settings_title">الإعدادات</string>
     <string name="album_art">صورة الألبوم</string>
+    <string name="line_current">السطر الحالي</string>
+    <string name="line_play_from">التشغيل من هذا السطر</string>
+    <string name="line_pause">توقف في الغناء</string>
+    <string name="song_position">موضع التشغيل في الأغنية</string>
     <string name="offset_earlier">تقديم</string>
     <string name="offset_later">تأخير</string>
     <string name="offset_value">%1$s ث</string>
+    <string name="offset_chip">التوقيت %1$s</string>
     <string name="separator">" · "</string>
 
     <string name="access_title">يلزم الوصول إلى الإشعارات</string>
@@ -60,6 +62,11 @@
     <string name="help_car_body">إذا ثبّتَّ هذا الإصدار بنفسك، ففعّل \"Unknown sources\" في إعدادات المطوّرين في Android Auto. ثم فعّل \"الكلمات على بطاقة الوسائط\" هنا واختر تطبيق ألفاظ من تطبيقات الموسيقى في السيارة.</string>
     <string name="help_safety_title">السلامة</string>
     <string name="help_safety_body">لا تقرأ الكلمات أثناء القيادة. شاشة السيارة مخصّصة للركاب أو للسيارة المتوقفة.</string>
+    <string name="settings_section_lyrics">كلمات الأغاني</string>
+    <string name="settings_section_general">عام</string>
+    <string name="settings_section_car">في السيارة</string>
+    <string name="settings_section_storage">التخزين</string>
+    <string name="settings_section_testing">الاختبار</string>
     <string name="action_retry">إعادة المحاولة</string>
     <string name="action_search_lyrics">ابحث عن كلمات الأغنية</string>
     <string name="action_search">ابحث</string>

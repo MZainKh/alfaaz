@@ -9,7 +9,11 @@ import io.github.mzainkh.alfaaz.lyrics.LyricsRepository
 import io.github.mzainkh.alfaaz.media.TrackPlaybackState
 import io.github.mzainkh.alfaaz.state.LyricsStatus
 import io.github.mzainkh.alfaaz.state.RealLyricsController
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -18,6 +22,7 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RealLyricsControllerTest {
@@ -87,6 +92,32 @@ class RealLyricsControllerTest {
         controller.resetOffset()
         runCurrent()
         assertEquals(0, controller.state.value.offsetMs)
+    }
+
+    @Test
+    fun lyricsThatCannotBeSavedAreStillShown() = runTest {
+        dao.full = true
+        val controller = controller()
+        play()
+        advanceTimeBy(500)
+        assertTrue(controller.state.value.status.toString(), controller.state.value.status is LyricsStatus.Ready)
+    }
+
+    @Test
+    fun aTimingChangeThatCannotBeSavedStillAppliesAndCrashesNothing() = runTest {
+        val crashes = mutableListOf<Throwable>()
+        // Like AppGraph's scope: a failed child reaches the uncaught exception handler, which ends the app.
+        val appScope = CoroutineScope(backgroundScope.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, e -> crashes += e })
+        val controller = RealLyricsController(player, repository, appScope) { currentTime }
+        backgroundScope.launch { controller.state.collect {} }
+        play()
+        advanceTimeBy(500)
+        dao.full = true
+        controller.nudgeOffset(500)
+        runCurrent()
+        assertEquals(500, controller.state.value.offsetMs)
+        assertEquals(emptyList<Throwable>(), crashes)
+        appScope.cancel()
     }
 
     @Test
