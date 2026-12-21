@@ -112,6 +112,10 @@
         ]
     },
     {
+        "request": "/api/get?artist_name=Atlantic Records&duration=263&track_name=Ed Sheeran - Perfect",
+        "status": 404
+    },
+    {
         "request": "/api/get?artist_name=Coke Studio Pakistan&duration=239&track_name=Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
         "status": 404
     },
@@ -395,6 +399,10 @@
     },
     {
         "request": "/api/search?artist_name=Adele&track_name=Someone Like You (Live at the Royal Albert Hall)",
+        "status": 200
+    },
+    {
+        "request": "/api/search?artist_name=Atlantic Records&track_name=Ed Sheeran - Perfect",
         "status": 200
     },
     {
@@ -721,6 +729,10 @@
                 "plain": true
             }
         ]
+    },
+    {
+        "request": "/api/search?q=Atlantic Records Ed Sheeran - Perfect",
+        "status": 200
     },
     {
         "request": "/api/search?q=Coke Studio Pakistan Coke Studio | Season 14 | Kana Yaari | Kaifi Khalil x Eva B x Abdul Wahab Bugti",
@@ -2090,172 +2102,6 @@
                 "synced": true,
                 "plain": true,
                 "album": "Man’s Best Friend"
-            }
-        ]
-    },
-    {
-        "request": "/api/search?track_name=Kana Yaari",
-        "status": 200,
-        "tracks": [
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Eva B, Kaifi Khalil, Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Coke Studio (Season 14)"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil/Eva B/Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil - DholCutz.net",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Eva B, Kaifi Khalil & Wahab Bugti - DholCutz",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Coke Studio (Season 14)"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil, Eva B & Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Coke Studio, Season 14"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Eva B, Kaifi Khalil, & Wahab Bugti",
-                "duration": 239.0,
-                "synced": true,
-                "plain": true,
-                "album": "Coke Studio Pakistan"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Eva B",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Coke Studio (Season 14)"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil feat. Eva B & Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari - Single"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kaifi Khalil"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil, Eva B, & Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": ""
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil, Eva B, Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kaifi Khalil"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil, Eva B and Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Unknown"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Eva B",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil • Eva B • Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "kana yaari",
-                "artistName": "eva b kaifi khalil wahab bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "kana yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Wahab Bugti",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil, Eva B",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil, Eva B, Wahab Bugti",
-                "duration": 239.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
-            },
-            {
-                "trackName": "Kana Yaari",
-                "artistName": "Kaifi Khalil - Topic",
-                "duration": 227.0,
-                "synced": true,
-                "plain": true,
-                "album": "Kana Yaari"
             }
         ]
     },

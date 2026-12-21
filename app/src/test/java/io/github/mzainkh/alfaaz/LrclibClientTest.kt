@@ -255,6 +255,14 @@ class LrclibClientTest {
     }
 
     @Test
+    fun aLabelUploadNamesTheArtistBesideTheTitle() = runTest {
+        reply("{}", 404)
+        repeat(10) { reply("[" + named("Perfect", "Ed Sheeran", 263, "[00:01.00]p") + "]") }
+        val upload = TrackQuery("Ed Sheeran - Perfect (Official Music Video)", "Atlantic Records", null, 263)
+        assertEquals("[00:01.00]p", client.find(upload)?.syncedLyrics)
+    }
+
+    @Test
     fun aLengthMayDifferByThreeSecondsAndNoMore() = runTest {
         searchFinds(named("Song", "Someone", 203, "[00:01.00]close"), secondSearch = false)
         assertEquals("[00:01.00]close", client.find(query)?.syncedLyrics)

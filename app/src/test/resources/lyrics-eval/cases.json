@@ -51,6 +51,14 @@
         "expectArtist": "Ed Sheeran"
     },
     {
+        "id": "label-dash",
+        "title": "Ed Sheeran - Perfect (Official Music Video)",
+        "artist": "Atlantic Records",
+        "durationSec": 263,
+        "expectTitle": "Perfect",
+        "expectArtist": "Ed Sheeran"
+    },
+    {
         "id": "topic-channel",
         "title": "Rolling in the Deep",
         "artist": "Adele - Topic",

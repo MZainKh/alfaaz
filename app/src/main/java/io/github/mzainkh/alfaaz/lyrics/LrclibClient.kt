@@ -86,7 +86,9 @@ class LrclibClient(
                     if (named != null) {
                         named.artist(it.artistName) || named.album(it.albumName.orEmpty())
                     } else {
-                        equal || sameArtist(it.artistName, artist)
+                        // "Artist - Song" from a label's channel names the artist beside the title.
+                        equal || sameArtist(it.artistName, artist) ||
+                            (name in wanted && NamesIn(wanted.replace(name, "|")).artist(it.artistName))
                     }
                 (sameTitle || sameSongInAnotherScript(it, title, artist)) && distance(it) <= DURATION_TOLERANCE_SEC
             }

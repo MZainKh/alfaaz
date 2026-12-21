@@ -4,6 +4,7 @@ year-remaster synced
 plain-recent synced
 official-video-tag synced
 artist-in-title synced
+label-dash none
 topic-channel synced
 vevo-channel synced
 square-tag synced
