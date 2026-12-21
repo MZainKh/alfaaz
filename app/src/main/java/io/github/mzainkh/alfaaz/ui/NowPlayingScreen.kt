@@ -22,8 +22,12 @@ import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -525,7 +529,8 @@ internal fun waveAmplitude(playing: Boolean, animationsOn: Boolean): Float = if 
 
 /**
  * A bar whose played part waves while music plays. It moves every frame while only the time labels
- * recompose, once a second. A tap anywhere along it seeks there. Kept left to right in every language,
+ * recompose, once a second. A tap anywhere along it seeks there, and screen readers can read and move it like
+ * a slider. Kept left to right in every language,
  * like the buttons below it: Material 3 keeps a media player's controls and progress left to right in
  * right-to-left languages too.
  */
@@ -541,7 +546,8 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
     val accent = MaterialTheme.colorScheme.primary
     val rail = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
     val duration = track.durationMs
-    val seek = if (track.transport.canSeek && duration > 0) {
+    val canSeek = track.transport.canSeek && duration > 0
+    val seek = if (canSeek) {
         Modifier.pointerInput(track) {
             detectTapGestures { tap ->
                 val fraction = (tap.x / size.width).coerceIn(0f, 1f)
@@ -552,9 +558,22 @@ fun PlaybackBar(playback: TrackPlaybackState?, commands: PlayerCommands, modifie
         Modifier
     }
     val amplitude = waveAmplitude(track.isPlaying, rememberAnimationsOn())
+    val label = stringResource(R.string.song_position)
+    // In whole percents, so a screen reader isn't told of a new position on every frame.
+    val percent by remember(track) { derivedStateOf { if (duration > 0) (track.positionAt(now) * 100 / duration).toInt().coerceIn(0, 100) else 0 } }
+    val spoken = Modifier.clearAndSetSemantics {
+        contentDescription = label
+        progressBarRangeInfo = ProgressBarRangeInfo(percent / 100f, 0f..1f)
+        if (canSeek) {
+            setProgress { target ->
+                commands.seekTo((target.coerceIn(0f, 1f) * duration).toLong())
+                true
+            }
+        }
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(modifier.padding(horizontal = 24.dp)) {
-            Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).then(seek), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(BAR_HEIGHT).then(seek).then(spoken), contentAlignment = Alignment.Center) {
                 LinearWavyProgressIndicator(
                     progress = { if (duration > 0) (track.positionAt(now).toFloat() / duration).coerceIn(0f, 1f) else 0f },
                     modifier = Modifier.fillMaxWidth(),

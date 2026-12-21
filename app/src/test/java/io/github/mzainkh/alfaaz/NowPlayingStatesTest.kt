@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import io.github.mzainkh.alfaaz.lyrics.BREAK_MARK
 import io.github.mzainkh.alfaaz.lyrics.LyricLine
 import io.github.mzainkh.alfaaz.lyrics.Lyrics
 import io.github.mzainkh.alfaaz.media.PlayerCommands
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -80,8 +82,12 @@ class NowPlayingStatesTest {
         override fun pause() {}
         override fun skipToNext() {}
         override fun skipToPrevious() {}
-        override fun seekTo(positionMs: Long) {}
+        override fun seekTo(positionMs: Long) {
+            seeks += positionMs
+        }
     }
+    private val seeks = mutableListOf<Long>()
+    private var canSeek by mutableStateOf(true)
     private var refreshes = 0
     private var searches = 0
     private var timings = 0
@@ -108,7 +114,7 @@ class NowPlayingStatesTest {
         positionMs = 30_000,
         updateElapsedMs = SystemClock.elapsedRealtime(),
         speed = 1f,
-        transport = Transport(canPlay = true, canPause = true, canNext = true, canPrevious = true, canSeek = true),
+        transport = Transport(canPlay = true, canPause = true, canNext = true, canPrevious = true, canSeek = canSeek),
     )
 
     @Before
@@ -211,6 +217,49 @@ class NowPlayingStatesTest {
         assertFalse(shown.toString(), "Pause" in shown)
     }
 
+    /** The line being sung is told apart by size and blur alone, which a screen reader can't see. */
+    @Test
+    fun theCurrentLineSaysSoAndLinesSayWhatATapDoes() {
+        status = statuses.getValue("synced")
+        pass()
+        assertEquals("Current line", row("Line 2").config.getOrNull(SemanticsProperties.StateDescription))
+        assertNull(row("Line 3").config.getOrNull(SemanticsProperties.StateDescription))
+        assertEquals("Play from this line", row("Line 3").config[SemanticsActions.OnClick].label)
+    }
+
+    @Test
+    fun theCurrentLineSaysSoWhenThePlayerCannotSeek() {
+        canSeek = false
+        status = statuses.getValue("synced")
+        pass()
+        assertEquals("Current line", row("Line 2").config.getOrNull(SemanticsProperties.StateDescription))
+        assertFalse(SemanticsActions.OnClick in row("Line 2").config)
+    }
+
+    @Test
+    fun aPauseInTheSingingIsDescribed() {
+        status = LyricsStatus.Ready(Lyrics.Synced(listOf(LyricLine(0, "Line 0"), LyricLine(4_000, BREAK_MARK), LyricLine(20_000, "Line 1"))))
+        pass()
+        assertTrue(labels().toString(), "Pause in the singing" in labels())
+    }
+
+    @Test
+    fun theProgressBarCanBeReadAndMovedWithoutTouchingIt() {
+        val bar = requireNotNull(bar()) { "no bar that a screen reader can move" }
+        assertEquals(listOf("Song position"), bar.config.getOrNull(SemanticsProperties.ContentDescription))
+        assertEquals(0.15f, bar.config[SemanticsProperties.ProgressBarRangeInfo].current, 0.02f)
+        bar.config[SemanticsActions.SetProgress].action!!.invoke(0.5f)
+        assertEquals(listOf(100_000L), seeks)
+    }
+
+    @Test
+    fun theProgressBarIsOnlyReadWhenThePlayerCannotSeek() {
+        canSeek = false
+        pass()
+        assertNull(bar())
+        assertTrue("Song position" in labels())
+    }
+
     @Test
     fun loadingIsPlainTextWithAnimationsOff() {
         animatorScale(0f)
@@ -245,6 +294,16 @@ class NowPlayingStatesTest {
         node.config[SemanticsActions.OnClick].action!!.invoke()
         pass()
     }
+
+    /** The lyric row holding [text]: the node a screen reader stops at. */
+    private fun row(text: String) = requireNotNull(find(root()) { node ->
+        node.config.isMergingSemanticsOfDescendants && text in collect(node) { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { t -> t.text } }
+    }) { "no row \"$text\"" }
+
+    private fun bar() = find(root()) { SemanticsActions.SetProgress in it.config }
+
+    private fun find(node: SemanticsNode, matches: (SemanticsNode) -> Boolean): SemanticsNode? =
+        node.takeIf(matches) ?: node.children.firstNotNullOfOrNull { find(it, matches) }
 
     /** Every text and description on screen. */
     private fun labels(): Set<String> = collect(root()) { node ->

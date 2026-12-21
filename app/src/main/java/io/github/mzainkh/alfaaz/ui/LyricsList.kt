@@ -44,12 +44,17 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.mzainkh.alfaaz.R
 import io.github.mzainkh.alfaaz.lyrics.BREAK_MARK
 import io.github.mzainkh.alfaaz.lyrics.LyricLine
 import io.github.mzainkh.alfaaz.media.TrackPlaybackState
@@ -149,10 +154,13 @@ private fun LyricRow(distance: Int, browsing: Boolean, onClick: (() -> Unit)?, n
         label = "alpha",
     )
     val blur by animateFloatAsState(if (browsing) 0f else abs(distance) * BLUR_PER_LINE_DP, tween(300), label = "blur")
+    val current = stringResource(R.string.line_current)
     Box(
         Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.line_play_from), onClick = onClick) else Modifier)
+            // Size and blur tell the current line apart on screen; a screen reader needs it said.
+            .semantics(mergeDescendants = true) { if (distance == 0) stateDescription = current }
             .graphicsLayer {
                 this.alpha = alpha
                 // Android 12 and up can blur; older versions only dim.
@@ -202,7 +210,8 @@ private fun InterludeDots(gap: Gap, active: Boolean, rtl: Boolean, playback: Tra
             } while (playback.isPlaying)
         }
     }
-    Box(Modifier.fillMaxWidth(), contentAlignment = if (rtl) Alignment.CenterEnd else Alignment.CenterStart) {
+    val label = stringResource(R.string.line_pause)
+    Box(Modifier.fillMaxWidth().semantics { contentDescription = label }, contentAlignment = if (rtl) Alignment.CenterEnd else Alignment.CenterStart) {
         Canvas(Modifier.size(width = 76.dp, height = 38.dp)) {
             repeat(3) { dot ->
                 val lit = if (active) (progress * 3 - dot).coerceIn(0f, 1f) else 0f
