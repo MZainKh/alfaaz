@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -120,6 +121,14 @@ class SettingsSafetyTest {
         val open = row(root, R.string.help_dhu_title)
         assertTrue(SemanticsActions.Collapse in open.config)
         assertFalse(SemanticsActions.Expand in open.config)
+    }
+
+    @Test
+    fun rowsThatOpenSomethingAreButtons() {
+        val root = showSettings()
+        listOf(R.string.setting_clear, R.string.setting_language).forEach {
+            assertEquals(activity.getString(it), Role.Button, row(root, it).config.getOrNull(SemanticsProperties.Role))
+        }
     }
 
     /** A confirmation dialog is its own window, so the screen's filter doesn't cover its buttons. */

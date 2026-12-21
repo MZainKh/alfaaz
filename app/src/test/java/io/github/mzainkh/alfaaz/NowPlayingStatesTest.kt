@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -88,6 +89,7 @@ class NowPlayingStatesTest {
     }
     private val seeks = mutableListOf<Long>()
     private var canSeek by mutableStateOf(true)
+    private var durationMs by mutableStateOf(200_000L)
     private var refreshes = 0
     private var searches = 0
     private var timings = 0
@@ -109,7 +111,7 @@ class NowPlayingStatesTest {
         title = "Song",
         artist = "Artist",
         album = null,
-        durationMs = 200_000,
+        durationMs = durationMs,
         isPlaying = playing,
         positionMs = 30_000,
         updateElapsedMs = SystemClock.elapsedRealtime(),
@@ -249,7 +251,8 @@ class NowPlayingStatesTest {
         assertEquals(listOf("Song position"), bar.config.getOrNull(SemanticsProperties.ContentDescription))
         assertEquals(0.15f, bar.config[SemanticsProperties.ProgressBarRangeInfo].current, 0.02f)
         bar.config[SemanticsActions.SetProgress].action!!.invoke(0.5f)
-        assertEquals(listOf(100_000L), seeks)
+        bar.config[SemanticsActions.SetProgress].action!!.invoke(1.5f)
+        assertEquals(listOf(100_000L, 200_000L), seeks)
     }
 
     @Test
@@ -257,7 +260,16 @@ class NowPlayingStatesTest {
         canSeek = false
         pass()
         assertNull(bar())
-        assertTrue("Song position" in labels())
+        assertEquals(0.15f, position().current, 0.02f)
+    }
+
+    /** A live stream has no length, so any percentage would be wrong. */
+    @Test
+    fun aLiveStreamHasNoPositionToRead() {
+        durationMs = 0
+        pass()
+        assertNull(bar())
+        assertEquals(ProgressBarRangeInfo.Indeterminate, position())
     }
 
     @Test
@@ -301,6 +313,11 @@ class NowPlayingStatesTest {
     }) { "no row \"$text\"" }
 
     private fun bar() = find(root()) { SemanticsActions.SetProgress in it.config }
+
+    /** What a screen reader reads from the progress bar. */
+    private fun position() = requireNotNull(
+        find(root()) { it.config.getOrNull(SemanticsProperties.ContentDescription) == listOf("Song position") },
+    ) { "no progress bar" }.config[SemanticsProperties.ProgressBarRangeInfo]
 
     private fun find(node: SemanticsNode, matches: (SemanticsNode) -> Boolean): SemanticsNode? =
         node.takeIf(matches) ?: node.children.firstNotNullOfOrNull { find(it, matches) }

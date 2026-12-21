@@ -234,7 +234,7 @@ private fun ClearSavedRow(onClear: () -> Job) {
         R.drawable.ic_delete,
         stringResource(R.string.setting_clear),
         stringResource(if (cleared) R.string.setting_clear_done else R.string.setting_clear_hint),
-        Modifier.clickable { asking = true },
+        Modifier.clickable(role = Role.Button) { asking = true },
         titleColor = MaterialTheme.colorScheme.error,
     )
     if (asking) {
@@ -275,7 +275,7 @@ private fun LanguageRow() {
         R.drawable.ic_translate,
         stringResource(R.string.setting_language),
         current,
-        Modifier.clickable {
+        Modifier.clickable(role = Role.Button) {
             val uri = "package:${context.packageName}".toUri()
             context.openFirst(Intent(SystemSettings.ACTION_APP_LOCALE_SETTINGS, uri), context.appDetails())
         },

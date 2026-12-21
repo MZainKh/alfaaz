@@ -184,6 +184,36 @@ class QueryNormalizerTest {
         )
     }
 
+    /** "Live in …" and "Live on …" can be a song's name or a place, so both sides of the dash are tried. */
+    @Test
+    fun aSongThatReadsLikeALiveVenueIsTriedToo() {
+        assertEquals(
+            listOf("Portugal. The Man", "Live in the Moment"),
+            QueryNormalizer.pipeSegments("Portugal. The Man - Live in the Moment | Official Video", "Some Label"),
+        )
+        assertEquals(listOf("Band", "Live On"), QueryNormalizer.pipeSegments("Band - Live On | Official Video", "Some Label"))
+    }
+
+    @Test
+    fun aLiveVenueIsTriedAfterEveryOtherPart() {
+        assertEquals(
+            listOf("Song", "Singer", "Live in Lahore"),
+            QueryNormalizer.pipeSegments("Song - Live in Lahore | Singer", "Someone"),
+        )
+        // With an artist in front as well, the song is already known.
+        assertEquals(
+            listOf("Song", "Show"),
+            QueryNormalizer.pipeSegments("Singer - Song - Live in Lahore | Show", "Someone"),
+        )
+    }
+
+    @Test
+    fun aBracketMayFollowTheVersion() {
+        listOf("Live (2019)", "Live at Lahore (2019)", "Acoustic Version [HD]").forEach {
+            assertEquals(it, listOf("Song"), QueryNormalizer.pipeSegments("Song - $it | Official Video", "Someone"))
+        }
+    }
+
     @Test
     fun severalVersionWordsTogetherAreStillAVersion() {
         listOf("Slowed + Reverb", "Slowed & Reverb", "Lofi Remix", "Acoustic and Unplugged").forEach {
