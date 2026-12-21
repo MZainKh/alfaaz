@@ -120,6 +120,8 @@ installs normally. Registration covers releases already published, so nothing ne
   - Tap a line to jump there (when the player allows seeking).
   - While synced lyrics play, the controls fade after a few seconds; tap to bring them back. They stay when
     playback is paused, when the lyrics are not synced and with TalkBack on.
+  - With TalkBack, the current line is announced as such, long pauses are named, and the progress bar can be
+    moved like a slider.
   - A per-song timing offset and a refresh are at hand. Turned sideways, or on a tablet, the cover and
     controls sit beside the lyrics.
 - Car: lyrics on Android Auto's media card, beside the map or in its full *Now playing* view. The line being
@@ -178,8 +180,9 @@ answers only Android Auto and refuses everyone else.
 
 For each new song the app sends the title, artist, album and length to `lrclib.net`, identifying itself by
 app name and version. Lyrics for the 1,000 most recently fetched songs are cached on the phone. Timing
-adjustments are kept until you clear them; **Settings → Clear saved lyrics** deletes both. The cache is left out of backups and phone-to-phone
-transfers. There are no accounts and no analytics.
+adjustments are kept separately, for the 1,000 songs you adjusted most recently, so one outlasts its song's
+cached lyrics. **Settings → Clear saved lyrics** deletes both. Neither is included in backups or
+phone-to-phone transfers. There are no accounts and no analytics.
 
 A search you type in **Search lyrics** is sent to `lrclib.net` as you typed it.
 

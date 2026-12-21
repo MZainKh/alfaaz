@@ -2,6 +2,7 @@ package io.github.mzainkh.alfaaz.media
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.media.MediaDescription
@@ -69,6 +70,15 @@ class LyricsCardService : MediaBrowserService() {
         sessionToken = session.sessionToken
         labels = MutableStateFlow(cardLabels())
         // Nothing is mirrored until Android Auto connects: see onGetRoot.
+    }
+
+    /**
+     * The service is exported, so any app can start it, and a start does nothing useful: only Android Auto binding
+     * gives it work. Stop at once (a bound service stays until its clients leave) and don't come back after a kill.
+     */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        stopSelf(startId)
+        return START_NOT_STICKY
     }
 
     /** Anyone else is refused, so the session only becomes active, and starts work, for the car. */
