@@ -38,6 +38,7 @@ class MediaSessionListenerService : NotificationListenerService() {
         }
 
         override fun onPlaybackStateChanged(state: PlaybackState?) {
+            if (BuildConfig.DEBUG) Log.d(TAG, "${controller.describe()} ${state.describe()}")
             this.state = state
             publish()
         }
@@ -133,10 +134,24 @@ class MediaSessionListenerService : NotificationListenerService() {
             packageName = { it.controller.packageName },
             isPlaying = { it.state?.state == PlaybackState.STATE_PLAYING },
         )
-        selected = choice?.controller?.sessionToken
+        val token = choice?.controller?.sessionToken
+        if (BuildConfig.DEBUG && token != selected) {
+            Log.d(TAG, "following ${choice?.controller?.describe()} ${choice?.state.describe()} of ${all.size} sessions")
+        }
+        selected = token
         controls = choice?.controller?.transportControls
         val track = choice?.trackState()
         NowPlayingRepository.publish(track, track?.let { choice.metadata?.artRequest(it.query.cacheKey, choice.controller.packageName) })
+    }
+
+    /** The player and which of its sessions, since one app can have several. */
+    private fun MediaController.describe() = "$packageName#${Integer.toHexString(sessionToken.hashCode())}"
+
+    /** Only the state, position and timing, never the song: logcat can be read by anyone with adb. */
+    private fun PlaybackState?.describe() = if (this == null) {
+        "state=null"
+    } else {
+        "state=$state position=$position updated=$lastPositionUpdateTime now=${SystemClock.elapsedRealtime()} speed=$playbackSpeed"
     }
 
     private fun MediaMetadata.artRequest(trackKey: String, player: String): ArtRequest<ArtSource<Bitmap>>? {
